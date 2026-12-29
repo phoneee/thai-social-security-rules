@@ -1,9 +1,9 @@
 """คำนวณจากงวดชราภาพที่ตรวจแล้ว ไม่ย้อนหาฐานจากยอดเงินสมทบที่ปัดเศษ"""
 import csv
 from datetime import date
-from decimal import Decimal as D, InvalidOperation
+from decimal import Decimal as D, InvalidOperation, localcontext
 
-from rules import DATA
+from rules import BASES, DATA
 
 FIRST = '1998-12'
 NEW_RULE = '2027-09'
@@ -18,14 +18,57 @@ def _month(value):
     return value
 
 
-def _positive(value):
+def _amount(value):
     try:
         amount = D(str(value))
     except InvalidOperation as exc:
         raise ValueError('ระบุจำนวนเงิน') from exc
-    if not amount.is_finite() or amount <= 0:
+    if not amount.is_finite() or amount < 0:
+        raise ValueError('จำนวนเงินต้องไม่ติดลบ')
+    return amount
+
+
+def _positive(value):
+    amount = _amount(value)
+    if not amount:
         raise ValueError('ต้องมีจำนวนเงินบวกที่ยืนยันแล้ว')
     return amount
+
+
+def _money(value):
+    amount = _amount(value)
+    if amount != amount.quantize(D('.01')):
+        raise ValueError('จำนวนเงินต้องละเอียดไม่เกินสตางค์')
+    return amount
+
+
+def exact_satang(raw):
+    """ยอดที่ไม่ต้องตัดสินวิธีปัด ไม่ยืนยันยอดโอน"""
+    if raw is not None and raw == raw.quantize(D('.01')):
+        return raw.quantize(D('.01'))
+    return None
+
+
+def pension_credits(records):
+    """TOR69 หน้า 18 หนึ่งรายการต่อเดือนต่อแหล่งที่ตรวจแล้ว รวมก่อนเทียบเพดาน"""
+    totals, seen39 = {}, set()
+    for month, section, wage in records:
+        if _month(month) not in BASES or month <= FIRST:
+            raise ValueError('แยก ธ.ค. 2541 และใช้เฉพาะงวดหลังจากนั้นในทะเบียน')
+        if section == 39:
+            if month in seen39 or wage is not None:
+                raise ValueError('ระบุ ม.39 ที่ยืนยันแล้วเพียงครั้งเดียว โดยไม่ใส่ค่าจ้าง')
+            seen39.add(month)
+            amount = D(4800)
+        elif section == 33:
+            # ค่าจ้างที่รายงานแล้วรวมถึงงวดหนี้ประเมิน ไม่ใช้ยอดนำส่ง
+            amount = _money(wage)
+        else:
+            raise ValueError('ใช้ได้เฉพาะ ม.33 และ ม.39')
+        if amount:
+            totals[month] = totals.get(month, D(0)) + amount
+    return {m: min(D(BASES[m]['max']), max(D(BASES[m]['min']), total))
+            for m, total in totals.items()}
 
 
 def _next(month):
@@ -68,7 +111,7 @@ def first_pension(credits, *, age55_month, insurance_end_month, december_1998):
         row = dict(december_1998=credit, months=count, pension_months_met=count >= 180,
                    start=None, pct=None, monthly_raw=None, missing_bases=[],
                    basis_months=[],
-                   source_ids='ACT58 D41 SSO62 J64 B39 P50 MIN56')
+                   source_ids='ACT58 D41 SSO62 J64 J64PDF B39 P50 MIN56 TOR69')
         if count >= 180:
             rate = D(20) + D('1.5') * ((count - 180) // 12)
             row.update(start=start, pct=rate)
@@ -79,6 +122,7 @@ def first_pension(credits, *, age55_month, insurance_end_month, december_1998):
             if not row['missing_bases']:
                 total = sum(verified[m] for m in last)
                 row['monthly_raw'] = max(MINIMUM, total * rate / 6000)
+        row['monthly_exact_satang'] = exact_satang(row['monthly_raw'])
         results.append(row)
     return results
 
@@ -93,12 +137,186 @@ def resumed_pension(*, resume_due_month, previous_pension, previous_average, new
     return max(MINIMUM, _positive(previous_pension) + extra)
 
 
+with (DATA / 'old-age-adjustments.csv').open(encoding='utf8') as f:
+    ADJUSTMENTS = list(csv.DictReader(f))
+with (DATA / 'old-age-returns.csv').open(encoding='utf8') as f:
+    RETURNS = list(csv.DictReader(f))
+ANNUAL = {int(r['return_year']): r for r in RETURNS if r['return_year']}
+
+
+def _adjustment(month):
+    return next((r for r in ADJUSTMENTS if r['start'] <= month <= r['end']), None)
+
+
 def lump_sum_extra(month, wage):
     """ส่วนเพิ่มเฉพาะ P50 ข้อ 6(2) เมื่อยืนยันเงื่อนไขและค่าจ้างในช่วงลดอัตราแล้ว"""
-    _month(month)
-    with (DATA/'old-age-adjustments.csv').open() as file:
-        for row in csv.DictReader(file):
-            if row['start'] <= month <= row['end']:
-                return dict(extra_raw=_positive(wage) * D(row['extra_pct']) / 100,
-                            source_id=row['source_id'])
+    row = _adjustment(_month(month))
+    if row:
+        return dict(extra_raw=_positive(wage) * D(row['extra_pct']) / 100,
+                    source_id=row['source_id'])
     return None
+
+
+def _day(value):
+    parsed = date.fromisoformat(value)
+    if parsed.isoformat() != value:
+        raise ValueError('ใช้วันที่ ค.ศ. YYYY-MM-DD')
+    return parsed
+
+
+def return_rate(on):
+    """อัตราที่มีผล ณ วันอ้างอิง ไม่เหมารวมเป็นอัตราทั้งปี"""
+    _day(on)
+    if not '2019-06-18' <= on <= '2026-12-30':
+        raise ValueError('วันนอกช่วงประกาศแบบมีผลต่อเนื่องที่ตรวจแล้ว')
+    rate = next(r for r in reversed(RETURNS) if r['rate_from'] and r['rate_from'] <= on)
+    return dict(pct=D(rate['annual_pct']), source_id=rate['source_id'],
+                effective=rate['rate_from'])
+
+
+def period_return(on, *, principal, accrued, numerator, denominator):
+    """ผลตอบแทนช่วงอัตราเดียว เมื่อยืนยันฐานและสัดส่วนปีแล้ว ไม่กำหนดจำนวนวันเอง"""
+    if type(numerator) is not int or type(denominator) is not int or not 0 < numerator <= denominator:
+        raise ValueError('ระบุสัดส่วนปีที่ยืนยันแล้ว')
+    rate = return_rate(on)
+    base = _amount(principal) + _amount(accrued)
+    return dict(**rate, base=base, return_raw=base * rate['pct'] * numerator / (100 * denominator))
+
+
+def verified_periods(periods, entitlement):
+    """ช่วงต่อเนื่องรวมวันต้นและปลาย ฐาน ผลสะสมยกมาและสัดส่วนปีต้องยืนยันจากบัญชี"""
+    if not periods:
+        raise ValueError('ต้องระบุช่วงผลตอบแทน')
+    end = None
+    ledger = []
+    total = _amount(periods[0]['accrued'])
+    for item in periods:
+        start, stop = _day(item['start']), _day(item['end'])
+        if start > stop or (end is not None and (start - end).days != 1):
+            raise ValueError('ช่วงไม่ต่อเนื่องหรือซ้อนกัน')
+        row = period_return(item['start'], principal=item['principal'], accrued=item['accrued'],
+                            numerator=item['numerator'], denominator=item['denominator'])
+        if row['source_id'] != return_rate(item['end'])['source_id']:
+            raise ValueError('แยกช่วงเมื่อเปลี่ยนอัตรา')
+        total += row['return_raw']
+        ledger.append(dict(row, start=item['start'], end=item['end']))
+        end = stop
+    if end != _day(entitlement):
+        raise ValueError('ตัดผลตอบแทน ณ วันเกิดสิทธิ')
+    return total, ledger
+
+
+def annual_returns(additions, through_year):
+    """เงินต้นเพิ่มรายปีที่ตรวจแล้ว ย้อนตามประกาศรายปีเต็มปี ไม่มีการปัดระหว่างทาง"""
+    if not additions or through_year not in ANNUAL or not all(
+            year in ANNUAL and year <= through_year for year in additions):
+        raise ValueError('ใช้เฉพาะปีเต็มที่มีอัตราระบุปี ค.ศ. 1999–2018')
+    principal = accrued = D(0)
+    ledger = []
+    with localcontext() as ctx:
+        ctx.prec = 128
+        for year in range(min(additions), through_year + 1):
+            principal += _money(additions.get(year, 0))
+            rule = ANNUAL[year]
+            base = principal + (accrued if rule['basis'] == 'principal_plus_returns' else 0)
+            interest = base * D(rule['annual_pct']) / 100
+            accrued += interest
+            ledger.append(dict(year=year, principal=principal, base=base, interest=interest,
+                               accrued=accrued, source_id=rule['source_id']))
+    return ledger
+
+
+def legacy_returns(additions, decision):
+    """SSO45 PDF 26–28 เฉพาะปีที่ใช้ยอดเงินสมทบสุทธิและตัดก่อนเดือนวินิจฉัย"""
+    when = _day(decision)
+    if not 2000 <= when.year <= 2008 or not additions or min(additions) < 1999 or max(additions) > when.year:
+        raise ValueError('ปีไม่ตรงช่วงคำนวณตามคู่มือเดิม')
+    prior = {y: v for y, v in additions.items() if y < when.year}
+    ledger = annual_returns(prior, when.year - 1) if prior else []
+    if ANNUAL[when.year - 1]['published'] > decision:
+        raise ValueError('ตรวจสิทธิเดิมก่อนประกาศอัตราของปีก่อน')
+    principal = sum(_money(v) for v in additions.values())
+    accrued = ledger[-1]['accrued'] if ledger else D(0)
+    rule = ANNUAL[when.year - 1]
+    partial = principal * D(rule['annual_pct']) * (when.month - 1) / 1200
+    return dict(ledger=ledger, partial_raw=partial, return_raw=accrued + partial,
+                total_raw=principal + accrued + partial, source_id=rule['source_id'])
+
+
+def lump_sum(payments, *, entitlement, confirmed_return=None, decision=None, periods=None):
+    """บำเหน็จปกติ 1–179 งวดหลังตรวจสิทธิ แต่ละงวดเป็นยอดเข้ากลุ่มบุตร/ชราภาพจริง
+
+    employee และ employer ไม่รวมเงินเพิ่มพิเศษ ใส่ wage เฉพาะฐานที่เข้าเงื่อนไข
+    ส่วนเพิ่ม ถ้าไม่เข้าเงื่อนไขในช่วงนั้นให้ระบุ wage=0 โดยชัดแจ้ง
+    """
+    when = _day(entitlement)
+    if not '1999-07-01' <= entitlement <= '2026-12-30' or not 1 <= len(payments) < 180:
+        raise ValueError('ใช้กับสิทธิบำเหน็จ 1–179 เดือนตามช่วงที่ตรวจแล้ว')
+    if sum(x is not None for x in (decision, confirmed_return, periods)) > 1:
+        raise ValueError('เลือกวิธีหาผลตอบแทนวิธีเดียว')
+    if decision is not None and _day(decision) < when:
+        raise ValueError('ตรวจวันวินิจฉัยหรือยอดผลตอบแทนที่ยืนยันแล้ว')
+    both = len(payments) >= 12
+    refs = ['P42' if entitlement < '2007-09-19' else 'P50', 'TOR69']
+    employee = employer = extra = D(0)
+    additions = {}
+    for m, item in sorted(payments.items()):
+        if not FIRST <= _month(m) <= entitlement[:7]:
+            raise ValueError('งวดอยู่นอกช่วงชราภาพหรือหลังเกิดสิทธิ')
+        if 'employee' not in item or (both and 'employer' not in item):
+            raise ValueError(f'ขาดยอดรายฝ่าย {m}')
+        own = _money(item['employee'])
+        other = _money(item['employer']) if both else D(0)
+        employee += own
+        employer += other
+        year = int(m[:4])
+        additions[year] = additions.get(year, D(0)) + own + other
+        if both and _adjustment(m):
+            if 'wage' not in item:
+                raise ValueError(f'ต้องตรวจฐานสำหรับส่วนเพิ่ม {m}')
+            if _money(item['wage']):
+                supplement = lump_sum_extra(m, item['wage'])
+                extra += supplement['extra_raw']
+                refs.append(supplement['source_id'])
+    ledger = []
+    if not both:
+        if confirmed_return is not None or decision is not None or periods is not None:
+            raise ValueError('งวดต่ำกว่า 12 เดือนไม่บวกผลตอบแทนตามสูตรเดิม')
+        interest = D(0)
+    elif decision is not None:
+        details = legacy_returns(additions, decision)
+        interest = details['return_raw']
+        ledger = details['ledger']
+        refs.extend(['SSO45', details['source_id']] + [r['source_id'] for r in details['ledger']])
+    elif periods is not None:
+        interest, ledger = verified_periods(periods, entitlement)
+        refs.extend(r['source_id'] for r in ledger)
+    else:
+        interest = None if confirmed_return is None else _money(confirmed_return)
+        if entitlement >= '2019-06-18':
+            refs.append(return_rate(entitlement)['source_id'])
+    total = None if interest is None else employee + employer + extra + interest
+    return dict(months=len(payments), employee=employee, employer=employer, extra_raw=extra,
+                return_raw=interest, ledger=ledger, total_raw=total, total_exact_satang=exact_satang(total),
+                source_ids=' '.join(dict.fromkeys(refs)))
+
+
+def survivor_balance(*, first_due, death, paid_months, last_pension):
+    """เสียชีวิตหลังรับบำนาญอยู่ตาม P50/P65 เฉพาะส่วนของบำนาญเดิม"""
+    if not date(2013, 12, 1) <= _day(first_due) <= _day(death) <= date(2026, 12, 30):
+        raise ValueError('ตรวจเดือนเริ่มสิทธิและเดือนตาย')
+    if type(paid_months) is not int or paid_months < 1:
+        raise ValueError('ต้องทราบจำนวนงวดที่รับบำนาญแล้ว')
+    elapsed = (int(death[:4]) - int(first_due[:4])) * 12 + int(death[5:7]) - int(first_due[5:7]) + 1
+    if paid_months != elapsed:
+        raise ValueError('ต้องตรวจงวดที่รับไม่ตรงกับระยะเวลาตั้งแต่เริ่มสิทธิถึงเดือนตาย')
+    if paid_months > 60:
+        return D(0)
+    remaining = 60 - paid_months
+    if death < '2022-04-29':
+        remaining = 10
+    elif first_due < '2022-04-29':
+        if not remaining:
+            raise ValueError('ต้องตรวจบทเปลี่ยนผ่านเมื่อเสียชีวิตในเดือนที่ 60 พอดี')
+        remaining = max(10, remaining)
+    return _positive(last_pension) * remaining

@@ -1,0 +1,8 @@
+[
+  {"id":"OA-ADD-01","source":"SUP3","month":"2021-01","base":15000,"expected":"67.50"},
+  {"id":"OA-ADD-02","source":"SUP3","month":"2021-02","base":15000,"expected":"195.00"},
+  {"id":"OA-ADD-03","source":"SUP3","month":"2021-03","base":15000,"expected":"195.00"},
+  {"id":"OA-ADD-05","source":"SUP4","month":"2022-05","base":15000,"expected":"442.50"},
+  {"id":"OA-ADD-06","source":"SUP4","month":"2022-06","base":15000,"expected":"442.50"},
+  {"id":"OA-ADD-07","source":"SUP4","month":"2022-07","base":15000,"expected":"442.50"}
+]

@@ -1,0 +1,13 @@
+[
+  {"id":"OA-AUD-LAST","source":"AUD66","scenario":"last","expected":{"months":61,"mean":"10100","first":"2020-02","last":"2025-01"}},
+  {"id":"OA-AUD-ZERO","source":"AUD66","scenario":"zero","expected":{"months":60,"mean":"10100","first":"2020-01","exclude":"zero"}},
+  {"id":"OA-AUD-DUP","source":"AUD66","scenario":"duplicate_39","expected":{"months":1,"base":"4800","exclude":"duplicate"}},
+  {"id":"OA-AUD-DEBT","source":"AUD67","scenario":"assessed","expected":{"months":1,"base":"9000"}},
+  {"id":"OA-AUD-EMP-DUP","source":"AUD67","scenario":"duplicate_33","expected":{"months":1,"base":"6000","exclude":"duplicate"}},
+  {"id":"OA-AUD-EXIT","source":"AUD67","scenario":"exit","expected":{"review":["a","scope_or_exit"]}},
+  {"id":"OA-AUD-RECON","source":"AUD68","scenario":"peer","expected":{"review":["2025-01","source_mismatch"]}},
+  {"id":"OA-TOR-MIX","source":"TOR","scenario":"mix","expected":{"months":1,"base":"15000","sum":"16800","exclude":"separate_40"}},
+  {"id":"OA-TOR-TWO","source":"TOR","scenario":"two","expected":{"months":1,"base":"14000","sum":"14000"}},
+  {"id":"OA-CTRL-NULL","source":"AUD66","scenario":"unknown","expected":{"review":["a","missing_base"]}},
+  {"id":"OA-CTRL-DUP","source":"AUD67","scenario":"unconfirmed","expected":{"review":["b","unresolved_same_payer"]}}
+]

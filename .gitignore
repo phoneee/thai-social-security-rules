@@ -1,0 +1,11 @@
+__pycache__/
+.DS_Store
+
+# File-based checks must stay local
+/private/
+.env
+*.private.json
+
+# Extra reference copies stay local unless explicitly reviewed
+/archive/originals/*.pdf
+/archive/pages/*.pdf

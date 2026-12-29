@@ -1,0 +1,7 @@
+[
+  {"id":"OA-SSO-10","source":"SAMPLE","at":"1.1","stage":"short_grant","input":{"months":10,"employee_share":"300"},"expected":"3000"},
+  {"id":"OA-SSO-BASE","source":"SAMPLE","at":"2 ตัวอย่าง 1","stage":"amount","input":{"mean":"13000","pct":"20"},"expected":"2600"},
+  {"id":"OA-SSO-193","source":"SAMPLE","at":"2 ก่อนตัวอย่าง 2","stage":"pct","input":{"months":193},"expected":"21.5"},
+  {"id":"OA-SSO-240","source":"SAMPLE","at":"2 ตัวอย่าง 2","stage":"legacy","input":{"months":240,"mean":"15000"},"expected":"4125","pct":"27.5"},
+  {"id":"OA-SSO-COVID","source":"PRD","at":"พ.ค.–ก.ค. 2565","stage":"combined_allocation","input":{"month":"2022-06","wage":"15000"},"expected":"15.00"}
+]

@@ -1,0 +1,7 @@
+[
+  {"id":"OA-MOL-587378","source":"MOL69","status":"missing_history","payment_month":"2024-12","reported_total":"304707.56","ongoing_monthly":"3651.18","required":["judgment","eligible_months","monthly_bases","arrears_breakdown","award_date"]},
+  {"id":"OA-MOL-650808","source":"MOL08","status":"components_only","components":{"s33_before_returns":"24410.50","s40_option3":"300.96","funeral":"50000","work_injury":"1008000"},"reported_total":"1082711.46","required":["s33_ledger","s40_ledger","returns","beneficiaries"]},
+  {"id":"OA-MOL-650718","source":"MOL07","status":"components_only","components":{"s33_before_returns":"158786.95","funeral":"50000","work_injury":"1470000"},"reported_total":"1678786.95","required":["s33_ledger","returns","beneficiaries"]},
+  {"id":"OA-OBS-178","source":"user_redacted","status":"display_only","before":[178,"83618.63"],"after":[181,"83161.13"],"delta":[3,"-457.50"],"required":["snapshot_times","credited_month_ids","changes","status_history","age_gate","display_formula"]},
+  {"id":"OA-OBS-213","source":"user_redacted","status":"display_only","before":[213,"167585.06"],"after":[213,"167010.56"],"delta":[0,"-574.50"],"required":["snapshot_times","credited_month_ids","changes","allocations","display_formula"]}
+]

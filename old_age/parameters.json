@@ -1,0 +1,12 @@
+{
+  "version": "old-age-research-2026-12-30.1",
+  "scope": "ผู้รับบำนาญครั้งแรกที่ตรวจสิทธิแล้ว และการทดสอบรายขั้นเท่านั้น",
+  "legacy": {"source":"P50","clause":"ข้อ 2","months":180,"window":60,"base_pct":"20","step_months":12,"step_pct":"1.5","minimum":{"source":"MIN56","start":"2013-12","amount":"720"}},
+  "new": {"source":"P69","clause":"ข้อ 1, 4, 7, 15–17","publication":"2026-12-04","start":"2027-09","months":180,"window":60,"base_pct":"20","step_months":1,"step_pct":"0.125","floor":"720","legacy_weight_pct":[100,80,60,40,20]},
+  "m40_2561":{"source":"M40D61","clause":"ม.19–20 ประกอบ G40","2":"50","3":"150","bonus_after":180,"bonus":"10000"},
+  "grant_supplements": [
+    {"source":"SUP3","clause":"ข้อ 2 เพิ่มข้อ 2/2","published":"2022-03-25","start":"2021-01","end":"2021-01","pct":"0.45"},
+    {"source":"SUP3","clause":"ข้อ 2 เพิ่มข้อ 2/3","published":"2022-03-25","start":"2021-02","end":"2021-03","pct":"1.30"},
+    {"source":"SUP4","clause":"ข้อ 2 เพิ่มข้อ 2/4","published":"2022-04-11","start":"2022-05","end":"2022-07","pct":"2.95"}
+  ]
+}

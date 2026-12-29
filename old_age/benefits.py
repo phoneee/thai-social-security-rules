@@ -1,7 +1,7 @@
 """คำนวณจากงวดชราภาพที่ตรวจแล้ว ไม่ย้อนหาฐานจากยอดเงินสมทบที่ปัดเศษ"""
 import csv
 from datetime import date
-from decimal import Decimal as D, InvalidOperation, localcontext
+from decimal import Decimal as D, InvalidOperation, ROUND_DOWN, localcontext
 
 from rules import BASES, DATA
 
@@ -208,6 +208,32 @@ def verified_periods(periods, entitlement):
 
 def annual_returns(additions, through_year):
     """เงินต้นเพิ่มรายปีที่ตรวจแล้ว ย้อนตามประกาศรายปีเต็มปี ไม่มีการปัดระหว่างทาง"""
+    return _annual_ledger(additions, through_year)
+
+
+def tfpa_lump_sum(additions, *, through_month):
+    """จำลอง TFPA67 ตัวอย่าง 2-13/14/16/19 จากเงินต้นเพิ่มรายปีที่ตรวจแล้ว
+
+    ระบุเดือนสุดท้ายตามเหตุเกิดสิทธิและระบุศูนย์ในปีที่ไม่มีเงินเพิ่ม
+    คำนวณย้อนหลังตามอัตราประจำปี ไม่ยืนยันอัตรา ณ วันสั่งจ่ายหรือยอดโอน
+    """
+    year, month = map(int, _month(through_month).split('-'))
+    if not 2009 <= year <= 2018:
+        raise ValueError('จำลองเฉพาะปีสุดท้าย 2552–2561 ที่มีอัตราระบุปี')
+    if not additions or any(type(y) is not int or y not in ANNUAL for y in additions):
+        raise ValueError('ต้องมีเงินต้นเพิ่มรายปีในทะเบียน')
+    if set(additions) != set(range(min(additions), year + 1)):
+        raise ValueError('ระบุทุกปีจนถึงปีสุดท้าย ใส่ 0 เมื่อยืนยันว่าไม่มีเงินเพิ่ม')
+    ledger = _annual_ledger(additions, year, tfpa_month=month)
+    last = ledger[-1]
+    if not last['principal']:
+        raise ValueError('ต้องมีเงินต้น')
+    return dict(source_id='TFPA67', through_month=through_month, ledger=ledger,
+                principal=last['principal'], estimated_return=last['accrued'],
+                estimated_total=last['principal'] + last['accrued'])
+
+
+def _annual_ledger(additions, through_year, *, tfpa_month=None):
     if not additions or through_year not in ANNUAL or not all(
             year in ANNUAL and year <= through_year for year in additions):
         raise ValueError('ใช้เฉพาะปีเต็มที่มีอัตราระบุปี ค.ศ. 1999–2018')
@@ -220,9 +246,17 @@ def annual_returns(additions, through_year):
             rule = ANNUAL[year]
             base = principal + (accrued if rule['basis'] == 'principal_plus_returns' else 0)
             interest = base * D(rule['annual_pct']) / 100
+            row = dict(year=year, principal=principal, base=base, source_id=rule['source_id'])
+            if tfpa_month is not None:
+                months = tfpa_month if year == through_year else 12
+                raw = interest * months / 12
+                if year < 2009 and exact_satang(raw) is None:
+                    raise ValueError('ตัวอย่างก่อนปี 2552 ไม่ยืนยันวิธีจัดการเศษสตางค์')
+                interest = raw.quantize(D('.01'), rounding=ROUND_DOWN)
+                row.update(months=months, interest_raw=raw)
             accrued += interest
-            ledger.append(dict(year=year, principal=principal, base=base, interest=interest,
-                               accrued=accrued, source_id=rule['source_id']))
+            row.update(interest=interest, accrued=accrued)
+            ledger.append(row)
     return ledger
 
 

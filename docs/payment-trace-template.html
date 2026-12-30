@@ -34,6 +34,7 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 <details open><summary>ทดสอบยอด SSO Plus กับฐานบำนาญ</summary><div id="display"></div></details>
 <details open><summary>หลายนายจ้างและ ม.33/39 ในเดือนเดียว</summary>
 <label>เลือกงวดและแหล่ง <select id="scenario"></select></label><div id="mixed"></div></details>
+<details open><summary>คำสั่งคืนเงินและผลโอนชราภาพ</summary><div id="orders"></div></details>
 <details open><summary>อ่านผลอย่างไร</summary><p id="assumptions"></p></details>
 <details><summary>ถ้าจ่ายไปแล้ว เจ้าหน้าที่ควรทำอย่างไร</summary><p id="settle"></p></details>
 <details><summary>หลักฐานจากเอกสารและข้อจำกัด</summary><p id="notes"></p></details>
@@ -100,6 +101,19 @@ const display='<div class="trail"><h2>เมื่อยอดใน SSO Plus �
  '<div class="cite">'+link('R65M',2,'บัญชี ก ปี 2565')+' · '+link('LS65B',1,'ส่วนเพิ่มข้อ 2/4')+' · '+link('P50',2,'ข้อ 6')+' · '+webref('PBS6912','คำชี้แจงเดือน ธ.ค.')+' · '+link('IT69H1',8,'สรุปงานอนุกรรมการไอที')+'</div></div>';
 $('display').innerHTML=display;
 const status39={none:'ไม่มี',confirmed:'ยืนยัน',pending:'รอตรวจ',after_end:'พ้นสภาพ¹',confirmed_with_duplicate:'มีสิทธิ + จ่ายซ้ำ'};
+const ordersView='<div class="trail"><h2>จากคำขอถึงเงินเข้าบัญชี · หลักฐานอยู่คนละขั้น</h2>'+
+ '<div class="tracepath"><div><b>1 · ตรวจรายการ</b>A1–A5 ตรวจงวดสุดท้าย ศูนย์ รายการซ้ำและหนี้ประเมินก่อนรวมฐาน</div>'+
+ '<div><b>2 · วินิจฉัย</b>A6 ตรวจวันออกและสถานะ A7 เทียบฐานสองระบบ แนบใบคำนวณรุ่นเดียวกับคำสั่ง</div>'+
+ '<div><b>3 · การเงิน</b>แยกคำสั่งคืนเงินสมทบออกจากคำสั่งชราภาพ ตรวจผู้รับและยอดที่อนุมัติจ่าย</div>'+
+ '<div><b>4 · ธนาคาร</b>จับคู่เลขคำสั่ง เลขโอน ผู้รับและยอด หากผลขาดหรือขัดกันให้กระทบยอดก่อนจ่ายซ้ำ</div></div>'+
+ '<h3>ตัวอย่างจากคำพิพากษา · จำนวนเงินเป็นบาท</h3><div class="sheet"><table><thead><tr><th>กรณี</th><th>ก่อนถึงศาล</th><th>ผลตามคำพิพากษา</th><th>หลักฐานที่ขาด</th></tr></thead><tbody>'+
+ '<tr><td>'+webref('RJ58','ฎีกา 10188/2558')+'<br>สองนายจ้าง</td><td>ขอคืน '+cash(data.refund.requested)+'<br>สั่งคืน '+cash(data.refund.initial_order)+'</td><td>ให้คืนส่วนพิพาท '+cash(data.refund.additional_judgment)+'<br>ม.ค.–เม.ย. 2548</td><td>ผลโอนของแต่ละคำสั่ง</td></tr>'+
+ '<tr><td>'+webref('RJ52','ฎีกา 2562/2552')+'<br>ตรวจคุณสมบัติ ม.39 ช้า</td><td>เห็นควรคืนส่วนสงเคราะห์บุตร<br>และชราภาพ 16,920.48</td><td>หักค่ารักษา 7,700 ไม่ได้<br>ตามข้อเท็จจริงคดีนี้</td><td>ไม่ใช่ผลแบบ 1-23/3<br>กรณีชำระซ้ำ</td></tr>'+
+ '<tr><td>'+webref('J59B','ฎีกา 9484/2559')+'<br>ผลตอบแทนเต็มปี</td><td>จ่ายแล้ว 89.13<br>ฐาน 89,134 ปี 2551</td><td>ส่วนขาด 5,526.31<br>ก่อนดอกเบี้ยผิดนัด</td><td>ไม่มีดอกผลแยกเศษปี<br>หรือหลักฐานโอนส่วนขาด</td></tr></tbody></table></div>'+
+ '<div class="action"><b>ถ้าไม่มีผลธนาคาร ให้เก็บยอดโอนเป็นค่าว่าง</b> · ปี 2566 พบว่าเจ้าหน้าที่ไม่ได้ตรวจผล ปี 2567–2568 พบรายงานล่าช้าหรือขาด การพบปัญหาทั้งสองแบบยังไม่ชี้ว่าเป็นสาเหตุของคำสั่งรายใดใน A1–A7</div>'+
+ '<p>การเทียบวิธีปัดต้องมีเงินต้น ผลสะสมก่อนงวด ดอกผลงวดท้าย วันเริ่มและวันเกิดสิทธิ พร้อมยอดโอนที่จับคู่ได้ ไม่มีรายการผ่านครบในชุดนี้</p>'+
+ '<div class="cite">'+[link('PAY55',3,'ข้อ 12–13'),link('CIT65',53,'คืนเงิน'),link('CIT69',94,'อนุมัติคืน'),link('CIT69',178,'อนุมัติชราภาพ'),link('AUD66',41,'ตรวจผลโอน 66'),link('AUD67',32,'รายงาน 67'),link('AUD68',35,'รายงาน 68')].join(' · ')+'</div></div>';
+$('orders').innerHTML=ordersView;
 const mixedRows=data.mixed.map(r=>[r.month,r.wages33||'—',status39[r.status39],r.employee33||'—',
  r.pension_base===null?'รอตรวจ':cash(r.pension_base),r.count??'รอตรวจ',r.review_forms||'—']);
 const mixed='<div class="trail"><h2>เมื่อมีหลายรายการในเดือนเดียว ต้องเก็บรายการไหนไว้</h2>'+
@@ -155,7 +169,7 @@ $('reset').onclick=reset;$('assumptions').innerHTML=assumptions;$('settle').inne
 function book(){
  const key=getKey();
  $('book').innerHTML='<article class="cover"><div class="tag">ประกันสังคม · ม.33 และ ม.39 &nbsp; / &nbsp; แบบจำลองเพื่อออกแบบระบบ</div><h1>เจ็ดจุดเสี่ยงก่อนสั่งจ่ายบำนาญ</h1><p>ตัวเลขสมมติ '+$('count').value+' งวด ค่าจ้างเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย '+$('fall').selectedOptions[0].text+' บาท สิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 ถ้าครบเงื่อนไข เริ่มรับ มี.ค. 2569 เส้นทางในภาพเป็นสมมติฐานที่ต้องตรวจสอบ</p>'+rail+
- '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article><article class="cover"><div class="tag">ตรวจงวดก่อนสั่งจ่าย &nbsp; / &nbsp; แยกตามแหล่ง</div>'+mixed+'</article>';
+ '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article><article class="cover"><div class="tag">ตรวจงวดก่อนสั่งจ่าย &nbsp; / &nbsp; แยกตามแหล่ง</div>'+mixed+'</article><article class="cover"><div class="tag">การอนุมัติและผลโอน &nbsp; / &nbsp; หลักฐานรายคำสั่ง</div>'+ordersView+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

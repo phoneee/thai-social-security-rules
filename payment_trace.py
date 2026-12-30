@@ -324,6 +324,88 @@ def payment_gate(*, reconciled, current, approved, status):
     return 'review_order' if approved else 'await_approval'
 
 
+def refund_10188():
+    """ทวนเฉพาะข้อเท็จจริงฎีกา 10188/2558 ไม่ประมาณเงินคืนจากยอดในแอป"""
+    monthly = D(750)  # ยอดหักต่อรายและยอดที่ต้องจ่ายต่อเดือนตามข้อเท็จจริงในคดี
+    for m in range(1, 13):
+        withheld = monthly * 2
+        excess = withheld - monthly
+        yield dict(source_id='RJ58', month=f'2005-{m:02}', withheld=withheld, due=monthly,
+                   requested=excess, initial_order=excess if m > 4 else D(0),
+                   additional_judgment=excess if m <= 4 else D(0), bank_settled=None)
+
+
+def _ref(record, field):
+    value = record.get(field)
+    return value.strip() if isinstance(value, str) else ''
+
+
+def reconcile_order(order, bank_reports):
+    """ตรวจคำสั่งจ่ายครั้งเดียวเต็มจำนวน ณ จุดตัดเดียวกัน ใช้รหัสแทนตัวบุคคล"""
+    if order.get('approved') is not True:
+        return 'check_decision'
+    if order.get('finance_approved') is not True:
+        return 'check_finance'
+    keys = ('order_ref', 'payment_ref', 'payee_ref')
+    if not all(_ref(order, k) for k in keys) or not _ref(order, 'benefit'):
+        return 'check_reference'
+    if order.get('ordered') in (None, '') or _satang(order['ordered']) <= 0:
+        return 'check_amount'
+    # ต้องดูทั้งเลขคำสั่งและเลขโอน จึงพบการใช้เลขซ้ำหรือจ่ายครั้งที่สอง
+    reports = [b for b in bank_reports if any(_ref(b, k) == _ref(order, k) for k in keys[:2])]
+    if not reports:
+        return 'await_bank'
+    for b in reports:
+        if any(_ref(b, k) != _ref(order, k) for k in keys):
+            return 'check_reference'
+        if b.get('benefit', order['benefit']) != order['benefit']:
+            return 'check_reference'
+        if b.get('transfer') in (None, '') or _satang(b['transfer']) != _satang(order['ordered']):
+            return 'check_amount'
+    if any(b.get('settlement') != 'settled' for b in reports):
+        return 'reconcile_bank'
+    return 'matched'
+
+
+def linked_paid_methods(calculations, orders, bank_reports):
+    """เทียบเฉพาะใบคำนวณที่เชื่อมกับคำสั่งและผลธนาคารแบบหนึ่งต่อหนึ่งได้"""
+    def unique(rows, key):
+        result = {}
+        for r in rows:
+            ref = _ref(r, key)
+            if not ref:
+                continue
+            if ref in result:
+                raise ValueError('ตรวจเลขอ้างอิงซ้ำหรือฉบับแก้ก่อนเทียบ')
+            result[ref] = r
+        return result
+
+    orders, reports = list(orders), list(bank_reports)
+    by_order = unique(orders, 'order_ref')
+    unique(orders, 'payment_ref')
+    verified = []
+    for ref, sheet in unique(calculations, 'order_ref').items():
+        order = by_order.get(ref)
+        if not order or sheet.get('kind') != 'calculation' or sheet.get('benefit') != 'lump_sum':
+            continue
+        if order.get('benefit') != 'lump_sum' or order.get('section') != sheet.get('section'):
+            continue
+        if _ref(order, 'payee_ref') != _ref(sheet, 'payee_ref'):
+            continue
+        if _ref(sheet, 'payment_ref') and _ref(sheet, 'payment_ref') != _ref(order, 'payment_ref'):
+            continue
+        if sheet.get('settlement') not in (None, '', 'settled'):
+            continue
+        if reconcile_order(order, reports) != 'matched':
+            continue
+        if sheet.get('transfer') not in (None, '') and _satang(sheet['transfer']) != _satang(order['ordered']):
+            continue
+        # ผลโอนตรวจตรงกับยอดสั่งจ่ายแล้ว แต่ยังต้องตรวจองค์ประกอบของใบคำนวณ
+        verified.append(sheet | dict(kind='paid', settlement='settled', transfer=order['ordered'],
+                                     payment_ref=_ref(order, 'payment_ref')))
+    return paid_methods(verified)
+
+
 def paid_methods(records):
     """คัดเฉพาะผลตอบแทนที่แยกได้ของ ม.33/39 ในชุดเดียวกัน ไม่มีหลักฐานให้คืน None"""
     from old_age import common_return_methods
@@ -381,11 +463,19 @@ def generate():
     ids += ['AC6907', 'AC6908', 'B6828', 'MAEXP67', 'PROC68']
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]
     ids += ['B68', 'EX47', 'FR33', 'FR39', 'RS33', 'RS39', 'OS201', 'RG39']
+    ids += ['PAY55', 'PAY58', 'PAY61', 'CIT65', 'RJ58', 'RJ52', 'J59B']
+    refunds = list(refund_10188())
+    totals = {key: str(sum(row[key] for row in refunds))
+              for key in ('requested', 'initial_order', 'additional_judgment')}
     mixed = list(month_examples())
-    data = dict(mixed=mixed, cases=CASES, counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
+    data = dict(refund=totals, mixed=mixed, cases=CASES, counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()
     out = ROOT/'outputs'
+    with (out/'refund-10188.csv').open('w', encoding='utf8', newline='') as file:
+        writer = csv.DictWriter(file, fieldnames=refunds[0], lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(refunds)
     with (out/'mixed-month.csv').open('w', encoding='utf8', newline='') as file:
         writer = csv.DictWriter(file, fieldnames=mixed[0], lineterminator='\n')
         writer.writeheader()

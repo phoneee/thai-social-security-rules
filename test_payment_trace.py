@@ -7,6 +7,7 @@ from itertools import product
 from payment_trace import CASES, COUNTS, ROOT, ledger, ledger_differences, paid_methods, payment_gate, simulate
 from payment_trace import maintenance_followup, order_alerts
 from payment_trace import check_sources, display_example, review_month, source_ledger
+from payment_trace import linked_paid_methods, reconcile_order, refund_10188
 from old_age import first_pension, lump_sum
 from rules import SOURCES
 
@@ -86,6 +87,80 @@ class PaymentTrace(unittest.TestCase):
         return [sample | dict(payment_ref=base, principal=base, observed_return=value, transfer=total)
                 for base, value, total in [('5550', '31.57', '5581.57'), ('5018.75', '28.54', '5047.29'),
                                            ('5642.50', '32.09', '5674.59')]]
+
+    def test_partial_decision_is_not_a_bank_payment(self):
+        rows = list(refund_10188())
+        self.assertEqual([r['month'] for r in rows], [f'2005-{i:02}' for i in range(1, 13)])
+        self.assertEqual([sum(r[k] for r in rows) for k in ('requested', 'initial_order',
+                                                          'additional_judgment')], [9000, 6000, 3000])
+        for i, row in enumerate(rows):
+            self.assertEqual(row['additional_judgment'], 750 if i < 4 else 0)
+            self.assertEqual(row['initial_order'] + row['additional_judgment'], row['requested'])
+            self.assertIsNone(row['bank_settled'])
+        self.assertIsNone(paid_methods(rows))
+
+    def linked_examples(self, section=33):
+        sheets, orders, bank = [], [], []
+        for i, sample in enumerate(self.samples(section)):
+            s = sample.copy()
+            key = dict(order_ref=f'ord-{i}', payee_ref=f'p-{i}')
+            payment = dict(payment_ref=s.pop('payment_ref'))
+            amount = s.pop('transfer')
+            bank.append(key | payment | dict(settlement=s.pop('settlement'), transfer=amount))
+            orders.append(key | payment | dict(approved=True, finance_approved=True, ordered=amount,
+                                               benefit='lump_sum', section=section))
+            sheets.append(s | key | dict(kind='calculation'))
+        return sheets, orders, bank
+
+    def test_bank_result_must_match_the_same_payment_and_payee(self):
+        sheets, orders, bank = self.linked_examples()
+        self.assertEqual(reconcile_order(orders[0], []), 'await_bank')
+        self.assertEqual(reconcile_order(orders[0], bank[1:]), 'await_bank')
+        for change, status in [(dict(payment_ref='wrong'), 'check_reference'),
+                               (dict(order_ref='wrong'), 'check_reference'),
+                               (dict(payee_ref='wrong'), 'check_reference'),
+                               (dict(transfer='5581.56'), 'check_amount'),
+                               (dict(settlement='returned'), 'reconcile_bank')]:
+            with self.subTest(change=change):
+                reports = bank + [bank[0] | change]
+                self.assertEqual(reconcile_order(orders[0], reports), status)
+                self.assertIsNone(linked_paid_methods(sheets[:1], orders, reports))
+
+    def test_approval_is_not_settlement(self):
+        sheets, orders, bank = self.linked_examples()
+        for change, status in [(dict(approved=False), 'check_decision'),
+                               (dict(finance_approved='true'), 'check_finance'),
+                               (dict(ordered=None), 'check_amount'),
+                               (dict(payment_ref=' '), 'check_reference')]:
+            o = orders[0] | change
+            self.assertEqual(reconcile_order(o, bank), status)
+            self.assertIsNone(linked_paid_methods(sheets, [o], bank))
+        self.assertIsNone(linked_paid_methods(sheets, orders, []))
+
+    def test_matching_totals_do_not_prove_an_isolated_return(self):
+        sheets, orders, bank = self.linked_examples()
+        for change in [dict(kind='application'), dict(benefit='contribution_refund'),
+                       dict(verified_interval=False), dict(observed_return=None),
+                       dict(section=39), dict(payee_ref='p-2'), dict(order_ref='unknown'),
+                       dict(payment_ref='other'), dict(settlement='returned'),
+                       dict(transfer='5581.56'), dict(principal='5549.99')]:
+            self.assertIsNone(linked_paid_methods([sheets[0] | change], orders, bank))
+        refund = orders[0] | dict(benefit='contribution_refund')
+        self.assertEqual(reconcile_order(refund, bank), 'matched')
+        self.assertIsNone(linked_paid_methods(sheets, [refund], bank))
+
+    def test_order_or_sheet_revision_needs_reconciliation(self):
+        sheets, orders, bank = self.linked_examples()
+        for c, o in [(sheets*2, orders), (sheets, orders*2),
+                     (sheets, [orders[0], orders[1] | dict(payment_ref=' 5550 ')])]:
+            with self.assertRaises(ValueError):
+                linked_paid_methods(c, o, bank)
+
+    def test_duplicated_bank_callback_not_a_second_payment(self):
+        for section in (33, 39):
+            sheets, orders, bank = self.linked_examples(section)
+            self.assertEqual(linked_paid_methods(sheets, reversed(orders), bank*2),
+                             {('days_fixed', ROUND_HALF_EVEN)})
 
     def test_refund_applications_cannot_identify_last_interval(self):
         for section, source, requested in [(33, 'RS33', 8250), (39, 'RS39', 432)]:

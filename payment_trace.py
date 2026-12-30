@@ -6,7 +6,7 @@ from decimal import Decimal as D, InvalidOperation
 from pathlib import Path
 
 from old_age import first_pension, lump_sum_extra, pension_credits
-from rules import SOURCES, explain
+from rules import BASES, SOURCES, explain
 
 ROOT = Path(__file__).resolve().parent
 COUNTS = (178, 179, 180, 181, 191, 192, 193, 203, 204, 240)
@@ -187,6 +187,63 @@ def source_ledger(rows):
     return entries, credits
 
 
+def review_month(month, employers, *, m39):
+    """งวดสิทธิเดียว รับ (รหัสนายจ้างที่กระทบยอดแล้ว, ค่าจ้าง, ขอบเขตอัตรา) และผลตรวจ ม.39
+
+    จำลองยอดหักลูกจ้าง ม.33 แยกรายตาม ม.46/48 ไม่ใช่ยอดหักจริงหรือยอดคืน
+    after_end ใช้เมื่อยืนยันว่าเงินไม่ใช่ของงวดที่มีสิทธิ ไม่อนุมานจากวันรับชำระ
+    """
+    if m39 not in ('none', 'confirmed', 'pending', 'after_end', 'confirmed_with_duplicate'):
+        raise ValueError('ต้องระบุผลตรวจสิทธิงวด ม.39')
+    employers = list(employers)
+    rows = [(month, 33, ref, wage) for ref, wage, _ in employers]
+    if m39 in ('confirmed', 'confirmed_with_duplicate'):
+        rows.append((month, 39, 'voluntary', None))
+    if not employers and m39 == 'none':
+        raise ValueError('ไม่มีข้อมูลให้ตรวจ')
+    # ตรวจงวดแม้เหลือเพียงใบเสร็จที่ยังไม่ยืนยันหรือถูกตัดออก
+    if month not in BASES or month <= '1998-12':
+        raise ValueError('ตรวจเฉพาะงวดในทะเบียนตั้งแต่ ม.ค. 2542')
+    entries, credits = source_ledger(rows)
+    withheld = {}
+    bases = D(0)
+    for ref, _, scope in employers:
+        ref = ref.strip()
+        wage = entries[month, 33, ref]
+        if not wage:
+            continue
+        record = explain(month, wage, scope)
+        withheld[ref] = record['employee']['payable']
+        bases += record['base']
+    checks = []
+    if len(withheld) > 1 and bases > D(BASES[month]['max']):
+        checks.append('1-23/2')
+    if m39 in ('after_end', 'confirmed_with_duplicate'):
+        checks.append('1-23/3')
+    return dict(employee33=withheld, credits=None if m39 == 'pending' else credits,
+                review_forms=checks)
+
+
+def month_examples():
+    for month, wages, status in [
+        ('2025-12', [6010, 6010], 'none'),
+        ('2025-12', [12000, 8000], 'none'),
+        ('2026-01', [12000, 8000], 'none'),
+        ('2025-12', [6000], 'pending'),
+        ('2025-12', [6000], 'confirmed'),
+        ('2025-12', [6000], 'after_end'),
+        ('2025-12', [], 'confirmed_with_duplicate'),
+    ]:
+        employers = [(str(i), wage, 'general') for i, wage in enumerate(wages)]
+        r = review_month(month, employers, m39=status)
+        credits = r['credits']
+        yield dict(month=month, wages33=' + '.join(map(str, wages)), status39=status,
+                   employee33=' + '.join(map(str, r['employee33'].values())),
+                   pension_base=None if credits is None else str(credits.get(month, 0)),
+                   count=None if credits is None else len(credits),
+                   review_forms=' | '.join(r['review_forms']))
+
+
 def check_sources(confirmed_rows, used_rows, *, award, proposed, transfers):
     """ตรวจแหล่งก่อนรวมงวด แม้ฐานชนเพดานทั้งสองชุด"""
     expected, confirmed = source_ledger(confirmed_rows)
@@ -323,10 +380,16 @@ def generate():
     ids += ['IT69H1', 'PRD69', 'WATCH69', 'PBS6912', 'R65M', 'LS65B']
     ids += ['AC6907', 'AC6908', 'B6828', 'MAEXP67', 'PROC68']
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]
-    data = dict(cases=CASES, counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
+    ids += ['B68', 'EX47', 'FR33', 'FR39', 'RS33', 'RS39', 'OS201', 'RG39']
+    mixed = list(month_examples())
+    data = dict(mixed=mixed, cases=CASES, counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()
     out = ROOT/'outputs'
+    with (out/'mixed-month.csv').open('w', encoding='utf8', newline='') as file:
+        writer = csv.DictWriter(file, fieldnames=mixed[0], lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(mixed)
     with (out/'display-2022.csv').open('w', encoding='utf8', newline='') as file:
         writer = csv.DictWriter(file, fieldnames=examples[0], lineterminator='\n')
         writer.writeheader()

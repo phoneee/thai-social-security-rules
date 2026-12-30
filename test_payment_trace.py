@@ -6,8 +6,8 @@ from itertools import product
 
 from payment_trace import CASES, COUNTS, ROOT, ledger, ledger_differences, paid_methods, payment_gate, simulate
 from payment_trace import maintenance_followup, order_alerts
-from payment_trace import check_sources, display_example, source_ledger
-from old_age import lump_sum
+from payment_trace import check_sources, display_example, review_month, source_ledger
+from old_age import first_pension, lump_sum
 from rules import SOURCES
 
 
@@ -86,6 +86,14 @@ class PaymentTrace(unittest.TestCase):
         return [sample | dict(payment_ref=base, principal=base, observed_return=value, transfer=total)
                 for base, value, total in [('5550', '31.57', '5581.57'), ('5018.75', '28.54', '5047.29'),
                                            ('5642.50', '32.09', '5674.59')]]
+
+    def test_refund_applications_cannot_identify_last_interval(self):
+        for section, source, requested in [(33, 'RS33', 8250), (39, 'RS39', 432)]:
+            # แม้ยอดบวกลงตัวและช่องอื่นดูเหมือนข้อมูลจ่ายจริง ก็ต้องตรวจชนิดเอกสารและสิทธิ
+            row = self.samples(section)[0] | dict(source_id=source, transfer=requested,
+                                                  principal=requested-1, observed_return=1)
+            self.assertIsNone(paid_methods([row | dict(kind='application')]))
+            self.assertIsNone(paid_methods([row | dict(benefit='contribution_refund')]))
 
     def test_verified_interval_gate_and_common_methods_on_synthetic_data(self):
         for section in (33, 39):
@@ -268,3 +276,70 @@ class DisplayEvidence(unittest.TestCase):
                      [('2022-05',33,'a',None)], [('2022-05',33,'  ',6000)]]:
             with self.assertRaises(ValueError):
                 source_ledger(rows)
+
+
+class MonthReview(unittest.TestCase):
+    def test_round_employee_share_separately_before_combining_wages(self):
+        employers = [('A', 6010, 'general'), ('B', 6010, 'general')]
+        r = review_month('2025-12', employers, m39='none')
+        self.assertEqual(r['employee33'], {'A': 301, 'B': 301})  # รวมก่อนปัดจะได้ 601
+        self.assertEqual(r['credits'], {'2025-12': 12020})
+        self.assertEqual(r['review_forms'], [])
+        self.assertEqual(review_month('2025-12', reversed(employers), m39='none'), r)
+
+    def test_cap_change_does_not_remove_second_employer(self):
+        for month, cap in [('2025-12', 15000), ('2026-01', 17500)]:
+            r = review_month(month, [('A', 12000, 'general'), ('B', 8000, 'general')], m39='none')
+            self.assertEqual(r['employee33'], {'A': 600, 'B': 400})
+            self.assertEqual(r['credits'], {month: cap})
+            self.assertEqual(r['review_forms'], ['1-23/2'])
+
+    def test_mixed_month_requires_an_explicit_finding(self):
+        employers = [('A', 6000, 'general')]
+        for status, base, checks in [('pending', None, []), ('confirmed', 10800, []),
+                                     ('after_end', 6000, ['1-23/3'])]:
+            r = review_month('2025-12', employers, m39=status)
+            self.assertEqual(r['credits'], None if base is None else {'2025-12': base})
+            self.assertEqual(r['review_forms'], checks)
+        # ชนเพดานแม้ไม่มี ม.39 ก็ต้องรอตรวจ
+        r = review_month('2025-12', [('A', 15000, 'general')], m39='pending')
+        self.assertIsNone(r['credits'])
+
+    def test_duplicate_receipt_retains_one_valid_credit(self):
+        for status, expected in [('confirmed_with_duplicate', {'2026-11': 4800}), ('after_end', {})]:
+            r = review_month('2026-11', [], m39=status)
+            self.assertEqual(r['credits'], expected)
+            self.assertEqual(r['review_forms'], ['1-23/3'])
+
+    def test_mixed_sources_change_amount_but_never_cross_180_twice(self):
+        for count in (179, 180):
+            history = ledger(count, False)
+            del history['2025-12']
+            for status, expected in [('confirmed', 2352), ('confirmed_with_duplicate', 2352),
+                                     ('after_end', 2336)]:
+                r = review_month('2025-12', [('A', 6000, 'general')], m39=status)
+                credits = history | r['credits']
+                self.assertEqual(len(credits), count)
+                pension, = first_pension(credits, insurance_end_month='2025-12',
+                                         age55_month='2026-02', december_1998=False)
+                self.assertEqual(pension['monthly_raw'], expected if count == 180 else None)
+
+    def test_two_refund_checks_are_independent(self):
+        r = review_month('2025-12', [('A', 9000, 'general'), ('B', 9000, 'general')],
+                         m39='confirmed_with_duplicate')
+        self.assertEqual(r['review_forms'], ['1-23/2', '1-23/3'])
+        self.assertEqual(r['credits'], {'2025-12': 15000})
+        r = review_month('2025-12', [('A', 12000, 'general')], m39='confirmed')
+        self.assertEqual(r['review_forms'], [])
+        self.assertEqual(r['credits'], {'2025-12': 15000})
+
+    def test_zero_and_unresolved_are_distinct(self):
+        r = review_month('2025-12', [('A', 0, 'general')], m39='none')
+        self.assertEqual(r['credits'], {})
+        self.assertEqual(r['employee33'], {})
+        for employers, status in [([], 'none'), ([], None), ([('A', None, 'general')], 'pending'),
+                                  ([('A', 5000, 'general'), (' A', 5000, 'general')], 'pending')]:
+            with self.assertRaises(ValueError):
+                review_month('2025-12', employers, m39=status)
+        with self.assertRaises(ValueError):
+            review_month('2025-13', [], m39='pending')

@@ -15,6 +15,7 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 @media screen and (max-width:750px){.tracepath{grid-template-columns:1fr}}
 .sheet table{width:100%;border-collapse:collapse;margin:12px 0}.sheet th,.sheet td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--edge)}.sheet th{background:var(--ink);color:white}.sheet tr:nth-child(even){background:#f2f7f8}
 @media screen and (max-width:750px){.sheet table{font-size:13px}.sheet th,.sheet td{padding:5px 3px;overflow-wrap:anywhere}}
+#scenario{max-width:100%}.mixedtable{overflow-x:auto}.mixedtable table{min-width:720px}
 @page{size:A4 landscape;margin:9mm 11mm}
 @media print{body{background:white;font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{display:none}#book{display:block}article{border:0;border-radius:0;padding:0;break-after:page;break-inside:avoid}article:last-child{break-after:auto}.diagram{grid-template-columns:1fr 46px 1.9fr 46px 1fr;padding:10px}.wires{min-height:135px}.reason,.node,.advice,.finding,.stat small,.details,.rail div{font-size:10.5pt}.reason{padding:6px 10px}.stat{padding:9px 14px}.stat strong{font-size:16pt}.rail,.advice,.details,.compare{margin:9px 0}.chain{font-size:10pt}.top{margin-bottom:7px}.top h2{font-size:18pt}.action{font-size:11pt}.cover h1{font-size:26pt;margin:9px 0 10px}.cover p{margin:9px 0}.cover table{border-collapse:collapse;width:100%;margin:14px 0;font-size:10.5pt}.cover td,.cover th{padding:6px 10px;text-align:left;border-bottom:1px solid #cedadd}.cover th{background:#123549;color:white}.cover h3{margin-top:12px;color:var(--teal)}}
 @media print{.cover .sheet td,.cover .sheet th{padding:3px 10px}.cover .sheet table{margin:9px 0}.cover .tracepath{padding:6px 0}}
@@ -31,6 +32,8 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 <details open><summary>ตามแผน 30 วันและการประชุมข้ามเดือน</summary><div id="calendar"></div></details>
 <details open><summary>ตรวจยอดซ้ำและยอดบำเหน็จที่ได้รับแล้ว</summary><div id="payouts"></div></details>
 <details open><summary>ทดสอบยอด SSO Plus กับฐานบำนาญ</summary><div id="display"></div></details>
+<details open><summary>หลายนายจ้างและ ม.33/39 ในเดือนเดียว</summary>
+<label>เลือกงวดและแหล่ง <select id="scenario"></select></label><div id="mixed"></div></details>
 <details open><summary>อ่านผลอย่างไร</summary><p id="assumptions"></p></details>
 <details><summary>ถ้าจ่ายไปแล้ว เจ้าหน้าที่ควรทำอย่างไร</summary><p id="settle"></p></details>
 <details><summary>หลักฐานจากเอกสารและข้อจำกัด</summary><p id="notes"></p></details>
@@ -96,6 +99,23 @@ const display='<div class="trail"><h2>เมื่อยอดใน SSO Plus �
  '<h3>บำนาญ · ฐานชนเพดานอาจซ่อนรายการขาด</h3><p>ตัวอย่าง A7 นายจ้าง ก 15,000 และ ข 6,000 บาท ถ้ารายการ ข หาย ฐานหลังตัดเพดานยังเท่าเดิม ต้องตรวจรายแหล่งก่อนสรุปผล ไม่พบหลักฐานผูกข้อร้องเรียนหน้าจอกับ A1–A7 รายใด</p>'+
  '<div class="cite">'+link('R65M',2,'บัญชี ก ปี 2565')+' · '+link('LS65B',1,'ส่วนเพิ่มข้อ 2/4')+' · '+link('P50',2,'ข้อ 6')+' · '+webref('PBS6912','คำชี้แจงเดือน ธ.ค.')+' · '+link('IT69H1',8,'สรุปงานอนุกรรมการไอที')+'</div></div>';
 $('display').innerHTML=display;
+const status39={none:'ไม่มี',confirmed:'ยืนยัน',pending:'รอตรวจ',after_end:'พ้นสภาพ¹',confirmed_with_duplicate:'มีสิทธิ + จ่ายซ้ำ'};
+const mixedRows=data.mixed.map(r=>[r.month,r.wages33||'—',status39[r.status39],r.employee33||'—',
+ r.pension_base===null?'รอตรวจ':cash(r.pension_base),r.count??'รอตรวจ',r.review_forms||'—']);
+const mixed='<div class="trail"><h2>เมื่อมีหลายรายการในเดือนเดียว ต้องเก็บรายการไหนไว้</h2>'+
+ '<div class="tracepath"><div><b>1 · ตรวจแหล่ง A1 A4 A5</b>แยกนายจ้างและฉบับแก้ ตรวจงวดสุดท้ายและหนี้ประเมิน</div>'+
+ '<div><b>2 · ตรวจสิทธิ A3 A6</b>เทียบงวด ม.39 กับวันกลับ ม.33 เก็บงวดจริง แยกใบเสร็จซ้ำ</div>'+
+ '<div><b>3 · รวมฐาน A2 A7</b>เทียบทั้งสองระบบก่อนตัดเพดาน รวมค่าจ้างที่ยืนยัน นับหนึ่งเดือนเมื่อฐานบวก</div>'+
+ '<div><b>4 · แยกคำขอคืน</b>ตรวจยอดหักรายนายจ้างหรือเงิน ม.39 ที่เกิน แยกจากคำสั่งจ่ายชราภาพ</div></div>'+
+ '<h3>ตัวอย่างจำลอง · อัตราทั่วไป ตัวเลขเป็นบาท</h3><div class="sheet mixedtable"><table><thead><tr>'+
+ ['งวด ค.ศ.','ค่าจ้าง ม.33','ผลตรวจ ม.39','หักลูกจ้าง ม.33','ฐานบำนาญ','เดือน','ตรวจแบบ'].map(x=>'<th>'+x+'</th>').join('')+
+ '</tr></thead><tbody>'+mixedRows.map((row,i)=>'<tr data-row="'+i+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+ '<p>¹ ยืนยันแล้วว่าเงิน ม.39 ไม่ใช่ของงวดที่มีสิทธิ วันรับชำระอย่างเดียวตัดสินไม่ได้ · รายการแรกปัดแยกได้ 602 บาท ถ้ารวมก่อนปัดจะได้ 601 บาท</p>'+
+ '<div class="action"><b>ยอดขอคืนยังไม่ใช่ยอดที่ได้รับ</b> · '+link('RS33',1,'สองนายจ้าง')+' ขอคืน 8,250 บาทรวม 11 เดือน · '+link('RS39',1,'ม.39 จ่ายซ้ำ')+' ขอคืน 432 บาท ช่องอนุมัติหน้า 2 ยังว่างทั้งคู่ · '+link('OS201',1,'แบบขอชราภาพ')+' ไม่แสดงดอกผลงวดสุดท้าย</div>'+
+ '<div class="cite">'+[link('ACT58',12,'ม.41'),link('ACT58',14,'ม.46–47'),link('ACT58',16,'ม.48–49'),link('TOR69',18,'TOR สูตรเดิม'),link('B68',1,'เพดาน'),link('CIT69',93,'คู่มือ สปส.'),link('FR33',1,'1-23/2'),link('FR39',1,'1-23/3'),link('EX47',4,'โครงงาน ม.47'),webref('RG39','คู่มือขอคืน')].join(' · ')+'</div></div>';
+$('mixed').innerHTML=mixed;
+$('scenario').innerHTML='<option value="">ดูทุกตัวอย่าง</option>'+mixedRows.map((r,i)=>'<option value="'+i+'">'+r.slice(0,3).join(' · ')+'</option>').join('');
+$('scenario').onchange=()=>document.querySelectorAll('#mixed tr[data-row]').forEach(r=>r.hidden=$('scenario').value!==''&&r.dataset.row!==$('scenario').value);
 function controlRef(c){
  const [id,page]=c.related.split(':');
  return page?link(id,page,id+' หน้า '+page):webref(id,id);
@@ -128,14 +148,14 @@ function render(){
  $('detail').innerHTML=panel(data.cases[current],getKey(),$('mode').value);
  document.querySelectorAll('[data-index]').forEach((el,i)=>el.setAttribute('aria-pressed',i===current));
 }
-function reset(){current=0;$('count').value=180;$('fall').value=0;$('mode').value='hold';render()}
+function reset(){$('scenario').value='';$('scenario').onchange();current=0;$('count').value=180;$('fall').value=0;$('mode').value='hold';render()}
 document.querySelectorAll('[data-index]').forEach((el,i)=>el.onclick=()=>{current=i;render()});
-document.querySelectorAll('select').forEach(el=>el.onchange=render);
+document.querySelectorAll('#count,#fall,#mode').forEach(el=>el.onchange=render);
 $('reset').onclick=reset;$('assumptions').innerHTML=assumptions;$('settle').innerHTML=settle;$('notes').innerHTML=notes;
 function book(){
  const key=getKey();
  $('book').innerHTML='<article class="cover"><div class="tag">ประกันสังคม · ม.33 และ ม.39 &nbsp; / &nbsp; แบบจำลองเพื่อออกแบบระบบ</div><h1>เจ็ดจุดเสี่ยงก่อนสั่งจ่ายบำนาญ</h1><p>ตัวเลขสมมติ '+$('count').value+' งวด ค่าจ้างเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย '+$('fall').selectedOptions[0].text+' บาท สิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 ถ้าครบเงื่อนไข เริ่มรับ มี.ค. 2569 เส้นทางในภาพเป็นสมมติฐานที่ต้องตรวจสอบ</p>'+rail+
- '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article>';
+ '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article><article class="cover"><div class="tag">ตรวจงวดก่อนสั่งจ่าย &nbsp; / &nbsp; แยกตามแหล่ง</div>'+mixed+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

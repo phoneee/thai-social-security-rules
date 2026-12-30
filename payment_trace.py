@@ -1,7 +1,8 @@
 """แผนภาพตรวจบำนาญครั้งแรกตาม P50 ข้อมูลสังเคราะห์ ไม่มีการสั่งจ่ายจริง"""
 import csv
 import json
-from decimal import Decimal as D
+from datetime import date
+from decimal import Decimal as D, InvalidOperation
 from pathlib import Path
 
 from old_age import first_pension, pension_credits
@@ -143,6 +144,68 @@ def simulate(case, count, falling):
                 entered=sorted(window(altered)-window(clean)), left=sorted(window(clean)-window(altered)))
 
 
+def maintenance_followup(*, first, through, estimated_days):
+    """หาเดือนที่ต้องตามเอกสาร ไม่อนุมานระยะเวลาตามข้อ 10.4 จากวันเปิดและปิด"""
+    if estimated_days is not None and (type(estimated_days) is not int or estimated_days < 0):
+        raise ValueError('ระบุจำนวนวันที่ประเมินหรือ None')
+    start, end = date.fromisoformat(first), date.fromisoformat(through)
+    if end < start:
+        raise ValueError('ช่วงติดตามย้อนกลับ')
+    def index(d):
+        return 12 * d.year + d.month - 1
+    months = [f'{i//12:04}-{i%12+1:02}' for i in range(index(start), index(end)+1)]
+    return dict(work_months=months,
+                plan_104=None if estimated_days is None else estimated_days > 30,
+                check_contract=start.year != 2025 or end.year != 2025)
+
+
+def _satang(value):
+    if isinstance(value, (bool, float)):
+        raise ValueError('ระบุยอดตามหลักฐานแบบทศนิยม')
+    try:
+        amount = D(str(value))
+        if amount.is_finite() and amount == amount.quantize(D('.01')):
+            return amount
+    except InvalidOperation:
+        pass
+    raise ValueError('ยอดต้องเป็นจำนวนเต็มสตางค์')
+
+
+def order_alerts(confirmed, used, *, award, proposed, transfers):
+    """หนึ่งสิทธิต่องวดเดียวหรือเงินก้อนเดียว รายการโอนต้องเป็นของสิทธินี้เท่านั้น"""
+    changes = ledger_differences(confirmed, used)
+    flags = set()
+    if changes or not confirmed:
+        flags.add('basis_review')
+    award, proposed = _satang(award), _satang(proposed)
+    if min(award, proposed) < 0:
+        raise ValueError('ไม่ใช้ยอดติดลบแทนรายการคืน')
+    seen = {}
+    settled = D(0)
+    for ref, status, value in transfers:
+        if not isinstance(ref, str) or not ref.strip():
+            raise ValueError('ต้องมีเลขอ้างอิงธนาคาร')
+        amount = _satang(value)
+        if amount <= 0:
+            raise ValueError('ยอดธุรกรรมต้องเป็นบวก')
+        if ref in seen:
+            if seen[ref] != (status, amount):
+                flags.add('reconcile_bank')
+            continue  # รับผลเดิมซ้ำไม่เพิ่มยอด
+        seen[ref] = (status, amount)
+        if status == 'settled':
+            settled += amount
+        else:
+            flags.add('reconcile_bank')
+    if 'reconcile_bank' in flags:
+        return dict(changes=changes, flags=flags, settled=None, remaining=None)
+    if settled + proposed > award:
+        flags.add('excess')
+    if settled >= award > 0 and proposed > 0:
+        flags.add('duplicate_risk')
+    return dict(changes=changes, flags=flags, settled=settled, remaining=award-settled)
+
+
 def payment_gate(*, reconciled, current, approved, status):
     """ข้อเสนอควบคุมคำสั่งเดิม ผลลัพธ์เป็นงานที่ต้องทำ ห้ามใช้เป็นคำสั่งโอน"""
     if any(type(v) is not bool for v in (reconciled, current, approved)):
@@ -186,12 +249,9 @@ def paid_methods(records):
         fields = ('principal', 'accrued', 'observed_return', 'transfer', 'fee', 'adjustment')
         if any(r.get(k) in (None, '') for k in (*fields, 'start', 'release', 'payment_ref')):
             continue
-        if any(isinstance(r[k], (float, bool)) for k in fields):
-            raise ValueError('ระบุยอดด้วยทศนิยมตรงตามหลักฐาน')
-        amounts = [D(str(r[k])) for k in fields]
-        if any(not a.is_finite() or a != a.quantize(D('.01')) for a in amounts):
-            raise ValueError('ยอดต้องเป็นจำนวนเต็มสตางค์')
-        principal, accrued, observed, transfer, fee, adjustment = amounts
+        principal, accrued, observed, transfer, fee, adjustment = map(_satang, (r[k] for k in fields))
+        if r.get('reported_paid') not in (None, '') and _satang(r['reported_paid']) != transfer:
+            continue
         if fee or adjustment or principal <= 0 or min(accrued, observed) < 0:
             continue
         if principal + accrued + observed != transfer:
@@ -210,15 +270,24 @@ def generate():
         matrix[case['id']] = {f'{n}-{int(fall)}': simulate(case, n, fall)
                               for n in COUNTS for fall in (False, True)}
     ids = ['MOL6610', 'CIT69', 'MACOST68', 'WEBTOR', 'CORE69', 'TOR69', 'MA68', 'AUD66', 'AUD67', 'AUD68', 'AUD64', 'P50', 'ACT58']
-    data = dict(cases=CASES, counts=COUNTS, matrix=matrix, urls={i: SOURCES[i]['url'] for i in ids})
+    def read_rows(name):
+        with (ROOT/'data'/name).open(encoding='utf8') as f:
+            return list(csv.DictReader(f))
+    meetings = read_rows('ma68-meetings.csv')
+    receipts = read_rows('paid-old-age.csv')
+    ids += ['AC6907', 'AC6908', 'B6828', 'MAEXP67', 'PROC68']
+    ids += [r['source_id'] for r in meetings + receipts if r['source_id']]
+    data = dict(cases=CASES, counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts,
+                urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()
     out = ROOT/'outputs'
     with (out/'ma68-trace.csv').open('w', newline='', encoding='utf8') as file:
         writer = csv.writer(file, lineterminator='\n')
-        writer.writerow('id audit_pdf stage finding discriminate job_id request_id report_617 service_report_9 diagram_612 release root_cause'.split())
+        columns = 'job_id request_id estimated_days plan_104 acceptance_ref work_months report_617 service_report_9 diagram_612 release root_cause'.split()
+        writer.writerow(['id', 'audit_pdf', 'stage', 'finding', 'discriminate', *columns])
         for c in CASES:
             writer.writerow([c['id'], '|'.join(c['audit']), c['stage'], c['finding'], c['discriminate'],
-                             *([''] * 7)])
+                             *[c.get(field, '') for field in columns]])
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     (out/'payment-trace.html').write_text(template.replace('@@TRACE@@', payload))
     with (out/'payment-trace.csv').open('w', newline='', encoding='utf8') as file:

@@ -13,8 +13,11 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 @media screen and (max-width:750px){body{font-size:15px}main{padding-top:12px}.bar{align-items:stretch;flex-direction:column}.bar label{justify-content:space-between}.bar select{max-width:66%;font-size:14px}.menu{display:grid;grid-template-columns:1fr 1fr}.menu button{font-size:13px;text-align:left;padding:7px 3px}.num{font-size:11px;padding:3px}.diagram{grid-template-columns:1fr;padding:10px}.wires{display:none}.reasons:before,.reasons:after{content:'↓';text-align:center;line-height:1.2;color:#648b93;font-size:22px}.advice,.compare{grid-template-columns:1fr}.rail div{flex-direction:column;font-size:12px}.rail i{display:none}.rail{align-items:flex-start;text-align:center}article{padding:14px 12px}h2{font-size:20px}.finding span:last-child{margin-left:0}}
 .tracepath{padding:10px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tracepath div{border-top:3px solid #287e77;padding:9px;background:#eef5f8}.tracepath b{display:block;margin-bottom:5px}.trail h3{color:var(--teal);margin:12px 0 4px}.trail h2{margin-top:10px}.trail .cite{margin-top:10px}.probe{color:#315569;font-size:14px;padding:7px 0;border-top:1px dashed var(--edge)}.probe b{color:var(--teal)}
 @media screen and (max-width:750px){.tracepath{grid-template-columns:1fr}}
+.sheet table{width:100%;border-collapse:collapse;margin:12px 0}.sheet th,.sheet td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--edge)}.sheet th{background:var(--ink);color:white}.sheet tr:nth-child(even){background:#f2f7f8}
+@media screen and (max-width:750px){.sheet table{font-size:13px}.sheet th,.sheet td{padding:5px 3px;overflow-wrap:anywhere}}
 @page{size:A4 landscape;margin:9mm 11mm}
 @media print{body{background:white;font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{display:none}#book{display:block}article{border:0;border-radius:0;padding:0;break-after:page;break-inside:avoid}article:last-child{break-after:auto}.diagram{grid-template-columns:1fr 46px 1.9fr 46px 1fr;padding:10px}.wires{min-height:135px}.reason,.node,.advice,.finding,.stat small,.details,.rail div{font-size:10.5pt}.reason{padding:6px 10px}.stat{padding:9px 14px}.stat strong{font-size:16pt}.rail,.advice,.details,.compare{margin:9px 0}.chain{font-size:10pt}.top{margin-bottom:7px}.top h2{font-size:18pt}.action{font-size:11pt}.cover h1{font-size:26pt;margin:9px 0 10px}.cover p{margin:9px 0}.cover table{border-collapse:collapse;width:100%;margin:14px 0;font-size:10.5pt}.cover td,.cover th{padding:6px 10px;text-align:left;border-bottom:1px solid #cedadd}.cover th{background:#123549;color:white}.cover h3{margin-top:12px;color:var(--teal)}}
+@media print{.cover .sheet td,.cover .sheet th{padding:3px 10px}.cover .sheet table{margin:9px 0}.cover .tracepath{padding:6px 0}}
 </style>
 <main>
 <header><div><div class="tag"><span class="mark"></span>ประกันสังคม &nbsp; / &nbsp; ม.33 และ ม.39</div>
@@ -25,6 +28,8 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 <div class="grid"><nav class="menu" aria-label="ข้อค้นพบ"><b>กรณีตรวจสอบ</b><div id="choices" style="display:contents"></div><small>สมมติสิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 เมื่อเข้าเกณฑ์บำนาญครั้งแรกเริ่ม มี.ค. 2569<br><br>เปลี่ยนฐานเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย โดยคงงวดอื่นไว้</small></nav>
 <article id="detail" aria-live="polite"></article></div>
 <details open><summary>ตามเลขงาน MA68 และตรวจยอดจ่ายจริง</summary><div id="trail"></div></details>
+<details open><summary>ตามแผน 30 วันและการประชุมข้ามเดือน</summary><div id="calendar"></div></details>
+<details open><summary>ตรวจยอดซ้ำและยอดบำเหน็จที่ได้รับแล้ว</summary><div id="payouts"></div></details>
 <details open><summary>อ่านผลอย่างไร</summary><p id="assumptions"></p></details>
 <details><summary>ถ้าจ่ายไปแล้ว เจ้าหน้าที่ควรทำอย่างไร</summary><p id="settle"></p></details>
 <details><summary>หลักฐานจากเอกสารและข้อจำกัด</summary><p id="notes"></p></details>
@@ -64,6 +69,21 @@ const trail='<div class="trail"><h2>จากข้อพบถึงหลั�
  '<h3>กรณีกลับเข้า ม.33 หลังรับบำนาญ</h3><p>'+link('AUD66',42,'ผลตรวจปี 2566')+' และ '+link('AUD67',34,'ปี 2567')+' พบการข้ามการตรวจรายงาน SPDR01038 ประจำเดือน แยกตรวจเงินรอเรียกคืนจาก A6 ห้ามถือรหัสรายงานเป็นเลขงานหรือสั่งหักคืนอัตโนมัติ</p>'+
  '<div class="cite">'+link('MACOST68',1,'แบบ บก.06 ข้อ 5')+' ระบุ จ 140/2566 เป็นสัญญาอ้างอิงราคากลาง · ยังไม่พบยอดโอนบำเหน็จ ม.33/39 ที่แยกผลตอบแทนเศษปีครบ</div></div>';
 $('trail').innerHTML=trail;
+const calendar='<div class="trail"><h2>เกิน 30 วัน กับงานข้ามเดือน</h2><p>'+link('MA68',9,'ข้อ 10.4')+' ให้ดูระยะเวลาที่ประเมินตามภาคผนวก ก การพบเรื่องในสองเดือนไม่พอยืนยันว่าต้องยื่นแผน</p>'+
+ '<div class="tracepath"><div><b>31 ม.ค. → 1 ก.พ.</b>ตามรายงานสองเดือน ยังต้องดูจำนวนวันที่ประเมิน</div><div><b>ประเมิน 30 วัน</b>ไม่เข้าเงื่อนไขเกิน 30 วันของข้อ 10.4</div><div><b>ประเมิน 31 วัน</b>ตามแผนที่ยื่นต่อคณะกรรมการตรวจรับและผลส่งมอบ</div><div><b>ธ.ค. 68 → ม.ค. 69</b>ตรวจสัญญาและรุ่นระบบที่รับช่วง '+link('MA68',6,'ข้อ 5.17 และ 5.24')+'</div></div>'+
+ '<h3>อีกโครงการหนึ่ง · การติดตาม SSO Core</h3><p>'+link('B6828',1,'19 ธ.ค. 2568')+' บอร์ดรับทราบความคืบหน้าตรวจรับ Web Application จากนั้นมีการติดตามปัญหา 9 ครั้งตาม '+link('AC6908',7,'รายงาน O2 หน้า 7')+' และ '+link('AC6908',8,'หน้า 8')+'</p>'+
+ '<div class="sheet"><table><thead><tr><th>ปี 2569</th><th>ที่ประชุม</th><th>หลักฐานในแต่ละรอบ</th></tr></thead><tbody>'+data.meetings.map(r=>'<tr><td>'+r.meeting_date.slice(8)+'/'+r.meeting_date.slice(5,7)+'</td><td>'+(r.committee==='board'?'บอร์ด ':'อนุฯ ไอที ')+r.meeting_no+'</td><td>'+(r.source_id?link(r.source_id,parseInt(r.pdf_page),r.note):r.note)+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<div class="cite">ถึง มิ.ย. 2569 · ปัญหาไม่เร่งด่วนหรือเล็กน้อย 11 ระบบ รวม 1,633 เรื่อง = แก้แล้ว 1,335 + กำลังดำเนินการ 298 ส่วนเร่งด่วนสูงสุด 22 เรื่องจัดการได้ครบ ยังผูกกับ A1–A7 หรือเลขงาน MA68 ไม่ได้</div></div>';
+const payouts='<div class="trail"><h2>เมื่อฐานผิดหรือจ่ายซ้ำ ตรวจอะไรได้บ้าง</h2><p>'+link('AC6907',2,'ข้อเสนอคณะกรรมการตรวจสอบ 7–8 ก.ค. 2569')+' ให้ปรับการเชื่อมข้อมูลและรายงาน พร้อมเตือนเมื่อพบฐานผิด เงินเกินสิทธิ หรือจ่ายซ้อน ภาพนี้จำลองการตรวจสำหรับสิทธิเดียวกันและงวดเดียวกัน</p>'+
+ '<div class="tracepath"><div><b>01 ตรวจฐาน</b>เทียบงวดต่อเดือนก่อนรวมยอด แม้ผลต่างหักล้างกัน</div><div><b>02 ตรวจการโอน</b>ผลซ้ำเลขเดิมนับครั้งเดียว หากสถานะขัดกันให้กระทบธนาคาร</div><div><b>03 ตรวจส่วนเกิน</b>ยอดสำเร็จ + ร่างใหม่ เกินยอดสิทธิที่ยืนยันแม้หนึ่งสตางค์ ให้เตือน</div><div><b>04 ตรวจจ่ายซ้ำ</b>ถ้าจ่ายครบแล้วแต่มีร่างจ่ายอีก ให้พักรายการและตรวจสิทธิ</div></div>'+
+ '<div class="action"><b>ตัวอย่างจำลอง</b> สิทธิ 100 บาท รับผลโอน 60 บาทเลขเดิมสองครั้ง ยังเหลือ 40 บาท ถ้าร่างใหม่ 40.01 บาทให้เตือนยอดเกิน ถ้ามีเงินคืนต้องกระทบยอดก่อน</div>'+
+ '<h3>ยอดบำเหน็จพร้อมดอกผลที่กระทรวงแรงงานระบุว่าได้รับแล้ว</h3><div class="sheet"><table><thead><tr><th>อ้างอิง</th><th>มาตรา</th><th>วันรับเงิน</th><th>รวมดอกผล (บาท)</th></tr></thead><tbody>'+
+ data.receipts.map(r=>'<tr><td><a href="'+data.urls[r.source_id]+'" target="_blank" rel="noopener">'+r.locator+'</a></td><td>'+r.section+'</td><td>'+(r.received_on?r.received_on.slice(8)+'/'+r.received_on.slice(5,7)+'/'+(Number(r.received_on.slice(0,4))+543):'ไม่ระบุ')+'</td><td>'+Number(r.reported_paid).toLocaleString('en-US',{minimumFractionDigits:2})+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<div class="chain">ยอดรับรวม → ตรวจเงินต้นและผลสะสม → ตรวจช่วงเกิดสิทธิ → เทียบผลตอบแทนเฉพาะงวดท้าย</div>'+
+ '<p>ทั้งสี่รายเป็นกรณีทุพพลภาพ ไม่ปรากฏบัญชีแยกส่วนและผลธนาคาร จึงยังไม่มีรายการผ่านเกณฑ์เทียบวิธีปัดหรือหารเศษปี อย่าใช้วันรับหรือวันข่าวแทนวันเกิดสิทธิ</p>'+
+ '<div class="cite">'+link('AC6908',17,'ผลตรวจ เม.ย.–พ.ค. 2569')+' กล่าวถึงการวินิจฉัยบำนาญและการคืนเงินสมทบ ม.39 ต้องตามรายละเอียดแยกกรณีก่อนเชื่อมกับงานข้างต้น</div></div>';
+$('calendar').innerHTML=calendar;
+$('payouts').innerHTML=payouts;
 function panel(c,key,mode){
  const r=data.matrix[c.id][key], a=r.before,b=r.after, gate=controls[mode];
  let movement=r.entered.length?'เข้า 60 งวดท้าย '+r.entered[0]+' · ออก '+r.left[0]:'ชุด 60 งวดเดิม แต่ฐานรายเดือนเปลี่ยน';
@@ -99,7 +119,7 @@ $('reset').onclick=reset;$('assumptions').innerHTML=assumptions;$('settle').inne
 function book(){
  const key=getKey();
  $('book').innerHTML='<article class="cover"><div class="tag">ประกันสังคม · ม.33 และ ม.39 &nbsp; / &nbsp; แบบจำลองเพื่อออกแบบระบบ</div><h1>เจ็ดจุดเสี่ยงก่อนสั่งจ่ายบำนาญ</h1><p>ตัวเลขสมมติ '+$('count').value+' งวด ค่าจ้างเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย '+$('fall').selectedOptions[0].text+' บาท สิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 ถ้าครบเงื่อนไข เริ่มรับ มี.ค. 2569 เส้นทางในภาพเป็นสมมติฐานที่ต้องตรวจสอบ</p>'+rail+
- '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article>';
+ '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

@@ -1,0 +1,5 @@
+source_id,locator,section,kind,benefit,reported_paid,received_on,entitlement,principal,accrued,observed_return,settlement
+MOL6412,ปากช่อง 1,33,reported_paid,lump_sum,30714.67,2018-10-03,,,,,
+MOL6412,ปากช่อง 2,39,reported_paid,lump_sum,86480.00,2019-08-28,,,,,
+MOL6502,ราชบุรี 1,39,reported_paid,lump_sum,67124.96,,,,,,
+MOL6502,ราชบุรี 2,39,reported_paid,lump_sum,46421.25,,,,,,

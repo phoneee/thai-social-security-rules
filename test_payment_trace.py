@@ -5,6 +5,7 @@ from decimal import Decimal as D, ROUND_HALF_EVEN
 from itertools import product
 
 from payment_trace import CASES, COUNTS, ROOT, ledger, ledger_differences, paid_methods, payment_gate, simulate
+from payment_trace import maintenance_followup, order_alerts
 from rules import SOURCES
 
 
@@ -120,7 +121,8 @@ class PaymentTrace(unittest.TestCase):
         for r, c in zip(rows, CASES):
             self.assertEqual(r['audit_pdf'], '|'.join(c['audit']))
             self.assertEqual(r['discriminate'], c['discriminate'])
-            for field in ('job_id', 'request_id', 'report_617', 'service_report_9',
+            for field in ('job_id', 'request_id', 'estimated_days', 'plan_104', 'acceptance_ref',
+                          'work_months', 'report_617', 'service_report_9',
                           'diagram_612', 'release', 'root_cause'):
                 self.assertEqual(r[field], '')
 
@@ -141,3 +143,71 @@ class PaymentTrace(unittest.TestCase):
         r = self.samples()[0]
         with self.assertRaises(ValueError):
             paid_methods([r, r | dict(settlement='returned')])
+
+
+class MaintenanceEvidence(unittest.TestCase):
+    def test_plan_is_triggered_by_estimate_not_month_count(self):
+        def follow(days, first='2025-01-31', through='2025-02-01'):
+            return maintenance_followup(first=first, through=through, estimated_days=days)
+        self.assertEqual(follow(30), dict(work_months=['2025-01', '2025-02'], plan_104=False,
+                                         check_contract=False))
+        self.assertTrue(follow(31, '2025-03-01', '2025-03-31')['plan_104'])
+        self.assertIsNone(follow(None, '2025-10-01', '2025-12-31')['plan_104'])
+        self.assertTrue(follow(31, '2025-12-31', '2026-01-01')['check_contract'])
+        for invalid in [-1, 1.5, True]:
+            with self.assertRaises(ValueError):
+                follow(invalid)
+        with self.assertRaises(ValueError):
+            follow(1, '2025-10-01', '2025-09-30')
+
+    def test_meeting_references_have_distinct_evidence(self):
+        with (ROOT/'data/ma68-meetings.csv').open(encoding='utf8') as f:
+            meetings = list(csv.DictReader(f))
+        self.assertEqual(len({r['meeting_date'] for r in meetings}), 9)
+        self.assertEqual([r['meeting_no'] for r in meetings if r['committee']=='board'],
+                         list('1234679'))
+        for r in meetings:
+            self.assertEqual(bool(r['source_id']), r['committee']=='board')
+            self.assertIn(r['source_id'] or r['tracker'].split(':')[0], SOURCES)
+
+    def test_reported_receipts_are_not_isolated_returns(self):
+        with (ROOT/'data/paid-old-age.csv').open(encoding='utf8') as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([(r['section'], r['reported_paid'], r['received_on']) for r in rows],
+                         [('33','30714.67','2018-10-03'), ('39','86480.00','2019-08-28'),
+                          ('39','67124.96',''), ('39','46421.25','')])
+        for r in rows:
+            self.assertIn(r['source_id'], SOURCES)
+            self.assertFalse(any(r[k] for k in ('entitlement','principal','accrued','observed_return','settlement')))
+            self.assertIsNone(paid_methods([r | dict(section=int(r['section']))]))
+
+    def test_one_satang_conflict_with_reported_total(self):
+        r = PaymentTrace().samples()[0]
+        self.assertIsNone(paid_methods([r | dict(reported_paid='5581.56')]))
+        self.assertTrue(paid_methods([r | dict(reported_paid='5581.57')]))
+
+    def test_alert_even_when_wrong_months_cancel(self):
+        base = ledger(180, False)
+        result = order_alerts(base, base | {'2025-07': D(12000), '2025-06': D(6000)},
+                              award=2366, proposed=2366, transfers=[])
+        self.assertEqual(result['flags'], {'basis_review'})
+        self.assertEqual(len(result['changes']), 2)
+
+    def test_duplicate_and_excess_are_separate(self):
+        base = {'2025-01': D('12000')}
+        def check(proposed, *rows):
+            return order_alerts(base, base, award=100, proposed=proposed, transfers=rows)
+        a = ('a','settled',60)
+        b = ('b','settled',40)
+        self.assertEqual(check(40, a, a)['flags'], set())
+        self.assertEqual(check('40.01', a)['flags'], {'excess'})
+        self.assertEqual(check(0, a, b)['remaining'], 0)
+        self.assertEqual(check(100, a, b)['flags'], {'duplicate_risk','excess'})
+        self.assertEqual(check(0, a, ('c','settled',60))['remaining'], -20)
+        for row in [('a','settled',61), ('a','returned',60), ('b','sent',40), ('b','unknown',40)]:
+            outcome = check(40, a, row)
+            self.assertEqual(outcome['flags'], {'reconcile_bank'})
+            self.assertIsNone(outcome['remaining'])
+        for value in ['0.001', 'NaN', -1, True, 'x']:
+            with self.assertRaises(ValueError):
+                check(value)

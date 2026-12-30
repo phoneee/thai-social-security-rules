@@ -1,7 +1,7 @@
 """คำนวณจากงวดชราภาพที่ตรวจแล้ว ไม่ย้อนหาฐานจากยอดเงินสมทบที่ปัดเศษ"""
 import csv
 from datetime import date
-from decimal import Decimal as D, InvalidOperation, ROUND_DOWN, localcontext
+from decimal import Decimal as D, InvalidOperation, ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, localcontext
 
 from rules import BASES, DATA
 
@@ -181,6 +181,40 @@ def period_return(on, *, principal, accrued, numerator, denominator):
     rate = return_rate(on)
     base = _amount(principal) + _amount(accrued)
     return dict(**rate, base=base, return_raw=base * rate['pct'] * numerator / (100 * denominator))
+
+
+def compare_return_methods(*, start, entitlement, principal, accrued, observed_return=None):
+    """เทียบสมมติฐานกับผลตอบแทนเฉพาะช่วงที่ฐานและอัตราคงที่ ไม่อนุมัติยอดจ่าย
+
+    ต้องทราบฐาน ณ ต้นเดือนและไม่มีรายการเพิ่ม/คืนหรือทบระหว่างช่วง
+    observed_return คือผลตอบแทนของช่วงที่แยกจากต้นเงินและผลสะสมแล้ว
+    """
+    first, last = _day(start), _day(entitlement)
+    if first.day != 1 or first > last or first.year != last.year:
+        raise ValueError('เริ่มต้นเดือนและใช้ช่วงเดียวภายในปีปฏิทิน')
+    rate = return_rate(start)
+    if rate['source_id'] != return_rate(entitlement)['source_id']:
+        raise ValueError('ใช้ช่วงที่ไม่มีการเปลี่ยนประกาศอัตรา')
+    principal, accrued = _money(principal), _money(accrued)
+    if not principal:
+        raise ValueError('ระบุเงินต้นมากกว่าศูนย์')
+    observed = None if observed_return is None else _money(observed_return)
+    days = (last - first).days + 1
+    year_days = date(first.year, 12, 31).timetuple().tm_yday
+    fractions = [('months', last.month - first.month + 1, 12),
+                 ('days_fixed', days, 365), ('days_in_year', days, year_days)]
+    rows = []
+    with localcontext() as ctx:
+        ctx.prec = 64
+        for basis, numerator, denominator in fractions:
+            raw = period_return(start, principal=principal, accrued=accrued,
+                                numerator=numerator, denominator=denominator)['return_raw']
+            for mode in (ROUND_DOWN, ROUND_HALF_UP, ROUND_HALF_EVEN):
+                value = raw.quantize(D('.01'), rounding=mode)
+                rows.append(dict(basis=basis, numerator=numerator, denominator=denominator,
+                                 rounding=mode, interest_raw=raw, candidate=value,
+                                 matches=None if observed is None else value == observed))
+    return dict(source_id=rate['source_id'], pct=rate['pct'], comparisons=rows)
 
 
 def verified_periods(periods, entitlement):

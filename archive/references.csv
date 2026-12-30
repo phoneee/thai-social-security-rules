@@ -2,12 +2,16 @@ id,source_url,sha256_of_research_copy,available_in_public_tree
 A64,https://ratchakitcha.soc.go.th/documents/17157320.pdf,7deda75dbc16ab584e1bb82a7b8b15574b45ccc4512f667321e264790cb8e1c6,1
 ACT58,https://www.senate.go.th/assets/portals/141/fileups/311/files/%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1%20%E0%B8%9E.%E0%B8%A8.%202533.pdf,117babb4caa46d542f5da893b3f2e30dee8320e267ba11fcc6f122543adaa319,1
 AP50,https://ratchakitcha.soc.go.th/documents/225018.pdf,50896da357da09ece6e00c777dace350b7e9caaa2bccbf0ecabaf781faadeed1,1
+AUD64,https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/dfb1cfa9e819ff3b91583757daa5146e.pdf,802854b5c7a1fec720e665a322afe54f872c2482c1aa24317827405b3311515d,0
 B38,https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/6b49fad5d41819fa216b6ae2698b9c1b.pdf,29de5461978b39a76cef8385e5f9bebe63941d32b7a043296a60b66b4be21e32,1
 B39,https://ratchakitcha.soc.go.th/documents/1658075.pdf,b4781a3b8f4d8371cf701733c8a8efde5fad5a4b151ee89bd7475cef35ed6612,1
 B68,https://ratchakitcha.soc.go.th/documents/98728.pdf,529c7de6cbf8697e4777e1489639b60833131abece6f9bb7e7778c6ad3f6b07b,1
+BIDCANCEL69,https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/791f26cf9d528ead20f39c011f8c0ab7.pdf,4b3a7f62f67ffe602778c175f24e93dd0b46806de6a11c1cd33d3e0a710e6027,0
+BIDDRAFT69,https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/be593fd9f66bca8268c4327591548797.pdf,c2b08aa67f5f2e7811f3fc7668b1eec818850cb66184a7ececdfbaac95cf3ec4,0
 BOT98,https://www.bot.or.th/content/dam/bot/documents/en/research-and-publications/reports/others-report/Annual-98.pdf,d05f8c8f892b93cfebca480b6c4207047d4df95d627cd846e0acfeda6ab81839,0
 C63A,https://ratchakitcha.soc.go.th/documents/17130913.pdf,21048a11ae51b74921fd0aa5dfd802d0e2210bbc88644b2610916be6ccdbbca3,1
 C63B,https://ratchakitcha.soc.go.th/documents/17144820.pdf,e9147f28c3b7a9c5161c089d99f6a44faa6be9549431669a32d142b9bae7a773,1
+CORE69,https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/fce06593a1c16ded44546786fc4a4c98.pdf,bde5106ff9da312549cae9e97b1d4e310791b33186b126199213a27b3f4d2dbd,0
 CP58,https://ratchakitcha.soc.go.th/documents/2051687.pdf,86dd157c374f6e943bfbdc7a3e8a9dd3ca7e3cb3f4db378554e050fdf1d02c24,0
 CU42A,https://digiverse.chula.ac.th/digital/api/DownloadDigitalFile/dowload/288705,06f77f71b8a644a075057c1fa1c079a04f9cdd8d1df4e7223e6cb8508f98142d,0
 CU42B,https://digiverse.chula.ac.th/digital/api/DownloadDigitalFile/dowload/288710,2330bd81700d1c2529ec2eed5c32ec84cdb03e4f8205bf2c3c16ecf565ac431e,0
@@ -42,6 +46,7 @@ LS52,https://ratchakitcha.soc.go.th/documents/1785813.pdf,89cc58548fb5d17111dd61
 LS55,https://ratchakitcha.soc.go.th/documents/1912658.pdf,0c7ba86be867a874845102dace64f759824a4b36a75be6b0372d0c697a316e81,1
 LS65A,https://ratchakitcha.soc.go.th/documents/17202061.pdf,2b54fe0adf25a3464319b6c0ec8941d68bb28b16fcc19dd01312d9379b75ebe4,1
 LS65B,https://ratchakitcha.soc.go.th/documents/17203638.pdf,6980c51381dd7c6744611b048d7409ddb99a62f6cc3a541d68c69ac7fa6e9bb3,1
+MAN40CORE,https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/abba089cf64c23f32b51fce57f94d33f.pdf,890211eceb935b89b35722604099fc5905ba650b729851b90dc5fa2cadc7817f,0
 MIN56,https://ratchakitcha.soc.go.th/documents/1972437.pdf,c9c5bf321c7f5976d19d99239609e3a1e4d1efe2c449164672daf8d9479e8e4a,0
 NSO57,https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER3/DRAWER071/GENERAL/DATA0000/00000111.PDF,5416065770c7fd1d5e30989254856a2d48ac8c1e119e8afb730d71389e267737,0
 OCS35,https://comment.ocs.go.th/main/download/dlf/pdf/%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B9%87%E0%B8%88%E0%B8%97%E0%B8%B5%E0%B9%88%20%E0%B9%95%E0%B9%94%E0%B9%96-%E0%B9%92%E0%B9%95%E0%B9%93%E0%B9%95,a956f26678d18da0737b8a0844d486e503a5e78432bcdc0c9e154c3b5de9c1bb,0

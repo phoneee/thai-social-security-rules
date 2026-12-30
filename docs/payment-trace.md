@@ -1,18 +1,20 @@
 # จากข้อมูลค่าจ้างถึงคำสั่งจ่ายบำนาญ ม.33/39
 
+[วันยื่นและการตรวจใบสำคัญรายคน](claim-rule.md) · [แผนภาพหน้า 31–32](../outputs/payment-trace.pdf#page=31) · [9 กรณีทดสอบ](../test_claim_rule.py)
+
 [จากหนังสือแจ้งถึงยอดสุทธิรายคน](offset-evidence.md) · [แผนภาพหน้า 29–30](../outputs/payment-trace.pdf#page=29) · [11 กรณีทดสอบ](../test_offset_evidence.py)
 
 [จาก SPDLR01024 ถึงผลธนาคาร](outstanding-transfer.md) · [แผนภาพหน้า 27–28](../outputs/payment-trace.pdf#page=27) · [9 กรณีทดสอบ](../test_transfer_trace.py)
 
 [ตรวจยอดค้างจ่ายและผลต่างหนึ่งสตางค์](receipt-review.md) · [แผนภาพหน้า 25–26](../outputs/payment-trace.pdf#page=25) · [คลัง Markdown](../archive/markdown/README.md) · แยกยอดค้างจ่ายออกจากผลโอนจริง ตรวจผู้รับแยกรายคน
 
-[ผลตรวจสี่ประเด็น](four-evidence.md) · [แผนภาพหน้า 23–24](../outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 12 ประเทศ](../data/foreign-agreements.csv) · ตรวจ UAT กับผลจ่าย แยกการนับ 180 เดือน ม.40 และตรวจผู้รับเศษสตางค์
+[ผลตรวจสี่ประเด็น](four-evidence.md) · [แผนภาพหน้า 23–24](../outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 13 ประเทศ](../data/foreign-agreements.csv) · ตรวจ UAT กับผลจ่าย แยกการนับ 180 เดือน ม.40 และตรวจผู้รับเศษสตางค์
 
 [ผลตรวจห้าประเด็น](five-checks.md) · [หน้า 21–22](../outputs/payment-trace.pdf#page=21) วิธีคืนงวดล่วงหน้า สิทธิต่างชาติเมื่อครบ 180 เดือน การนับต่างแผน และการทดสอบเศษปีและเศษสตางค์
 
 [จุดตรวจสถานะและบำเหน็จ 9 กลุ่ม](coverage-nine.md) · [หน้า 19–20](../outputs/payment-trace.pdf#page=19) ตรวจวันเข้าสิทธิ ม.33/39 ช่องทางบำเหน็จต่างชาติ และการแยกบัญชี ม.40 ก่อนรวมยอด
 
-[แผนภาพ PDF 30 หน้า](../outputs/payment-trace.pdf) · [ดาวน์โหลด HTML เปิดออฟไลน์](../outputs/payment-trace.html) · [ตาราง 140 ชุด](../outputs/payment-trace.csv) · [ชุดทดสอบ](../test_payment_trace.py)
+[แผนภาพ PDF 32 หน้า](../outputs/payment-trace.pdf) · [ดาวน์โหลด HTML เปิดออฟไลน์](../outputs/payment-trace.html) · [ตาราง 140 ชุด](../outputs/payment-trace.csv) · [ชุดทดสอบ](../test_payment_trace.py)
 
 **ข้อเสนอหลัก** ผู้อนุมัติควรเห็นรายการที่เพิ่ม หาย เปลี่ยน และถูกตัดออก พร้อมเหตุผลรายงวด แม้ยอดสุดท้ายไม่เปลี่ยน ตัวอย่าง A6 ผิดงวดแต่บำนาญเท่าเดิม ส่วน A5 กับ A7 ถ้าเกิดพร้อมกันอาจทำให้ทั้งจำนวนงวดและยอดรวมตรงกันทั้งที่ผิดสองเดือน
 

@@ -1839,5 +1839,61 @@
     "title": "BMAS เยอรมนี ตารางความตกลงประกันสังคมทวิภาคีนอก EU, EEA และสวิตเซอร์แลนด์",
     "note": "สถานะ 1 ก.พ. 2569 PDF 1–14 ไม่มีรายการประเทศไทย ไม่ใช่ทะเบียน สปส. ไทย",
     "url": "https://www.bmas.de/SharedDocs/Downloads/DE/zweiseitige-abkommen.pdf?__blob=publicationFile&v=7"
+  },
+  {
+    "id": "RC65G",
+    "kind": "gazette",
+    "title": "ระเบียบ สปส. ว่าด้วยการขอรับประโยชน์ทดแทน พ.ศ. 2565 ฉบับราชกิจจานุเบกษา",
+    "note": "เทียบ RC65 สำเนาศูนย์ข้อมูลข่าวสารฯ ไฟล์ต่างกันแต่ภาพสีเทาขนาดด้านยาว 1100 พิกเซลตรงกันทั้ง 20 หน้า",
+    "url": "https://ratchakitcha.soc.go.th/documents/17210319.pdf"
+  },
+  {
+    "id": "RC65B",
+    "kind": "gazette",
+    "title": "ระเบียบ สปส. ว่าด้วยการขอรับประโยชน์ทดแทน (ฉบับที่ 2) พ.ศ. 2565",
+    "note": "มีผล 3 ต.ค. 2565 ข้อ 3 แทนข้อ 6 ใช้วันประทับตราไปรษณีย์ต้นทาง ยกเลิกโดย RC68 ข้อ 3",
+    "url": "https://ratchakitcha.soc.go.th/documents/17224527.pdf"
+  },
+  {
+    "id": "RC68",
+    "kind": "gazette",
+    "title": "ระเบียบ สปส. ว่าด้วยการขอรับประโยชน์ทดแทน พ.ศ. 2568",
+    "note": "เล่ม 142 ตอนพิเศษ 396 ง หน้า 3 ใช้ตั้งแต่ 19 ธ.ค. 2568 แทน RC65 และ RC65B ข้อ 6 และ 9 ยกเลิกโดย RC69 ตั้งแต่ 1 พ.ค. 2569",
+    "url": "https://ratchakitcha.soc.go.th/documents/97803.pdf"
+  },
+  {
+    "id": "REQ40J",
+    "kind": "gazette",
+    "title": "ระเบียบ สปส. ว่าด้วยการขอรับประโยชน์ทดแทนของผู้ประกันตนตามมาตรา 40 พ.ศ. 2566",
+    "note": "เล่ม 140 ตอนพิเศษ 60 ง หน้า 4 ข้อ 3 ยกเลิก REQ40A ข้อ 5–6 รับคำขอทางไปรษณีย์และอิเล็กทรอนิกส์ แบบท้ายถูกเปลี่ยนโดย REQ40B",
+    "url": "https://ratchakitcha.soc.go.th/documents/140D060S0000000000400.pdf"
+  },
+  {
+    "id": "Q40G",
+    "kind": "parliament",
+    "title": "คำตอบกระทู้ถามที่ 477 ร. การออมระหว่าง กอช. และผู้ประกันตนตามมาตรา 40",
+    "note": "ราชกิจจาฯ 19 ส.ค. 2569 หน้า 64–65 แยกสองระบบ ไม่ชี้วิธีนับเงินเพิ่มตาม ม.20 ตรวจฐานกับตัวบทโดยตรง",
+    "url": "https://ratchakitcha.soc.go.th/documents/124138.pdf"
+  },
+  {
+    "id": "SSOAE",
+    "kind": "official_guide",
+    "title": "สปส. ยุทธศาสตร์ระยะ 5 ปี พ.ศ. 2558–2562 ฉบับทบทวนครึ่งแผน",
+    "note": "PDF 16 หน้าเล่ม 15 มาตรการ 3.1 คณะทำงานทวิภาคีในอาเซียน เป็นแผนงาน ไม่รับรองคู่ประเทศ",
+    "url": "https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER2/DRAWER056/GENERAL/DATA0000/00000487.PDF"
+  },
+  {
+    "id": "BEL",
+    "kind": "official_guide",
+    "title": "SPF Sécurité sociale, Belgique, La sécurité sociale, septembre 2018",
+    "note": "PDF 168 ข้อ B.2 รายชื่อคู่ความตกลงเบลเยียม ไม่พบไทย ตรวจคู่กับ BEWEB",
+    "url": "https://socialsecurity.belgium.be/sites/default/files/alwa-0918-fr.pdf"
+  },
+  {
+    "id": "BEWEB",
+    "kind": "official_guide",
+    "title": "Belgique, Coming2Belgium, Agreements",
+    "note": "หัวข้อคู่ประเทศ ตรวจ 31 ธ.ค. 2569 ไม่พบไทยในรายการที่เผยแพร่ เป็นแหล่งเว็บ ไม่มีวันมีผลเฉพาะไทย",
+    "url": "https://www.socialsecurity.be/CMS/en/coming_to_belgium/FODSZ_Convention"
   }
 ]

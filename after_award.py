@@ -173,6 +173,13 @@ def life_check(*, as_of, residence, registry_ok=None, received=None, verified=Fa
                 nominal_due=due.isoformat(), route=residence)
 
 
+def nominal_two_years(first):
+    try:
+        return first.replace(year=first.year + 2)
+    except ValueError:  # 29 ก.พ.
+        return date(first.year + 2, 2, 28)
+
+
 def section56(*, stage, start, checked_on):
     """S06 แยกวันเกิดสิทธิยื่นคำขอจากวันรับแจ้งสั่งจ่าย คัดกรองก่อนตรวจวันหยุด"""
     if stage not in ('claim', 'collect'):
@@ -183,9 +190,6 @@ def section56(*, stage, start, checked_on):
     checked = _date(checked_on, earliest=first)
     if first < date(2015, 10, 20):
         return dict(status='review_transition')
-    try:
-        due = first.replace(year=first.year + 2)
-    except ValueError:  # 29 ก.พ.
-        due = date(first.year + 2, 2, 28)
+    due = nominal_two_years(first)
     late = 'refer_secretary' if stage == 'claim' else 'review_fund'
     return dict(status=late if checked > due else 'within_window', nominal_due=due.isoformat())

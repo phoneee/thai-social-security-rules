@@ -326,7 +326,31 @@ const filingFlow='<div class="trail"><h2>วันยื่น ผู้รั�
  '<tr><td>แบ่ง 100 บาท สามคน</td><td>ตรวจผู้รับครบทั้งสามรายด้วยยอดตามคำสั่ง</td><td>ใครมีสิทธิได้ 33.34 บาท</td></tr></tbody></table></div>'+
  '<div class="action"><b>ม.77 ทวิ · เยอรมนี</b> ไม่พบไทยในตาราง BMAS ณ 1 ก.พ. 2569 ยังต้องตรวจความตกลงจาก สปส. ก่อนใช้ตัดสินสิทธิ</div>'+
  '<div class="cite">'+[link('RC65',2,'ข้อ 6 ปี 2565'),link('RC69',2,'ข้อ 6 และ 9 ปี 2569'),link('M40D61',3,'ม.9'),link('REQ40B',3,'ผู้ยื่นร่วม'),link('DE69',1,'เยอรมนี')].join(' · ')+'</div></div>';
-$('coverageFlow').innerHTML=statusFlow+voluntaryFlow+rateFlow+controlsFlow+auditFlow+decisionFlow+receiptFlow+caseFlow+pendingFlow+offsetFlow+voucherFlow+filingFlow;
+const claimFlow='<div class="trail"><h2>ม.33/39 · จากวันยื่นถึงยอดเข้าบัญชี</h2>'+
+ '<div class="tracepath"><div><b>1 · คำขอลงทะเบียนตอบรับ</b>ตราต้นทาง 30 เม.ย. 2569 ถึง 4 พ.ค. ใช้ระเบียบปี 2568</div>'+
+ '<div><b>2 · ใบคำนวณและคำสั่ง</b>ตรวจคน บัญชี มาตรา เงินต้น ดอกผลสะสมและงวดสุดท้าย</div>'+
+ '<div><b>3 · ใบสำคัญ</b>ตรวจเลขคำสั่ง เลขจ่าย วันจ่าย ประวัติยกเลิกและบันทึกย้อนหลัง</div>'+
+ '<div><b>4 · ผลรายคน</b>เทียบรายงาน สปส. กับเลขธุรกรรมย่อยและยอดสำเร็จ ไม่ใช้ยอดรวมชุด</div></div>'+
+ '<h3>ทดสอบจ่ายเต็มครั้งเดียว · ตัวเลขจำลอง</h3>'+
+ '<div class="sheet"><table><thead><tr><th>หลักฐาน</th><th>สิ่งที่พบ</th><th>ผลตรวจ</th></tr></thead><tbody>'+
+ '<tr><td>คำสั่ง 601.25 บาท</td><td>ใบสำคัญ 601.24 บาท หรือสถานะ C</td><td>พักทั้งชุด ตรวจฉบับแก้และประวัติ</td></tr>'+
+ '<tr><td>ใบสำคัญ 601.25 บาท</td><td>พบแค่เลขชุด หรือเลขธุรกรรมซ้ำ</td><td>ยังยืนยันผู้รับรายคนไม่ได้</td></tr>'+
+ '<tr><td>ยอดตรงทุกจุด</td><td>ไม่มีผลตรวจรับรุ่นเดียวกัน</td><td>เทียบวิธีจากฝั่งจ่ายได้เพียงฝั่งเดียว</td></tr></tbody></table></div>'+
+ '<div class="action"><b>รอยต่อระเบียบ</b> 3 ต.ค. 2565 แก้ข้อ 6 → 19 ธ.ค. 2568 ยกเลิกทั้งสองฉบับปี 2565 → 1 พ.ค. 2569 ใช้ฉบับใหม่ คงคำขอเดิม ตรวจวันยื่นแยกจากวันรับแจ้งให้ไปรับเงิน</div>'+
+ '<div class="cite">'+[link('RC65B',1,'ฉบับที่ 2'),link('RC68',2,'ข้อ 6 และ 9'),link('RC69',1,'วันเปลี่ยน'),link('CORE69',83,'ใบสำคัญ'),link('GSBREP',123,'ผลธนาคาร'),link('TOR69',25,'ทดสอบสาธิต')].join(' · ')+'</div></div>';
+const formFlow='<div class="trail"><h2>ม.40 · ตรวจสิทธิแยกจากลำดับชื่อในแบบ</h2>'+
+ '<div class="tracepath"><div><b>คำขอ</b>ข้อ 5 ปี 2566 ยื่นภายในสองปี เก็บตราต้นทางหรือหลักฐานส่งอิเล็กทรอนิกส์</div>'+
+ '<div><b>แบบแนบ</b>8 พ.ค. 2569 เปลี่ยนแบบ คำขอก่อนหน้านั้นยังใช้ได้ ตรวจผู้ยื่นแทน</div>'+
+ '<div><b>ยอดตามสิทธิ</b>แยกแผนจริงทุกเดือน เงินออมเพิ่ม ดอกผล และเงื่อนไข 180 เดือน</div>'+
+ '<div><b>จ่ายแก่ผู้มีสิทธิ</b>เทียบจำนวนตามคำสั่งและผลธนาคารรายคนก่อนรับรองยอด</div></div>'+
+ '<h3>ตัวอย่างจำลอง · สิ่งที่ยอดรวมบอกไม่ได้</h3>'+
+ '<div class="sheet"><table><thead><tr><th>ข้อมูล</th><th>ผลคำนวณ</th><th>ยังต้องตรวจ</th></tr></thead><tbody>'+
+ '<tr><td>แผน 2 และ 3 แผนละเดือน</td><td>เงินต้นปกติ 50 + 150 = 200 บาท</td><td>คำตอบกระทู้ 477 ร. ไม่ชี้วิธีรวมงวด</td></tr>'+
+ '<tr><td>แผน 2 จำนวน 75 เดือน ตามด้วยแผน 3 อีก 105 เดือน</td><td>19,500 บาท ก่อนออมเพิ่มและดอกผล</td><td>ขอคำวินิจฉัยเงินเพิ่ม 10,000 บาท</td></tr>'+
+ '<tr><td>100.01 บาท แบ่งเท่ากัน 3 คน</td><td>คนละ 33.33 บาท เหลือ 2 สตางค์</td><td>ถ้าสลับคน ยอดรวมยังเท่าเดิม ต้องดูคำสั่ง</td></tr></tbody></table></div>'+
+ '<div class="action"><b>อีกเส้นทาง · ม.77 ทวิ</b> เบลเยียมไม่ระบุไทยในสองแหล่งที่ตรวจ และแผนงานอาเซียนของ สปส. เป็นเพียงแนวทาง ต้องยืนยันคู่ประเทศ วันมีผล และขอบเขตสิทธิเป็นรายกรณี</div>'+
+ '<div class="cite">'+[link('REQ40J',1,'ข้อ 5–6'),link('REQ40B',1,'เปลี่ยนแบบ'),link('M40D61',8,'ม.19–20'),link('Q40G',3,'กระทู้ 477 ร.'),link('SSOAE',16,'ยุทธศาสตร์'),link('BEL',168,'เบลเยียม')].join(' · ')+'</div></div>';
+$('coverageFlow').innerHTML=statusFlow+voluntaryFlow+rateFlow+controlsFlow+auditFlow+decisionFlow+receiptFlow+caseFlow+pendingFlow+offsetFlow+voucherFlow+filingFlow+claimFlow+formFlow;
 const ordersView='<div class="trail"><h2>จากคำขอถึงเงินเข้าบัญชี · หลักฐานอยู่คนละขั้น</h2>'+
  '<div class="tracepath"><div><b>1 · ตรวจรายการ</b>A1–A5 ตรวจงวดสุดท้าย ศูนย์ รายการซ้ำและหนี้ประเมินก่อนรวมฐาน</div>'+
  '<div><b>2 · วินิจฉัย</b>A6 ตรวจวันออกและสถานะ A7 เทียบฐานสองระบบ แนบใบคำนวณรุ่นเดียวกับคำสั่ง</div>'+
@@ -399,7 +423,9 @@ function book(){
  '<article class="cover"><div class="tag">การจ่าย · เส้นทางหลักฐาน</div>'+pendingFlow+'</article>'+
  '<article class="cover"><div class="tag">เงินค้างจ่าย · ข้อ 1 และ 2</div>'+offsetFlow+'</article>'+
  '<article class="cover"><div class="tag">ตรวจยอดหลังหัก · ตัวอย่างจำลอง</div>'+voucherFlow+'</article>'+
- '<article class="cover"><div class="tag">คำขอและการนับเวลา · จุดเปลี่ยนกฎ</div>'+filingFlow+'</article>';
+ '<article class="cover"><div class="tag">คำขอและการนับเวลา · จุดเปลี่ยนกฎ</div>'+filingFlow+'</article>'+
+ '<article class="cover"><div class="tag">ม.33/39 · คำขอและใบสำคัญ</div>'+claimFlow+'</article>'+
+ '<article class="cover"><div class="tag">ม.40 และความตกลงรายประเทศ · ขอบเขตหลักฐาน</div>'+formFlow+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

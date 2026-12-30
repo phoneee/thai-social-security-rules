@@ -162,3 +162,9 @@ J50H และ J57H เป็น PDF ที่พิมพ์จากส่ว�
 [RC65](markdown/RC65.md) จากศูนย์ข้อมูลข่าวสารฯ ตรงกับ [สำเนา มจพ.](https://elic.kmutnb.ac.th/backend/uploadfiles/laws/2_20221010083335.pdf) ทุกไบต์ [RC69](markdown/RC69.md) และ [REQ40H](markdown/REQ40H.md) จากราชกิจจานุเบกษา ตรวจเทียบ [REQ40A](markdown/REQ40A.md) และ [REQ40B](markdown/REQ40B.md) แล้ว แนบ PDF และ Markdown ทั้งห้ารายการในคลังสาธารณะ
 
 คลังในเครื่องเพิ่มข้อความ DE69, SW40H, OS201, PLAN40 และ GSBREP พร้อมปรับบันทึกอ่าน CORE69 และ OFF67 โปรแกรมแปลงตรวจอักขระควบคุมจากฟอนต์เก่าเพื่อเลือก OCR แม้มีข้อความยาว [การอ้างหน้าและลิงก์ผู้เผยแพร่](../docs/offset-evidence.md)
+
+## ตามระเบียบขอรับและคำตอบกระทู้ 477 ร.
+
+ค้นชื่อจากดัชนีรายเดือน 2558–2569 ของ [Open Law Data Thailand](https://huggingface.co/datasets/open-law-data-thailand/soc-ratchakitcha/tree/57f3649e426f1fd460c5a9ba55fb04064f69b853/meta) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) ตรวจตัวบทกับ PDF ราชกิจจานุเบกษาโดยตรง ดัชนีอาจยังลงรายการไม่ครบ ใช้ชื่อค้นระเบียบขอรับประโยชน์ทดแทน ผู้ประกันตน มาตรา 40 บำเหน็จชราภาพ และความตกลงประกันสังคม ดู[ข้อที่ใช้และขอบเขต](../docs/claim-rule.md)
+
+RC65 ฉบับศูนย์ข้อมูลข่าวสารกับ [RC65G ต้นทาง](https://ratchakitcha.soc.go.th/documents/17210319.pdf) มี SHA-256 ของไฟล์ต่างกัน แต่เมื่อแปลงแต่ละฉบับด้วย `pdftoppm -scale-to 1100 -gray` ครบ 20 หน้าแล้วได้ SHA-256 ของภาพต่อเนื่องตรงกัน `ef531cac2691307159f0859e58cff5f9c0522924d0ac7fd398bd7e5202054ba2` ใช้ RC65 เป็นสำเนาเผยแพร่ เก็บ RC65G, SSOAE และ BEL ในเครื่อง เผยแพร่ลิงก์ต้นทางพร้อม RC65B, RC68, REQ40J และ Q40G ฉบับเต็ม ตัวเลขไทยใน OCR อาจผิด ใช้บันทึกที่ตรวจภาพและเปิดหน้าต้นฉบับก่อนอ้าง

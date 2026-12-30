@@ -240,7 +240,7 @@ def foreign_grant(at, rows, *, agreement_ref, agreement_verified, prior_award, c
     flags(prior_award, agreement_verified)
     require(not prior_award and isinstance(agreement_ref, str) and agreement_ref.strip())
     # รหัสเอกสารประกอบเดี่ยว ๆ ยังไม่ใช่เลขรับรองการใช้สิทธิรายนี้
-    require(agreement_ref.strip().upper() not in {r['source_id'] for r in _agreement_rows()})
+    require(agreement_ref.strip().upper() not in ({r['source_id'] for r in _agreement_rows()} | {'SSOAE'}))
     rows = list(rows)
     route = foreign_route(at, len(rows), foreign=foreign, agreement=agreement_verified, ended=ended,
                           nonresident_intent=nonresident_intent, filed_proof=filed_proof)

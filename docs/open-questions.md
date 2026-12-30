@@ -1,12 +1,14 @@
 # สิ่งที่ยังต้องพิสูจน์ในการคำนวณชราภาพ
 
+[วันยื่นและการตรวจใบสำคัญรายคน](claim-rule.md) · [แผนภาพหน้า 31–32](../outputs/payment-trace.pdf#page=31) · [9 กรณีทดสอบ](../test_claim_rule.py)
+
 [จากหนังสือแจ้งถึงยอดสุทธิรายคน](offset-evidence.md) · [แผนภาพหน้า 29–30](../outputs/payment-trace.pdf#page=29) · [11 กรณีทดสอบ](../test_offset_evidence.py)
 
 [จาก SPDLR01024 ถึงผลธนาคาร](outstanding-transfer.md) · [แผนภาพหน้า 27–28](../outputs/payment-trace.pdf#page=27) · [9 กรณีทดสอบ](../test_transfer_trace.py)
 
 [ตรวจยอดค้างจ่ายและผลต่างหนึ่งสตางค์](receipt-review.md) · [แผนภาพหน้า 25–26](../outputs/payment-trace.pdf#page=25) · [คลัง Markdown](../archive/markdown/README.md) · คัดรายงานค้างจ่ายออกจากชุดหลักฐานการโอนแล้ว ยังขาดหลักฐานที่ชี้ขาดทั้งสี่ประเด็น
 
-[ผลตรวจสี่ประเด็น](four-evidence.md) · [แผนภาพหน้า 23–24](../outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 12 ประเทศ](../data/foreign-agreements.csv) · ตรวจเพิ่ม 31 ธ.ค. 2569 ทั้งสี่ข้อยังต้องการหลักฐานเฉพาะกรณี รายการด้านล่างเป็นบันทึกรอบก่อน
+[ผลตรวจสี่ประเด็น](four-evidence.md) · [แผนภาพหน้า 23–24](../outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 13 ประเทศ](../data/foreign-agreements.csv) · ตรวจเพิ่ม 31 ธ.ค. 2569 ทั้งสี่ข้อยังต้องการหลักฐานเฉพาะกรณี รายการด้านล่างเป็นบันทึกรอบก่อน
 
 ตรวจ 30 ธ.ค. 2569 · [เส้นทางจ่ายเงิน หน้า 16](../outputs/payment-trace.pdf#page=16) · [วิธีคำนวณ](calculation.md) · [บัญชีรายงาน](../data/bank-reports.csv)
 

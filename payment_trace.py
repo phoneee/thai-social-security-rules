@@ -506,21 +506,49 @@ def trace_outstanding(snapshot, order, sso_reports, bank_reports):
     return reconcile_lump_report(order, sso_reports, bank_reports)
 
 
-def registered_claim(*, section, postmark, received_on, rule):
-    """ใช้เมื่อผู้ตรวจระบุระเบียบที่ใช้กับคำขอชราภาพลงทะเบียนตอบรับแล้วเท่านั้น"""
-    if section not in (33, 39) or rule not in ('RC65', 'RC69'):
+def claim_rule(section, filed):
+    """ระเบียบ/แบบที่ตรวจได้ ณ วันส่งลงทะเบียน ใช้กับคำขอชราภาพเท่านั้น"""
+    if section in (33, 39):
+        rules = [(date(2026, 5, 1), 'RC69'), (date(2025, 12, 19), 'RC68'),
+                 (date(2022, 10, 3), 'RC65B'), (date(2022, 6, 13), 'RC65')]
+    elif section == 40:
+        # REQ40B เปลี่ยนเฉพาะแบบ ข้อ 5 ของ REQ40J ยังใช้ต่อ
+        rules = [(date(2026, 5, 8), 'REQ40B'), (date(2023, 3, 15), 'REQ40J')]
+    else:
+        return None
+    return next((code for start, code in rules if start <= filed), None)
+
+
+def registered_claim(*, section, postmark, received_on, rule=None, entitled_on=None):
+    """ตรวจวันยื่นก่อนเทียบกำหนดเวลา ไม่ใช้วันรับของสำนักงานเลือกแบบ"""
+    if section not in (33, 39, 40):
         return dict(status='review_rule')
     if not postmark:
         return dict(status='verify_postmark')
     filed = date.fromisoformat(postmark)
     if filed > date.fromisoformat(received_on):
         return dict(status='review_dates')
-    if rule == 'RC65' and not date(2022, 6, 13) <= filed < date(2025, 1, 1):
-        # ยังไม่ได้ตรวจวันเปลี่ยนระเบียบในปี 2568
+    actual = claim_rule(section, filed)
+    if actual is None:
         return dict(status='review_rule')
-    if rule == 'RC69' and filed < date(2026, 5, 1):
-        return dict(status='review_previous_filing')
-    return dict(status='filed', filed_on=filed.isoformat())
+    if rule is not None and rule != actual:
+        current = 'REQ40B' if section == 40 else 'RC69'
+        return dict(status='review_previous_filing' if rule == current else 'review_rule')
+    result = dict(status='filed', filed_on=filed.isoformat())
+    if entitled_on is not None:
+        from after_award import nominal_two_years, section56
+        start = date.fromisoformat(entitled_on)
+        if start > filed:
+            return dict(status='review_dates')
+        if section != 40:
+            result['window'] = section56(stage='claim', start=entitled_on, checked_on=postmark)
+        elif start < date(2023, 3, 15):
+            result['window'] = dict(status='review_transition')
+        else:
+            due = nominal_two_years(start)
+            result['window'] = dict(status='review_late' if filed > due else 'within_window',
+                                    nominal_due=due.isoformat())
+    return result
 
 
 def review_notice3(*, received, checked_on, response):
@@ -538,6 +566,49 @@ def review_notice3(*, received, checked_on, response):
     return dict(status=status[response], nominal_due=due.isoformat())
 
 
+def _voucher_status(order, voucher):
+    if any(not _ref(order, k) or _ref(order, k) != _ref(voucher, k)
+           for k in ('order_ref', 'payment_ref', 'payee_ref', 'account_ref', 'voucher_ref')):
+        return 'check_reference'
+    if (voucher.get('section', order.get('section')) != order.get('section')
+            or voucher.get('benefit', order.get('benefit')) != order.get('benefit')):
+        return 'check_benefit'
+    if voucher.get('status') != 'issued' or voucher.get('history_verified') is not True:
+        return 'review_history'
+    if not _ref(voucher, 'paid_on') or not _ref(voucher, 'posted_on'):
+        return 'review_history'
+    paid = date.fromisoformat(voucher['paid_on'])
+    posted = date.fromisoformat(voucher['posted_on'])
+    if posted < paid or (posted > paid and voucher.get('manual_verified') is not True):
+        return 'review_history'
+    if (voucher.get('amount') is None or order.get('ordered') is None
+            or _satang(voucher['amount']) != _satang(order['ordered'])):
+        return 'check_amount'
+    return 'matched'
+
+
+def _full_vouchers(orders, vouchers, bank, reports, sheets):
+    """ชุดจ่ายเต็มครั้งเดียว รหัสทุกตัวต้องแยกธนาคาร/สำนักงานไว้แล้ว"""
+    by_ref = {_ref(v, 'voucher_ref'): v for v in vouchers}
+    refs = {_ref(o, 'voucher_ref') for o in orders}
+    if (not refs or '' in refs or refs != set(by_ref)
+            or len(refs) != len(orders) or len(refs) != len(vouchers)):
+        return False
+    transactions = {_ref(b, 'transaction_ref') for b in bank}
+    if ('' in transactions or len(transactions) != len(bank) or len(bank) != len(orders)
+            or any(_ref(b, 'transaction_ref') == _ref(b, 'parent_ref') for b in bank)):
+        return False
+    by_order = {_ref(o, 'order_ref'): _ref(o, 'voucher_ref') for o in orders}
+    by_payment = {_ref(b, 'payment_ref'): _ref(b, 'transaction_ref') for b in bank}
+    for row in bank + reports + sheets:
+        if ('voucher_ref' in row and _ref(row, 'voucher_ref') != by_order.get(_ref(row, 'order_ref'))):
+            return False
+    for row in orders + vouchers + reports:
+        if ('transaction_ref' in row and _ref(row, 'transaction_ref') != by_payment.get(_ref(row, 'payment_ref'))):
+            return False
+    return all(_voucher_status(o, by_ref[_ref(o, 'voucher_ref')]) == 'matched' for o in orders)
+
+
 def trace_offset_transfer(balance, order, voucher, bank_reports, *, fee, fee_verified):
     """ตรวจยอดคงเหลือหลังหักที่จ่ายผ่านธนาคารครั้งเดียว ใช้ข้อมูลที่ผูกกับชุดคำสั่งแล้ว"""
     if balance.get('status') != 'notify_balance':
@@ -551,19 +622,9 @@ def trace_offset_transfer(balance, order, voucher, bank_reports, *, fee, fee_ver
         return 'check_amount'
     if order.get('section') not in (33, 39) or order.get('benefit') != 'lump_sum':
         return 'check_benefit'
-    if any(not _ref(order, k) or _ref(order, k) != _ref(voucher, k)
-           for k in ('order_ref', 'payment_ref', 'payee_ref', 'account_ref', 'voucher_ref')):
-        return 'check_reference'
-    if voucher.get('status') != 'issued' or voucher.get('history_verified') is not True:
-        return 'review_history'
-    if not _ref(voucher, 'paid_on') or not _ref(voucher, 'posted_on'):
-        return 'review_history'
-    paid = date.fromisoformat(voucher['paid_on'])
-    posted = date.fromisoformat(voucher['posted_on'])
-    if posted < paid or (posted > paid and voucher.get('manual_verified') is not True):
-        return 'review_history'
-    if voucher.get('amount') is None or _satang(voucher['amount']) != due - charge:
-        return 'check_amount'
+    status = _voucher_status(order, voucher)
+    if status != 'matched':
+        return status
     if order.get('hold_status') != 'clear':
         return 'review_hold'
     bank_reports = list(bank_reports)
@@ -735,7 +796,7 @@ def paid_methods(records, *, require_all=False):
     return common_return_methods(inputs) if inputs else None
 
 
-def review_returns(uat, sheets, orders, bank, reports, *, section, release):
+def review_returns(uat, sheets, orders, bank, reports, *, section, release, vouchers=None):
     """B03 แยกผล UAT และการจ่ายรุ่นเดียวกัน ตัวอย่างขาดหลักฐานห้ามตัดทิ้งแล้วสรุปจากที่เหลือ"""
     require = coverage.require
     require(section in (33, 39) and type(release) is str and release.strip())
@@ -763,21 +824,25 @@ def review_returns(uat, sheets, orders, bank, reports, *, section, release):
         cases.append(sample)
     simulated = coverage.common_return_methods(cases) if cases else None
     settled = common = None
+    voucher_path = vouchers is not None or any('voucher_ref' in row for row in orders + bank + reports + sheets)
+    if voucher_path:
+        if vouchers is None or not _full_vouchers(orders, list(vouchers), bank, reports, sheets):
+            return dict(uat=simulated, paid=None, common=None, voucher_matched=False, status='incomplete_payment')
     if any((sheets, orders, bank, reports)):
         # รับเฉพาะชุดที่คัดมาเทียบกัน ไม่ให้คำสั่งที่ขาดใบคำนวณหายจากผล
         refs = {_ref(row, 'order_ref') for row in sheets}
         if not refs or '' in refs or any({_ref(row, 'order_ref') for row in group} != refs
                                         for group in (orders, bank, reports)):
-            return dict(uat=simulated, paid=None, common=None, status='incomplete_payment')
+            return dict(uat=simulated, paid=None, common=None, voucher_matched=False, status='incomplete_payment')
         settled = linked_paid_methods(sheets, orders, bank, sso_reports=reports, require_all=True)
         if settled is None:
-            return dict(uat=simulated, paid=None, common=None, status='incomplete_payment')
+            return dict(uat=simulated, paid=None, common=None, voucher_matched=False, status='incomplete_payment')
         if cases:
             # ให้ common_return_methods ตรวจประกาศเดียวกันข้ามทั้งสองชุดด้วย
             common = coverage.common_return_methods(cases + [{k: row[k] for k in fields} for row in sheets])
     status = ('missing_evidence' if common is None else 'conflict' if not common
               else 'one_candidate' if len(common) == 1 else 'ambiguous')
-    return dict(uat=simulated, paid=settled, common=common, status=status)
+    return dict(uat=simulated, paid=settled, common=common, status=status, voucher_matched=voucher_path)
 
 
 def after_examples():
@@ -871,6 +936,7 @@ def generate():
     meetings = read_rows('ma68-meetings.csv')
     receipts = read_rows('paid-old-age.csv')
     examples = [display_example(m) for m in ('2022-05', '2022-06', '2022-07')]
+    ids += ['RC65B', 'RC68', 'REQ40J', 'Q40G', 'BEL', 'SSOAE', 'BEWEB']
     ids += ['IT69H1', 'PRD69', 'WATCH69', 'PBS6912', 'R65M', 'LS65B']
     ids += ['AC6907', 'AC6908', 'B6828', 'MAEXP67', 'PROC68']
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]

@@ -23,6 +23,10 @@ python3 -m old_age.audit --example assessed --summary
 
 รัน `python3 -m unittest -v` และ `python3 -m old_age.demo` เพื่อดูสองประวัติจำลองที่เปลี่ยนจาก 178 เป็น 181 งวดเหมือนกันแต่ต่างรายการ รุ่นนี้ตรวจผลรายขั้นได้ ยังใช้อนุมัติสิทธิหรือสั่งจ่ายไม่ได้
 
+## คำนวณบำนาญจากสูตรเดิมถึง CARE
+
+`python3 -m old_age.engine cases/old_age/care-transition.json` รับประวัติหนึ่งคน คืนยอดสูตรปี 2550 ยอด CARE และยอดหลังบทเปลี่ยนผ่าน 5 ปี พร้อมข้อกฎหมายรายขั้น [วิธีใช้และข้อจำกัด](docs/engine.md) · [ชุดทดสอบ](test_engine.py) ยังไม่พบประกาศค่าจ้างอ้างอิง จึงต้องระบุว่าเป็นค่าสมมุติทุกครั้ง
+
 ## สูตรสิทธิผู้ประกันตน
 
 [7 กรณีตั้งแต่รับแบบถึงสั่งจ่าย](docs/payment-trace.md) · [PDF 11 หน้า](outputs/payment-trace.pdf) · [ติดตาม 9 รอบประชุม](data/ma68-meetings.csv) · [ยอดรับรวมดอกผล](data/paid-old-age.csv) · [สถานะหลักฐาน MA68](outputs/ma68-trace.csv) · [แผนภาพโต้ตอบแบบออฟไลน์](outputs/payment-trace.html) · [ตาราง 140 ชุด](outputs/payment-trace.csv)

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.hfocus.org/sites/default/files/files_upload/tawxyangkarkhanwnbanaysuutr-care.pdf",
+  "note": "ตัวอย่างสูตร CARE 5 กรณีที่ Hfocus เผยแพร่ ไม่ระบุผู้จัดทำในไฟล์ อ่านผ่านเครื่องมืออ่านเว็บ ยังไม่ได้เทียบไฟล์ต้นฉบับ พิมพ์เริ่มส่ง ธ.ค. 2451 ซึ่งตีความเป็น 2541 เพราะจำนวนงวดและยอดตรงกัน ตัวอย่างใช้วันเริ่มกฎตามร่าง ไม่ใช่ 1 ก.ย. 2570",
+  "cases": [
+    {"id": "HF1", "months": 321, "care_pct": "37.625", "care_base": 9544, "care": 3591, "legacy": 1902, "first_wage": 5000, "switch": "2021-01", "after": 4800},
+    {"id": "HF2", "months": 301, "care_pct": "35.125", "care_base": 9549, "care": 3354, "legacy": 5250, "first_wage": 4000, "switch": "2019-01", "after": 15000},
+    {"id": "HF3", "months": 331, "care_pct": "38.875", "care_base": 15250, "care": 5928, "legacy": 5795, "first_wage": null},
+    {"id": "HF4", "months": 348, "care_pct": "41", "care_base": 14974, "care": 6139, "legacy": 6536, "first_wage": 6500, "legacy_weight_pct": 80, "final": 6457},
+    {"id": "HF5", "months": 385, "care_pct": "45.625", "care_base": 17354, "care": 7918}
+  ]
+}

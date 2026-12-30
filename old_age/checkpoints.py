@@ -145,11 +145,14 @@ def select_history(rows, caps, last, peer=None):
     return dict(trace, status="selected", months=len(ledger), window=window, mean=mean)
 
 
-def care(bases, reference, caps, first):
-    """P69 ข้อ 4,7 เฉพาะชุดฐานที่ยืนยันแล้ว ใช้เดือนก่อนเริ่มมีสิทธิ 60 เดือนปฏิทิน"""
+def care(bases, reference, caps, first, *, receiving_before=False):
+    """P69 ข้อ 4,7 เฉพาะชุดฐานที่ยืนยันแล้ว ใช้เดือนก่อนเริ่มมีสิทธิ 60 เดือนปฏิทิน
+
+    receiving_before=True สำหรับผู้รับเดิมตามข้อ 16 คง 60 เดือนก่อนเดือนเกิดสิทธิเดิม
+    """
     p = PARAM["new"]
     t = ordinal(first)
-    if t < ordinal(p["start"]) or any(ordinal(m) >= t for m in bases):
+    if (t < ordinal(p["start"])) != receiving_before or any(ordinal(m) >= t for m in bases):
         raise ValueError("outside first award scenario")
     prior = [f"{j // 12:04}-{j % 12 + 1:02}" for j in range(t - p["window"], t)]
     needed = set(prior) | set(bases)

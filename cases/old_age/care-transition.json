@@ -1,0 +1,15 @@
+{
+  "first_claim": true,
+  "history": [
+    {"start": "2008-01", "end": "2022-12", "section": 33, "wage": "15000"},
+    {"start": "2023-01", "end": "2028-12", "section": 39}
+  ],
+  "december_1998": false,
+  "age55_month": "2028-06",
+  "insurance_end_month": "2028-12",
+  "reference_wages": {
+    "basis": "assumed",
+    "source": "ค่าสมมุติคงที่เพื่อสาธิต ไม่ใช่ประกาศ สปส.",
+    "periods": [{"start": "2008-01", "end": "2028-12", "amount": "15000"}]
+  }
+}

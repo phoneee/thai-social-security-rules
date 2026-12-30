@@ -49,11 +49,25 @@ def exact_satang(raw):
     return None
 
 
-def pension_credits(records):
-    """TOR69 หน้า 18 หนึ่งรายการต่อเดือนต่อแหล่งที่ตรวจแล้ว รวมก่อนเทียบเพดาน"""
+with (DATA / 'enacted-bases.csv').open(encoding='utf8') as f:
+    ENACTED = list(csv.DictReader(f))
+
+
+def wage_limits(month):
+    """ฐานต่ำสุดและสูงสุดตามกฎที่ประกาศแล้ว รวมงวดอนาคตตาม B68 ข้อ 3"""
+    if _month(month) in BASES:
+        return BASES[month]
+    return next((r for r in ENACTED if r['start'] <= month and (not r['end'] or month <= r['end'])), None)
+
+
+def pension_credits(records, *, projected=False):
+    """TOR69 หน้า 18 หนึ่งรายการต่อเดือนต่อแหล่งที่ตรวจแล้ว รวมก่อนเทียบเพดาน
+
+    projected=True รับงวดหลังปฏิทินที่ตรวจแล้ว ใช้เพดานที่ประกาศล่วงหน้าเพื่อจำลองเท่านั้น
+    """
     totals, seen39 = {}, set()
     for month, section, wage in records:
-        if _month(month) not in BASES or month <= FIRST:
+        if (_month(month) not in BASES and not (projected and wage_limits(month))) or month <= FIRST:
             raise ValueError('แยก ธ.ค. 2541 และใช้เฉพาะงวดหลังจากนั้นในทะเบียน')
         if section == 39:
             if month in seen39 or wage is not None:
@@ -67,7 +81,7 @@ def pension_credits(records):
             raise ValueError('ใช้ได้เฉพาะ ม.33 และ ม.39')
         if amount:
             totals[month] = totals.get(month, D(0)) + amount
-    return {m: min(D(BASES[m]['max']), max(D(BASES[m]['min']), total))
+    return {m: min(D(wage_limits(m)['max']), max(D(wage_limits(m)['min']), total))
             for m, total in totals.items()}
 
 
@@ -83,14 +97,17 @@ def pension_start(age55_month, insurance_end_month):
     return _next(max(_month(age55_month), _month(insurance_end_month)))
 
 
-def first_pension(credits, *, age55_month, insurance_end_month, december_1998):
+def first_pension(credits, *, age55_month, insurance_end_month, december_1998,
+                  p69_comparison=False):
     """ม.33/39 สิทธิครั้งแรก กฎปี 2550 จากประวัติที่ครบยกเว้น ธ.ค. 2541
+
+    p69_comparison=True คิดยอดตามกฎปี 2550 เพื่อเทียบตาม P69 ข้อ 17 เท่านั้น
 
     credits เป็น dict เดือนที่ยืนยันการส่ง -> ฐานรายเดือนที่รับรอง หรือ None หากไม่ทราบฐาน
     แยก ธ.ค. 2541 เป็น True/False/None (ยังไม่ทราบ) และไม่รับซ้ำใน credits
     """
     start = pension_start(age55_month, insurance_end_month)
-    if start >= NEW_RULE:
+    if start >= NEW_RULE and not p69_comparison:
         raise ValueError('ใช้กฎปี 2569 และตรวจบทเปลี่ยนผ่าน ต้องมีข้อมูลอ้างอิง สปส.')
     if not isinstance(credits, dict) or FIRST in credits or not any(
             december_1998 is state for state in (True, False, None)):

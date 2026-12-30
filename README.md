@@ -29,7 +29,7 @@ python3 -m old_age.audit --example assessed --summary
 
 ## สูตรสิทธิผู้ประกันตน
 
-[7 กรณีตั้งแต่รับแบบถึงสั่งจ่าย](docs/payment-trace.md) · [PDF 11 หน้า](outputs/payment-trace.pdf) · [ติดตาม 9 รอบประชุม](data/ma68-meetings.csv) · [ยอดรับรวมดอกผล](data/paid-old-age.csv) · [สถานะหลักฐาน MA68](outputs/ma68-trace.csv) · [แผนภาพโต้ตอบแบบออฟไลน์](outputs/payment-trace.html) · [ตาราง 140 ชุด](outputs/payment-trace.csv)
+[7 กรณีตั้งแต่รับแบบถึงสั่งจ่าย](docs/payment-trace.md) · [PDF 12 หน้า](outputs/payment-trace.pdf) · [เทียบยอดหน้าจอ](outputs/display-2022.csv) · [ติดตาม 9 รอบประชุม](data/ma68-meetings.csv) · [ยอดรับรวมดอกผล](data/paid-old-age.csv) · [สถานะหลักฐาน MA68](outputs/ma68-trace.csv) · [แผนภาพโต้ตอบแบบออฟไลน์](outputs/payment-trace.html) · [ตาราง 140 ชุด](outputs/payment-trace.csv)
 
 [ทดสอบเศษปีอธิกสุรทินและกึ่งสตางค์](docs/calculation.md#เศษปีอธิกสุรทินและกึ่งสตางค์) · [ผลเทียบการปัดและตัวหาร](docs/calculation.md#เทียบยอดจ่ายกับตัวอย่างอบรม) · [ข้อมูลคดีและตัวอย่างอบรม](data/return-comparisons.csv) · [ทดสอบ](test_observed_returns.py)
 

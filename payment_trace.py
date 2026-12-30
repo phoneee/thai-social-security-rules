@@ -5,14 +5,14 @@ from datetime import date
 from decimal import Decimal as D, InvalidOperation
 from pathlib import Path
 
-from old_age import first_pension, pension_credits
-from rules import SOURCES
+from old_age import first_pension, lump_sum_extra, pension_credits
+from rules import SOURCES, explain
 
 ROOT = Path(__file__).resolve().parent
 COUNTS = (178, 179, 180, 181, 191, 192, 193, 203, 204, 240)
 # แต่ละกรณีแยกผลตรวจของ สปส. ออกจากกลไกสมมติสามทางและข้อเสนอ
 CASES = [
-    dict(id='A1', stage='การเลือกงวด',
+    dict(id='A1', related='PBS6912', stage='การเลือกงวด',
          discriminate='ถ้าแบบถึงก่อนตัดและอยู่ในชุดนำเข้าแล้ว ให้ตรวจตัวกรองและชุดงวดที่ผู้อนุมัติเห็น ถ้ามาทีหลังให้ตามการคำนวณใหม่',
          name='ข้ามงวดสุดท้าย', month='2025-12', fault=None,
          audit=['AUD66:39', 'AUD67:33', 'AUD68:36'], core=[19, 20, 28],
@@ -22,7 +22,7 @@ CASES = [
          proof='เทียบเดือนทำงาน วันรับแบบ เวลานำเข้า รุ่นข้อมูลบนเว็บ และเวลาที่อนุมัติ',
          guard='ฝ่ายเงินสมทบยืนยันงวดปลายทาง เมื่อมีข้อมูลย้อนหลังให้ถอนผลเดิมจากคิวและคำนวณใหม่',
          edge='ถ้าไม่ได้ทำงานจริงในเดือนสุดท้าย อย่าสร้างงวดจากวันออกเพียงอย่างเดียว'),
-    dict(id='A2', stage='การนับงวด',
+    dict(id='A2', related='AC6907:2', stage='การนับงวด',
          discriminate='ถ้าต้นฉบับว่างแต่ข้อมูลนำเข้าเป็นศูนย์ ให้ตรวจการแปลงค่า ถ้าศูนย์ตั้งแต่ต้น ให้ตรวจว่าคัดออกก่อนนับหรือไม่',
          name='นับค่าจ้างศูนย์', month='2025-10', fault=0,
          audit=['AUD66:39'], core=[19, 20, 28],
@@ -32,7 +32,7 @@ CASES = [
          proof='เทียบค่าเดิมในแบบ สถานะไม่ทราบหรือศูนย์ที่ยืนยันแล้ว และชุดงวดก่อนเลือก 60 เดือน',
          guard='ฝ่ายสิทธิแยกศูนย์ที่ยืนยันแล้วออกก่อนนับและเลือกงวด ถ้าไม่ทราบให้ติดตามหลักฐาน',
          edge='ค่าจ้างบวกต่ำกว่าขั้นต่ำต้องพิจารณาฐานขั้นต่ำของเดือนนั้น ไม่ใช่ศูนย์'),
-    dict(id='A3', stage='การรวมฐาน',
+    dict(id='A3', related='AC6908:17', stage='การรวมฐาน',
          discriminate='หนึ่งใบรับแต่สองแถว ให้ตามรอบนำเข้า สองใบรับจริง ให้ตามการจัดสรรและการตัดยอดซ้ำก่อนคำนวณ',
          name='ม.39 จ่ายซ้ำ', month='2022-09', fault=9600,
          audit=['AUD66:39', 'AUD67:33'], core=[21, 22, 23],
@@ -42,7 +42,7 @@ CASES = [
          proof='ตรวจเลขใบรับ ช่องทาง งวดที่จัดสรร สถานะยกเลิกหรือคืน และสิทธิ ม.39',
          guard='ฝ่ายเงินสมทบเก็บใบรับทั้งสอง ใช้ฐาน ม.39 หนึ่งครั้งต่อคนต่องวด แยกส่วนเกินไปกระบวนการคืน',
          edge='จ่ายสองงวดคนละเดือนในวันเดียวกันต้องคงทั้งสองงวด และต้องแยกจาก ม.33 ที่ถูกต้องในเดือนเดียวกัน'),
-    dict(id='A4', stage='การเลือกงวด',
+    dict(id='A4', related='AC6907:2', stage='การเลือกงวด',
          discriminate='ถ้ายืนยันค่าจ้างรายคนแล้วแต่หายตอนจับคู่ใบรับ ให้ทดสอบตัวกรองสถานะชำระ ถ้ามีเพียงยอดประมาณให้ตามแบบรายคน',
          name='ตัดงวดหนี้ประเมิน', month='2025-08', fault=None,
          audit=['AUD67:33'], core=[19, 30, 31],
@@ -52,7 +52,7 @@ CASES = [
          proof='เทียบแบบส่วนที่ 2 หลักฐานจ้างและหักสมทบ หนี้รายนายจ้างกับรายละเอียดรายบุคคล',
          guard='เจ้าหน้าที่สิทธิตรวจค่าจ้างที่ยืนยันได้แยกจากงานเร่งรัดหนี้ ชำระภายหลังให้ปรับสถานะงวดเดิม',
          edge='หนี้ประมาณจากงวดก่อนอย่างเดียวไม่ยืนยันค่าจ้างจริงของบุคคล ต้องขอหลักฐานเพิ่ม'),
-    dict(id='A5', stage='การรวมฐาน',
+    dict(id='A5', related='AC6907:2', stage='การรวมฐาน',
          discriminate='เทียบฉบับที่มีผลกับชุดนำเข้า แยกการส่งซ้ำจากฉบับแก้ไขและแบบเพิ่มที่ชอบด้วยหลักฐาน',
          name='นายจ้างส่งซ้ำ', month='2025-07', fault=12000,
          audit=['AUD67:33', 'AUD68:36'], core=[19, 20, 21, 23],
@@ -62,7 +62,7 @@ CASES = [
          proof='ตรวจเลขแบบ นายจ้าง สาขา แถวต้นทาง รุ่น และความสัมพันธ์กับแบบแก้ไขหรือแบบเพิ่มเติม',
          guard='ระบบรับแบบต้องให้ผลเดิมเมื่อส่งซ้ำ เก็บประวัติฉบับเก่า ให้เจ้าหน้าที่แยกการแก้แทนกับการเพิ่มจริง',
          edge='คน เดือน และยอดเท่ากันจากคนละนายจ้างเป็นคนละสิทธิในฐานค่าจ้าง ดู A7'),
-    dict(id='A6', stage='การตรวจข้อขัดแย้ง',
+    dict(id='A6', related='PRD69', stage='การตรวจข้อขัดแย้ง',
          discriminate='ตรวจลำดับเวลาแจ้งออก รับแบบ และวินิจฉัย การกลับเข้า ม.33 ภายหลังรับบำนาญต้องแยกไปตรวจ SPDR01038',
          name='งวดขัดวันแจ้งออก', month='2026-01', fault=12000,
          audit=['AUD67:33'], core=[10, 11, 16, 19],
@@ -72,7 +72,7 @@ CASES = [
          proof='เทียบช่วงจ้างทุกราย แบบแจ้งออก ฉบับแก้ไข เดือนที่ทำงานจริง และวันรับเงิน',
          guard='ฝ่ายทะเบียนพักเฉพาะข้อขัดแย้ง ถ้าผิดคนให้แก้ที่มา ถ้าทำงานจริงให้แก้วันสิ้นสภาพและตรวจวันเริ่มสิทธิใหม่',
          edge='แบบยื่นหลังออกอาจเป็นค่าจ้างของงวดก่อนออก ต้องแยกวันส่งออกจากเดือนทำงาน'),
-    dict(id='A7', stage='การกระทบยอด',
+    dict(id='A7', related='PRD69', stage='การกระทบยอด',
          discriminate='ถ้าสองระบบรับข้อมูลครบพร้อมกัน ให้เทียบฐานก่อนรวมและก่อนตัดเพดาน ถ้าอ่านคนละรอบให้เทียบใหม่ ณ จุดตัดเดียวกัน',
          name='ฐานค่าจ้างไม่ครบ', month='2025-06', fault=6000,
          audit=['AUD68:36'], core=[10, 19, 21, 28],
@@ -169,6 +169,50 @@ def _satang(value):
     except InvalidOperation:
         pass
     raise ValueError('ยอดต้องเป็นจำนวนเต็มสตางค์')
+
+
+def source_ledger(rows):
+    """หนึ่งคน ณ จุดตัดเดียวกัน หนึ่งรายการต่อแหล่งที่ตรวจแล้วก่อนรวมและตัดเพดาน"""
+    entries = {}
+    for month, section, source, wage in rows:
+        if not isinstance(source, str) or not source.strip():
+            raise ValueError('ขาดรหัสแหล่งข้อมูล')
+        key = month, section, source.strip()
+        if key in entries:
+            raise ValueError('ต้องตรวจรายการซ้ำหรือฉบับแก้ก่อนรวม')
+        if section == 39 and wage is not None:
+            raise ValueError('ไม่กรอกค่าจ้าง ม.39')
+        entries[key] = None if section == 39 else _satang(wage)
+    credits = pension_credits((m, section, amount) for (m, section, _), amount in entries.items())
+    return entries, credits
+
+
+def check_sources(confirmed_rows, used_rows, *, award, proposed, transfers):
+    """ตรวจแหล่งก่อนรวมงวด แม้ฐานชนเพดานทั้งสองชุด"""
+    expected, confirmed = source_ledger(confirmed_rows)
+    actual, used = source_ledger(used_rows)
+    result = order_alerts(confirmed, used, award=award, proposed=proposed, transfers=transfers)
+    result['missing_sources'] = sorted(expected.keys() - actual.keys())
+    result['extra_sources'] = sorted(actual.keys() - expected.keys())
+    result['changed_sources'] = sorted(k for k in expected.keys() & actual.keys()
+                                       if expected[k] != actual[k])
+    if expected != actual:
+        result['flags'].add('source_review')
+    return result
+
+
+def display_example(month):
+    """ตัวอย่าง ม.33 ฐาน 15,000 บาทตาม PRD69 แยกยอดหน้าจอจากส่วนเพิ่มตามกฎหมาย"""
+    if month not in ('2022-05', '2022-06', '2022-07'):
+        raise ValueError('ตัวอย่างเฉพาะช่วงลดอัตรา พ.ค.–ก.ค. 2565')
+    result = explain(month, 15000, 'general')
+    employee, employer = (result[k]['allocation_raw']['child_old'] for k in ('employee', 'employer'))
+    base = result['base']
+    old = base * D('.06')
+    return dict(month=month, old_display=str(old), employee=str(employee), employer=str(employer),
+                reduced_display=str(employee+employer), delta=str(employee+employer-old),
+                conditional_extra=str(lump_sum_extra(month, base)['extra_raw']),
+                pension_base=str(pension_credits([(month, 33, base)])[month]))
 
 
 def order_alerts(confirmed, used, *, award, proposed, transfers):
@@ -275,18 +319,24 @@ def generate():
             return list(csv.DictReader(f))
     meetings = read_rows('ma68-meetings.csv')
     receipts = read_rows('paid-old-age.csv')
+    examples = [display_example(m) for m in ('2022-05', '2022-06', '2022-07')]
+    ids += ['IT69H1', 'PRD69', 'WATCH69', 'PBS6912', 'R65M', 'LS65B']
     ids += ['AC6907', 'AC6908', 'B6828', 'MAEXP67', 'PROC68']
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]
-    data = dict(cases=CASES, counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts,
+    data = dict(cases=CASES, counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()
     out = ROOT/'outputs'
+    with (out/'display-2022.csv').open('w', encoding='utf8', newline='') as file:
+        writer = csv.DictWriter(file, fieldnames=examples[0], lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(examples)
     with (out/'ma68-trace.csv').open('w', newline='', encoding='utf8') as file:
         writer = csv.writer(file, lineterminator='\n')
         columns = 'job_id request_id estimated_days plan_104 acceptance_ref work_months report_617 service_report_9 diagram_612 release root_cause'.split()
-        writer.writerow(['id', 'audit_pdf', 'stage', 'finding', 'discriminate', *columns])
+        writer.writerow(['id', 'audit_pdf', 'stage', 'finding', 'discriminate', 'related_control', *columns])
         for c in CASES:
-            writer.writerow([c['id'], '|'.join(c['audit']), c['stage'], c['finding'], c['discriminate'],
+            writer.writerow([c['id'], '|'.join(c['audit']), c['stage'], c['finding'], c['discriminate'], c['related'],
                              *[c.get(field, '') for field in columns]])
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     (out/'payment-trace.html').write_text(template.replace('@@TRACE@@', payload))

@@ -6,6 +6,8 @@ from itertools import product
 
 from payment_trace import CASES, COUNTS, ROOT, ledger, ledger_differences, paid_methods, payment_gate, simulate
 from payment_trace import maintenance_followup, order_alerts
+from payment_trace import check_sources, display_example, source_ledger
+from old_age import lump_sum
 from rules import SOURCES
 
 
@@ -121,6 +123,7 @@ class PaymentTrace(unittest.TestCase):
         for r, c in zip(rows, CASES):
             self.assertEqual(r['audit_pdf'], '|'.join(c['audit']))
             self.assertEqual(r['discriminate'], c['discriminate'])
+            self.assertIn(r['related_control'].split(':')[0], SOURCES)
             for field in ('job_id', 'request_id', 'estimated_days', 'plan_104', 'acceptance_ref',
                           'work_months', 'report_617', 'service_report_9',
                           'diagram_612', 'release', 'root_cause'):
@@ -175,7 +178,11 @@ class MaintenanceEvidence(unittest.TestCase):
             rows = list(csv.DictReader(f))
         self.assertEqual([(r['section'], r['reported_paid'], r['received_on']) for r in rows],
                          [('33','30714.67','2018-10-03'), ('39','86480.00','2019-08-28'),
-                          ('39','67124.96',''), ('39','46421.25','')])
+                          ('39','67124.96',''), ('39','46421.25',''),
+                          ('33','22541.31',''), ('33','',''), ('33','3879.14',''), ('39','59003.52','')])
+        self.assertEqual([r['amount_only'] for r in rows if r['kind']=='reported_amount'], ['153589.59'])
+        self.assertEqual(sum(r['kind']=='reported_paid' for r in rows), 7)
+        self.assertTrue(all(bool(r['amount_only']) != bool(r['reported_paid']) for r in rows))
         for r in rows:
             self.assertIn(r['source_id'], SOURCES)
             self.assertFalse(any(r[k] for k in ('entitlement','principal','accrued','observed_return','settlement')))
@@ -211,3 +218,53 @@ class MaintenanceEvidence(unittest.TestCase):
         for value in ['0.001', 'NaN', -1, True, 'x']:
             with self.assertRaises(ValueError):
                 check(value)
+
+
+class DisplayEvidence(unittest.TestCase):
+    def test_rate_change_is_not_a_lost_month(self):
+        months = ['2022-05', '2022-06', '2022-07']
+        rows = [display_example(m) for m in months]
+        self.assertEqual(sum(D(r['delta']) for r in rows), -2655)
+        for r in rows:
+            self.assertEqual([r[k] for k in ('employee','employer','reduced_display','conditional_extra','pension_base')],
+                             ['7.50','7.50','15.00','442.50','15000'])
+        for m in ['2022-04', '2022-08']:
+            with self.assertRaises(ValueError):
+                display_example(m)
+
+    def test_extra_depends_on_full_history_not_the_display(self):
+        reduced = {m:dict(employee='7.50', employer='7.50', wage=15000)
+                   for m in ('2022-05','2022-06','2022-07')}
+        other = {f'2023-{i:02}':dict(employee=450, employer=450) for i in range(1, 10)}
+        eleven = lump_sum(reduced | dict(list(other.items())[:8]), entitlement='2023-11-01')
+        twelve = lump_sum(reduced | other, entitlement='2023-11-01')
+        self.assertEqual(eleven['extra_raw'], 0)
+        self.assertEqual(eleven['total_raw'], D('3622.50'))
+        self.assertEqual(twelve['extra_raw'], D('1327.50'))
+        self.assertEqual(twelve['employee'] + twelve['employer'], D('8145'))
+        self.assertIsNone(twelve['total_raw'])
+
+    def test_ceiling_hides_lost_employer_and_mixed_section(self):
+        for extra in [('2022-05',33,'second',6000), ('2022-05',39,'voluntary',None)]:
+            first = [('2022-05',33,'first',15000)]
+            result = check_sources(first+[extra], first, award=2000, proposed=2000, transfers=[])
+            self.assertEqual(result['changes'], {})
+            self.assertEqual(result['missing_sources'], [extra[:3]])
+            self.assertEqual(result['flags'], {'source_review'})
+
+    def test_two_employers_and_reversal_without_total_change(self):
+        a = [('2022-05',33,'a',6000), ('2022-05',33,'b',6000)]
+        b = [('2022-05',33,'a',7000), ('2022-05',33,'b',5000)]
+        for other, count in [(a[::-1],0),(b,2)]:
+            r = check_sources(a, other, award=1000, proposed=1000, transfers=[])
+            self.assertEqual(r['changes'], {})
+            self.assertEqual(len(r['changed_sources']), count)
+            self.assertEqual(bool(r['flags']), bool(count))
+        self.assertEqual(source_ledger(a+[('2022-05',39,'c',None)])[1], {'2022-05':15000})
+
+    def test_duplicate_input_is_not_an_extra_month(self):
+        for rows in [[('2022-05',33,'a',6000)]*2,
+                     [('2022-05',39,'a',None), ('2022-05',39,'b',None)],
+                     [('2022-05',33,'a',None)], [('2022-05',33,'  ',6000)]]:
+            with self.assertRaises(ValueError):
+                source_ledger(rows)

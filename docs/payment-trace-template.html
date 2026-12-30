@@ -30,6 +30,7 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 <details open><summary>ตามเลขงาน MA68 และตรวจยอดจ่ายจริง</summary><div id="trail"></div></details>
 <details open><summary>ตามแผน 30 วันและการประชุมข้ามเดือน</summary><div id="calendar"></div></details>
 <details open><summary>ตรวจยอดซ้ำและยอดบำเหน็จที่ได้รับแล้ว</summary><div id="payouts"></div></details>
+<details open><summary>ทดสอบยอด SSO Plus กับฐานบำนาญ</summary><div id="display"></div></details>
 <details open><summary>อ่านผลอย่างไร</summary><p id="assumptions"></p></details>
 <details><summary>ถ้าจ่ายไปแล้ว เจ้าหน้าที่ควรทำอย่างไร</summary><p id="settle"></p></details>
 <details><summary>หลักฐานจากเอกสารและข้อจำกัด</summary><p id="notes"></p></details>
@@ -77,13 +78,28 @@ const calendar='<div class="trail"><h2>เกิน 30 วัน กับงา
 const payouts='<div class="trail"><h2>เมื่อฐานผิดหรือจ่ายซ้ำ ตรวจอะไรได้บ้าง</h2><p>'+link('AC6907',2,'ข้อเสนอคณะกรรมการตรวจสอบ 7–8 ก.ค. 2569')+' ให้ปรับการเชื่อมข้อมูลและรายงาน พร้อมเตือนเมื่อพบฐานผิด เงินเกินสิทธิ หรือจ่ายซ้อน ภาพนี้จำลองการตรวจสำหรับสิทธิเดียวกันและงวดเดียวกัน</p>'+
  '<div class="tracepath"><div><b>01 ตรวจฐาน</b>เทียบงวดต่อเดือนก่อนรวมยอด แม้ผลต่างหักล้างกัน</div><div><b>02 ตรวจการโอน</b>ผลซ้ำเลขเดิมนับครั้งเดียว หากสถานะขัดกันให้กระทบธนาคาร</div><div><b>03 ตรวจส่วนเกิน</b>ยอดสำเร็จ + ร่างใหม่ เกินยอดสิทธิที่ยืนยันแม้หนึ่งสตางค์ ให้เตือน</div><div><b>04 ตรวจจ่ายซ้ำ</b>ถ้าจ่ายครบแล้วแต่มีร่างจ่ายอีก ให้พักรายการและตรวจสิทธิ</div></div>'+
  '<div class="action"><b>ตัวอย่างจำลอง</b> สิทธิ 100 บาท รับผลโอน 60 บาทเลขเดิมสองครั้ง ยังเหลือ 40 บาท ถ้าร่างใหม่ 40.01 บาทให้เตือนยอดเกิน ถ้ามีเงินคืนต้องกระทบยอดก่อน</div>'+
- '<h3>ยอดบำเหน็จพร้อมดอกผลที่กระทรวงแรงงานระบุว่าได้รับแล้ว</h3><div class="sheet"><table><thead><tr><th>อ้างอิง</th><th>มาตรา</th><th>วันรับเงิน</th><th>รวมดอกผล (บาท)</th></tr></thead><tbody>'+
- data.receipts.map(r=>'<tr><td><a href="'+data.urls[r.source_id]+'" target="_blank" rel="noopener">'+r.locator+'</a></td><td>'+r.section+'</td><td>'+(r.received_on?r.received_on.slice(8)+'/'+r.received_on.slice(5,7)+'/'+(Number(r.received_on.slice(0,4))+543):'ไม่ระบุ')+'</td><td>'+Number(r.reported_paid).toLocaleString('en-US',{minimumFractionDigits:2})+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<h3>ยอดบำเหน็จพร้อมดอกผลตามข่าว · ยังไม่มีผลธนาคาร</h3><div class="sheet"><table><thead><tr><th>อ้างอิง</th><th>มาตรา</th><th>หลักฐาน</th><th>วันรับเงิน</th><th>รวมดอกผล (บาท)</th></tr></thead><tbody>'+
+ data.receipts.map(r=>'<tr><td><a href="'+data.urls[r.source_id]+'" target="_blank" rel="noopener">'+r.locator+'</a></td><td>'+r.section+'</td><td>'+(r.kind==='reported_paid'?'รายงานการรับเงิน':'ระบุยอด')+'</td><td>'+(r.received_on?r.received_on.slice(8)+'/'+r.received_on.slice(5,7)+'/'+(Number(r.received_on.slice(0,4))+543):'ไม่ระบุ')+'</td><td>'+Number(r.reported_paid||r.amount_only).toLocaleString('en-US',{minimumFractionDigits:2})+'</td></tr>').join('')+'</tbody></table></div>'+
  '<div class="chain">ยอดรับรวม → ตรวจเงินต้นและผลสะสม → ตรวจช่วงเกิดสิทธิ → เทียบผลตอบแทนเฉพาะงวดท้าย</div>'+
- '<p>ทั้งสี่รายเป็นกรณีทุพพลภาพ ไม่ปรากฏบัญชีแยกส่วนและผลธนาคาร จึงยังไม่มีรายการผ่านเกณฑ์เทียบวิธีปัดหรือหารเศษปี อย่าใช้วันรับหรือวันข่าวแทนวันเกิดสิทธิ</p>'+
+ '<p>ทั้งแปดรายเป็นกรณีทุพพลภาพ ไม่ปรากฏบัญชีแยกส่วนและผลธนาคาร จึงยังไม่มีรายการผ่านเกณฑ์เทียบวิธีปัดหรือหารเศษปี อย่าใช้วันรับหรือวันข่าวแทนวันเกิดสิทธิ</p>'+
  '<div class="cite">'+link('AC6908',17,'ผลตรวจ เม.ย.–พ.ค. 2569')+' กล่าวถึงการวินิจฉัยบำนาญและการคืนเงินสมทบ ม.39 ต้องตามรายละเอียดแยกกรณีก่อนเชื่อมกับงานข้างต้น</div></div>';
 $('calendar').innerHTML=calendar;
 $('payouts').innerHTML=payouts;
+const webref=(id,name)=>'<a href="'+data.urls[id]+'" target="_blank" rel="noopener">'+name+'</a>';
+const display='<div class="trail"><h2>เมื่อยอดใน SSO Plus เปลี่ยน ฐานบำนาญเปลี่ยนด้วยหรือไม่</h2>'+
+ '<p>'+webref('PRD69','คำชี้แจง 5 ก.พ. 2569')+' และ '+webref('WATCH69','รายงาน 6 ก.พ.')+' · ตัวอย่าง ม.33 นายจ้างรายเดียว ค่าจ้างเต็มงวด 15,000 บาท อัตราทั่วไป คำนวณก่อนปัด</p>'+
+ '<div class="sheet"><table><thead><tr><th>งวด 2565</th><th>แสดงเดิม 6%</th><th>ลูกจ้าง</th><th>นายจ้าง</th><th>รวมตามอัตรา</th><th>ผลต่าง</th><th>ฐานบำนาญ</th></tr></thead><tbody>'+
+ data.examples.map((r,i)=>'<tr><td>'+['พ.ค.','มิ.ย.','ก.ค.'][i]+'</td>'+['old_display','employee','employer','reduced_display','delta','pension_base'].map(k=>'<td>'+Number(r[k]).toLocaleString('en-US',{minimumFractionDigits:2})+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+ '<div class="action"><b>สามงวดแสดงลดลง 2,655 บาท</b> · ถ้าฐานและงวดที่ยืนยันเหมือนเดิม ยังนับสามเดือนตามเดิม การกระทบยอดหน้าจออย่างเดียวจึงระบุความเสียหายไม่ได้</div>'+
+ '<div class="tracepath"><div><b>01 ตรวจยอดแสดง</b>ดูอัตราจริง การคืนเงิน การปรับย้อนหลัง และวันที่ตัดข้อมูล</div><div><b>02 ตรวจรายแหล่ง</b>เทียบนายจ้างทุกแห่งและ ม.39 แยกก่อนรวมฐาน</div><div><b>03 ตรวจสิทธิ</b>นับเดือนที่ยืนยันเพียงครั้งเดียว แล้วเลือกกฎตามประวัติทั้งหมด</div><div><b>04 ตรวจการจ่าย</b>เทียบผลวินิจฉัย คำสั่ง และผลธนาคารทีละงวด</div></div>'+
+ '<h3>บำเหน็จ · ตรวจส่วนเพิ่มต่างหาก</h3><p>เมื่อเข้าเงื่อนไขข้อ 6 (2) และยืนยันฐานแล้ว ส่วนเพิ่ม 2.95% เท่ากับ '+data.examples[0].conditional_extra+' บาทต่องวด หรือ 1,327.50 บาทสามงวด ไม่บวกเข้ายอดสมทบที่นำส่งหรือฐานบำนาญ ไม่ใช้กับประวัติ 11 เดือน</p>'+
+ '<h3>บำนาญ · ฐานชนเพดานอาจซ่อนรายการขาด</h3><p>ตัวอย่าง A7 นายจ้าง ก 15,000 และ ข 6,000 บาท ถ้ารายการ ข หาย ฐานหลังตัดเพดานยังเท่าเดิม ต้องตรวจรายแหล่งก่อนสรุปผล ไม่พบหลักฐานผูกข้อร้องเรียนหน้าจอกับ A1–A7 รายใด</p>'+
+ '<div class="cite">'+link('R65M',2,'บัญชี ก ปี 2565')+' · '+link('LS65B',1,'ส่วนเพิ่มข้อ 2/4')+' · '+link('P50',2,'ข้อ 6')+' · '+webref('PBS6912','คำชี้แจงเดือน ธ.ค.')+' · '+link('IT69H1',8,'สรุปงานอนุกรรมการไอที')+'</div></div>';
+$('display').innerHTML=display;
+function controlRef(c){
+ const [id,page]=c.related.split(':');
+ return page?link(id,page,id+' หน้า '+page):webref(id,id);
+}
 function panel(c,key,mode){
  const r=data.matrix[c.id][key], a=r.before,b=r.after, gate=controls[mode];
  let movement=r.entered.length?'เข้า 60 งวดท้าย '+r.entered[0]+' · ออก '+r.left[0]:'ชุด 60 งวดเดิม แต่ฐานรายเดือนเปลี่ยน';
@@ -95,14 +111,14 @@ function panel(c,key,mode){
  return '<div class="top"><h2><b>'+c.id+'</b> &nbsp;'+c.name+'</h2><span class="tag">บำนาญครั้งแรก · '+a.count+' งวด</span></div>'+
  '<div class="finding"><b>ผลตรวจ สปส.</b><span>'+c.finding+'</span><span class="small">'+audits+'</span></div>'+rail+
  '<div class="diagram"><div class="node origin"><b>เหตุจำลอง</b>'+c.event+'</div>'+wire(false)+
- '<div class="reasons">'+c.paths.map((x,i)=>'<div class="reason"><b>'+title[i]+'</b>'+x+'</div>').join('')+'</div>'+wire(true)+
+ '<div class="reasons">'+c.paths.map((x,i)=>'<div class="reason"><b>สมมติฐาน · '+title[i]+'</b>'+x+'</div>').join('')+'</div>'+wire(true)+
  '<div class="node bad"><b>ผลที่อาจส่งต่อ</b>'+c.month+' · ฐานที่ถูกต้อง<br>'+base(r.correct)+'<strong>→ '+base(c.fault)+'</strong></div></div>'+
  '<div class="chain"><b>'+chain+'</b><span>→</span>'+b.count+' งวด<span>→</span>'+branch+'<span>→</span>ตรวจรุ่นและอำนาจอนุมัติ<span>→</span>คำสั่งและผลธนาคาร</div>'+
  '<div class="compare">'+stat(a,true)+stat(b,false)+'</div><div class="details"><b>'+effect+'</b> &nbsp; | &nbsp; '+movement+'</div>'+
  '<div class="action '+(mode==='bypass'?'warn':'')+'"><b>'+gate[0]+' · </b>'+(mode==='hold'?c.guard:gate[1])+'</div>'+
  '<div class="advice"><div><b>หลักฐานที่ใช้แยกสาเหตุ</b>'+c.proof+'</div><div><b>กรณีที่ต้องระวัง</b>'+c.edge+'</div></div>'+
  '<div class="probe"><b>ตรวจต่อที่'+c.stage+' · </b>'+c.discriminate+'</div>'+
- '<div class="cite"><span>'+original(orig[data.cases.indexOf(c)])+' · CORE69 หน้า '+refs('CORE69',c.core)+' &nbsp;→&nbsp; '+link('TOR69',18,'คัดงวด')+' &nbsp;→&nbsp; CORE69 วินิจฉัยและจ่าย หน้า '+refs('CORE69',[42,78,85])+'</span><span>สมมติฐาน · ยังไม่พบเลขงาน</span></div>';
+ '<div class="cite"><span>'+original(orig[data.cases.indexOf(c)])+' · CORE69 หน้า '+refs('CORE69',c.core)+' &nbsp;→&nbsp; '+link('TOR69',18,'คัดงวด')+' &nbsp;→&nbsp; CORE69 วินิจฉัยและจ่าย หน้า '+refs('CORE69',[42,78,85])+'</span><span>ตรวจประกอบ '+controlRef(c)+' · ยังไม่พบเลขงาน</span></div>';
 }
 const getKey=()=> $('count').value+'-'+$('fall').value;
 let current=0;
@@ -119,7 +135,7 @@ $('reset').onclick=reset;$('assumptions').innerHTML=assumptions;$('settle').inne
 function book(){
  const key=getKey();
  $('book').innerHTML='<article class="cover"><div class="tag">ประกันสังคม · ม.33 และ ม.39 &nbsp; / &nbsp; แบบจำลองเพื่อออกแบบระบบ</div><h1>เจ็ดจุดเสี่ยงก่อนสั่งจ่ายบำนาญ</h1><p>ตัวเลขสมมติ '+$('count').value+' งวด ค่าจ้างเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย '+$('fall').selectedOptions[0].text+' บาท สิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 ถ้าครบเงื่อนไข เริ่มรับ มี.ค. 2569 เส้นทางในภาพเป็นสมมติฐานที่ต้องตรวจสอบ</p>'+rail+
- '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article>';
+ '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

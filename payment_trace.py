@@ -1,0 +1,172 @@
+"""แผนภาพตรวจบำนาญครั้งแรกตาม P50 ข้อมูลสังเคราะห์ ไม่มีการสั่งจ่ายจริง"""
+import csv
+import json
+from decimal import Decimal as D
+from pathlib import Path
+
+from old_age import first_pension, pension_credits
+from rules import SOURCES
+
+ROOT = Path(__file__).resolve().parent
+COUNTS = (178, 179, 180, 181, 191, 192, 193, 203, 204, 240)
+# แต่ละกรณีแยกผลตรวจของ สปส. ออกจากกลไกสมมติสามทางและข้อเสนอ
+CASES = [
+    dict(id='A1', name='ข้ามงวดสุดท้าย', month='2025-12', fault=None,
+         audit=['AUD66:39', 'AUD67:33', 'AUD68:36'], core=[19, 20, 28],
+         finding='ไม่ได้ใช้ค่าจ้างเดือนสุดท้ายในการคำนวณบำนาญ',
+         event='ธ.ค. 2568 มีค่าจ้างก่อนสิ้นสภาพ แบบถึงหลังรอบตัด',
+         paths=['งวดสุดท้ายยังไม่เข้าชุดข้อมูลที่ส่งให้เว็บ', 'คัดด้วยวันรับเงิน หรือไม่คำนวณใหม่เมื่อแบบมาช้า', 'ปิดเรื่องจากรายงานรอบเก่าก่อนตรวจงวดสุดท้าย'],
+         proof='เทียบเดือนทำงาน วันรับแบบ เวลานำเข้า รุ่นข้อมูลบนเว็บ และเวลาที่อนุมัติ',
+         guard='ฝ่ายเงินสมทบยืนยันงวดปลายทาง เมื่อมีข้อมูลย้อนหลังให้ถอนผลเดิมจากคิวและคำนวณใหม่',
+         edge='ถ้าไม่ได้ทำงานจริงในเดือนสุดท้าย อย่าสร้างงวดจากวันออกเพียงอย่างเดียว'),
+    dict(id='A2', name='นับค่าจ้างศูนย์', month='2025-10', fault=0,
+         audit=['AUD66:39'], core=[19, 20, 28],
+         finding='นำงวดที่ยอดค่าจ้างเป็นศูนย์เข้าคำนวณ',
+         event='ต.ค. 2568 มีแถวข้อมูล แต่ยืนยันค่าจ้างเป็นศูนย์',
+         paths=['ต้นทางใช้เลขศูนย์แทนช่องว่างหรือค่าที่รอตรวจ', 'เลือก 60 แถวก่อนตัดศูนย์ หรือนับทุกแถวเป็นเดือน', 'เห็นรายการในประวัติแล้วรับรองโดยไม่ตรวจสถานะค่าจ้าง'],
+         proof='เทียบค่าเดิมในแบบ สถานะไม่ทราบหรือศูนย์ที่ยืนยันแล้ว และชุดงวดก่อนเลือก 60 เดือน',
+         guard='ฝ่ายสิทธิแยกศูนย์ที่ยืนยันแล้วออกก่อนนับและเลือกงวด ถ้าไม่ทราบให้ติดตามหลักฐาน',
+         edge='ค่าจ้างบวกต่ำกว่าขั้นต่ำต้องพิจารณาฐานขั้นต่ำของเดือนนั้น ไม่ใช่ศูนย์'),
+    dict(id='A3', name='ม.39 จ่ายซ้ำ', month='2022-09', fault=9600,
+         audit=['AUD66:39', 'AUD67:33'], core=[21, 22, 23],
+         finding='ไม่ตัดเงินสมทบ ม.39 ที่จ่ายซ้ำงวดเดียวกันออกจากฐาน',
+         event='ก.ย. 2565 ม.39 มีสองใบรับอ้างถึงงวดเดียว',
+         paths=['หักบัญชีและชำระเองในงวดเดียวกัน', 'ผูกหนึ่งใบรับกับหนึ่งฐาน จึงได้ฐาน 4,800 สองครั้ง', 'ยังไม่ได้ตรวจยอดเกินและรายการคืนก่อนรับรองฐาน'],
+         proof='ตรวจเลขใบรับ ช่องทาง งวดที่จัดสรร สถานะยกเลิกหรือคืน และสิทธิ ม.39',
+         guard='ฝ่ายเงินสมทบเก็บใบรับทั้งสอง ใช้ฐาน ม.39 หนึ่งครั้งต่อคนต่องวด แยกส่วนเกินไปกระบวนการคืน',
+         edge='จ่ายสองงวดคนละเดือนในวันเดียวกันต้องคงทั้งสองงวด และต้องแยกจาก ม.33 ที่ถูกต้องในเดือนเดียวกัน'),
+    dict(id='A4', name='ตัดงวดหนี้ประเมิน', month='2025-08', fault=None,
+         audit=['AUD67:33'], core=[19, 30, 31],
+         finding='ไม่นำงวดค่าจ้างกรณีนายจ้างค้างชำระไปประกอบการวินิจฉัย',
+         event='ส.ค. 2568 นายจ้างรายงาน 12,000 บาท ยืนยันหนี้แล้วแต่ยังไม่รับเงิน',
+         paths=['มีค่าจ้างในแบบแต่สถานะหนี้ยังไม่เชื่อมถึงลูกจ้าง', 'เลือกเฉพาะงวดที่จับคู่ใบรับเงินสำเร็จ', 'รอนายจ้างชำระก่อนนับงวดแม้มีแบบและยืนยันหนี้แล้ว'],
+         proof='เทียบแบบส่วนที่ 2 หลักฐานจ้างและหักสมทบ หนี้รายนายจ้างกับรายละเอียดรายบุคคล',
+         guard='เจ้าหน้าที่สิทธิตรวจค่าจ้างที่ยืนยันได้แยกจากงานเร่งรัดหนี้ ชำระภายหลังให้ปรับสถานะงวดเดิม',
+         edge='หนี้ประมาณจากงวดก่อนอย่างเดียวไม่ยืนยันค่าจ้างจริงของบุคคล ต้องขอหลักฐานเพิ่ม'),
+    dict(id='A5', name='นายจ้างส่งซ้ำ', month='2025-07', fault=12000,
+         audit=['AUD67:33', 'AUD68:36'], core=[19, 20, 21, 23],
+         finding='ไม่หักรายการนำส่งซ้ำของนายจ้างออกก่อนคำนวณ',
+         event='ก.ค. 2568 แบบเดิม 6,000 บาทถูกนำเข้าซ้ำ',
+         paths=['นายจ้างส่งไฟล์เดิมอีกครั้งหลังไม่ได้ใบตอบรับ', 'นำเข้าแบบเดิมซ้ำ หรือรวมฉบับที่ถูกแทนที่กับฉบับแก้ไข', 'รับรองทั้งสองฉบับโดยไม่ตรวจประวัติการแก้แบบ'],
+         proof='ตรวจเลขแบบ นายจ้าง สาขา แถวต้นทาง รุ่น และความสัมพันธ์กับแบบแก้ไขหรือแบบเพิ่มเติม',
+         guard='ระบบรับแบบต้องให้ผลเดิมเมื่อส่งซ้ำ เก็บประวัติฉบับเก่า ให้เจ้าหน้าที่แยกการแก้แทนกับการเพิ่มจริง',
+         edge='คน เดือน และยอดเท่ากันจากคนละนายจ้างเป็นคนละสิทธิในฐานค่าจ้าง ดู A7'),
+    dict(id='A6', name='งวดขัดวันแจ้งออก', month='2026-01', fault=12000,
+         audit=['AUD67:33'], core=[10, 11, 16, 19],
+         finding='ข้อมูลสมทบขัดกับวันแจ้งออก และไม่มีการหาข้อเท็จจริงก่อนสั่งจ่าย',
+         event='แจ้งออก ธ.ค. 2568 แต่มีงวด ม.ค. 2569 สมมติว่าตรวจแล้วเป็นรายการผิดคน',
+         paths=['ลงงวดผิดคนหรือวันสิ้นสุดการจ้างยังไม่แก้', 'ตรวจเฉพาะวันยื่นแบบโดยไม่เทียบเดือนทำงานกับช่วงจ้าง', 'ยืนยันยอดทั้งที่ข้อขัดแย้งยังไม่ยุติ'],
+         proof='เทียบช่วงจ้างทุกราย แบบแจ้งออก ฉบับแก้ไข เดือนที่ทำงานจริง และวันรับเงิน',
+         guard='ฝ่ายทะเบียนพักเฉพาะข้อขัดแย้ง ถ้าผิดคนให้แก้ที่มา ถ้าทำงานจริงให้แก้วันสิ้นสภาพและตรวจวันเริ่มสิทธิใหม่',
+         edge='แบบยื่นหลังออกอาจเป็นค่าจ้างของงวดก่อนออก ต้องแยกวันส่งออกจากเดือนทำงาน'),
+    dict(id='A7', name='ฐานค่าจ้างไม่ครบ', month='2025-06', fault=6000,
+         audit=['AUD68:36'], core=[10, 19, 21, 28],
+         finding='ไม่ได้ตรวจให้ฐาน Sapiens กับเว็บบำนาญตรงกัน พบการใช้ฐานไม่ครบ',
+         event='มิ.ย. 2568 มีนายจ้างจริงสองราย รายละ 6,000 บาท เว็บเห็นเพียงรายเดียว',
+         paths=['แบบอีกสาขาหรืออีกรายเข้าช้ากว่ารอบเชื่อมข้อมูล', 'ใช้คนและเดือนเป็นกุญแจเขียนทับนายจ้างเดิม หรือคัดซ้ำด้วยยอด', 'ตรวจเพียงจำนวนเดือนซึ่งเท่ากันทั้งสองระบบ'],
+         proof='กระทบยอดคน งวด นายจ้าง สาขาและรุ่นแบบ ณ เวลาเดียวกัน เทียบจำนวนรายการและฐานรายงวด',
+         guard='ระบบเชื่อมข้อมูลรวมทุกรายที่ยืนยันก่อนเทียบเพดาน ให้ผู้วินิจฉัยเห็นรายการที่ขาดและรับรองหลังแก้',
+         edge='แม้ยอดชนเพดานจนบำนาญเท่ากัน ต้องตรวจความครบถ้วนของหลักฐานสองฝั่ง'),
+]
+
+
+def ledger(n, falling):
+    # จบ ธ.ค. 2568 มีหนึ่งงวดศูนย์ รายการซ้ำเก็บเฉพาะในแบบจำลองด้านผิด
+    months = [f'{y:04}-{m+1:02}' for y, m in
+              (divmod(2025 * 12 + 11 - i, 12) for i in range(n+1))]
+    months.remove('2025-10')
+    wages = dict.fromkeys(months, 12000)
+    wages[months[0]], wages[months[60]] = (6000, 15000) if falling else (15000, 6000)
+    wages['2025-07'] = 6000
+    rows = [(m, 33, w) for m, w in wages.items() if m not in ('2025-06', '2022-09')]
+    return pension_credits(rows + [('2025-06', 33, 6000), ('2025-06', 33, 6000),
+                                    ('2022-09', 39, None), ('2025-10', 33, 0)])
+
+
+def preview(credits):
+    """จำลองสิ่งที่เกิดเมื่อข้ามการตรวจ ห้ามใช้ผลฝั่งผิดอนุมัติสิทธิ"""
+    count = len(credits)
+    last = sorted(credits)[-60:]
+    total = sum(credits[m] for m in last)
+    pct = D('20') + D('1.5') * ((count-180)//12) if count >= 180 else None
+    raw = max(D(720), total*pct/6000) if pct else None
+    return dict(count=count, total=int(total), rate=str(pct) if pct else None,
+                raw=format(raw, 'f') if raw is not None else None)
+
+
+def simulate(case, count, falling):
+    clean = ledger(count, falling)
+    verified, = first_pension(clean, insurance_end_month='2025-12',
+                              age55_month='2026-02', december_1998=False)
+    baseline = preview(clean)
+    assert baseline['raw'] == (format(verified['monthly_raw'], 'f')
+                               if verified['monthly_raw'] is not None else None)
+    altered = clean.copy()
+    m = case['month']
+    if case['fault'] is None:
+        del altered[m]
+    else:
+        altered[m] = D(case['fault'])
+    def window(x):
+        return set(sorted(x)[-60:])
+    return dict(before=baseline, after=preview(altered),
+                correct=int(clean[m]) if m in clean else None,
+                entered=sorted(window(altered)-window(clean)), left=sorted(window(clean)-window(altered)))
+
+
+def payment_gate(*, reconciled, current, approved, status):
+    """ข้อเสนอควบคุมคำสั่งเดิม ผลลัพธ์เป็นงานที่ต้องทำ ห้ามใช้เป็นคำสั่งโอน"""
+    if any(type(v) is not bool for v in (reconciled, current, approved)):
+        raise ValueError('ต้องยืนยันสถานะด้วยค่า boolean')
+    if status == 'settled':
+        return 'closed' if reconciled and current and approved else 'review_difference'
+    if status in ('sent', 'unknown'):
+        return 'reconcile_bank'
+    if status == 'returned':
+        return 'review_return'
+    if status != 'draft':
+        raise ValueError(status)
+    if not reconciled or not current:
+        return 'hold'
+    return 'review_order' if approved else 'await_approval'
+
+
+def paid_methods(records):
+    """คัดเฉพาะผลตอบแทนที่แยกได้ของ ม.33/39 ในชุดเดียวกัน ไม่มีหลักฐานให้คืน None"""
+    from old_age import common_return_methods
+    inputs = []
+    for r in records:
+        if r.get('kind') != 'paid' or not r.get('entitlement') or r.get('annual_source_id'):
+            continue
+        if r.get('section') not in (33, 39) or r.get('illustration_rate_id'):
+            continue
+        if r.get('settlement') != 'settled' or r.get('verified_interval') is not True:
+            continue
+        inputs.append({k: r[k] for k in ('start', 'entitlement', 'principal', 'accrued', 'observed_return')})
+    return common_return_methods(inputs) if inputs else None
+
+
+def generate():
+    matrix = {}
+    for case in CASES:
+        matrix[case['id']] = {f'{n}-{int(fall)}': simulate(case, n, fall)
+                              for n in COUNTS for fall in (False, True)}
+    ids = ['WEBTOR', 'CORE69', 'TOR69', 'MA68', 'AUD66', 'AUD67', 'AUD68', 'AUD64', 'P50', 'ACT58']
+    data = dict(cases=CASES, counts=COUNTS, matrix=matrix, urls={i: SOURCES[i]['url'] for i in ids})
+    template = (ROOT/'docs/payment-trace-template.html').read_text()
+    out = ROOT/'outputs'
+    payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    (out/'payment-trace.html').write_text(template.replace('@@TRACE@@', payload))
+    with (out/'payment-trace.csv').open('w', newline='', encoding='utf8') as file:
+        writer = csv.writer(file, lineterminator='\n')
+        writer.writerow('id months profile before_sum after_count after_sum before_raw after_raw entered left'.split())
+        for key, group in matrix.items():
+            for scenario, row in group.items():
+                n, fall = scenario.split('-')
+                a, b = row['before'], row['after']
+                writer.writerow([key, n, ('rise', 'fall')[int(fall)], a['total'], b['count'], b['total'],
+                                 a['raw'], b['raw'], *['|'.join(row[k]) for k in ('entered', 'left')]])
+
+
+if __name__ == '__main__':
+    generate()

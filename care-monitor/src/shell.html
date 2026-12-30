@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CARE · ติดตามสิทธิและการจ่าย</title>
+<style>
+<!--STYLES-->
+</style></head>
+<body>
+<header><div class="hdr"><div class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="4" rx="3" width="20" height="6" fill="#95f2d7"/><rect x="7" y="13" rx="3" width="24" height="6" fill="#51cebc"/><rect x="13" y="22" rx="3" width="13" height="6" fill="#fff"/></svg><b>CARE</b><span>ติดตามสิทธิและการจ่าย</span></div><div class="row"><button class="printbtn" id="print">พิมพ์ / PDF</button><button class="primary" id="share">แชร์กรณีนี้</button></div></div></header>
+<main>
+
+<div id="originBar"></div>
+<div class="subline"><div class="segment" id="tabs"><button data-tab="daily">ภาพรวมรายวัน</button><button data-tab="simulate">ขั้นตอนและการสุ่ม</button><button data-tab="one">จำลองรายกรณี</button><button data-tab="pop">จำลองทั้งฐาน</button><button data-tab="matrix">ตารางทดสอบ</button><button data-tab="review">ตรวจสเปก UI</button><button data-tab="lineage">ที่มาของตัวชี้วัด</button><button data-tab="connect">แหล่งข้อมูล</button></div></div>
+<section id="simulate" hidden></section><section id="daily"></section><section id="review" hidden></section><section id="lineage" hidden></section><section id="connect" hidden></section>
+
+<section id="one">
+<div class="settings panel"><label>สถานะอ้างอิงของผู้ประกันตน<select id="refStage"></select></label><label>ประวัติตัวอย่างในสถานะนี้<select id="case"></select></label><label id="faultlabel">ทดลองสิ่งที่อาจผิดพลาด<select id="fault"></select></label><button id="normal" class="primary">ดูผลที่ถูกต้อง</button></div>
+<div id="axisCue" class="modeHint"></div><div id="journey"></div>
+<div class="printOnly" hidden id="printcase"></div>
+<div id="overview" class="miniLine"></div><div id="joint"></div><div id="summary" aria-live="polite"></div>
+<section class="box panel" id="compare">
+<div class="between wrap"><h2>ก่อนและหลังเปลี่ยนผ่าน</h2><div class="segment" id="pick"><button data-mode="app">SSO Plus</button><button data-mode="web">e-Self Service</button><button data-mode="ref">ภาพอ้างอิง</button></div></div>
+<div id="visual"></div>
+<div id="source" hidden><p class="sub">ภาพเผยแพร่ของ สปส. ใช้อ้างอิงรูปแบบหน้าจอ ข้อมูลในภาพเป็นตัวอย่างของผู้เผยแพร่ เลือกแหล่งข้อมูลเพื่อดูตัวอย่าง</p><div class="original">
+<div><a href="https://play.google.com/store/apps/details?id=com.sso.ssoplus&amp;hl=th" target="_blank" rel="noopener">SSO+ บน Google Play ↗</a><p>หน้าแรกและเมนูทดลองคำนวณ</p><!--PHOTO0--><!--PHOTO1--></div>
+<div><a href="https://eself.sso.go.th/assets/File/SSOeSelfUserManual.pdf#page=144" target="_blank" rel="noopener">คู่มือ e-Self Service หน้า 144 ภาพที่ 37 ↗</a><p>หน้าการคำนวณเงินสงเคราะห์ชราภาพ</p><!--PHOTO2--></div>
+</div><p>ยังไม่ได้ตรวจรุ่นติดตั้งจริงหลังเข้าสู่ระบบ ขอให้เจ้าของแต่ละช่องทางส่งภาพก่อนเปลี่ยนจริง พร้อมรุ่นแอป เบราว์เซอร์ วันเวลา และผล API ที่ปิดข้อมูลส่วนบุคคลแล้ว</p></div></section>
+<section id="labflow" class="box panel"></section><div id="guard" class="panel box"></div><h2 style="margin:22px 0 10px">เทียบ 4 จุดในงวดเดียวกัน</h2><div class="cards" id="cards"></div>
+<section class="panel box"><div class="between wrap"><h2>ตามรอยข้อมูลและหลักฐาน</h2><span class="sub">เลือกจุดตรวจเพื่อดูหลักฐานที่ควรขอ</span></div>
+<div id="trace" class="trace"></div><div id="proof" class="proof"></div>
+<p class="footnote">จุดต่างแรกเป็นเบาะแสจากสถานการณ์จำลอง ต้องตรวจบันทึกจริงก่อนสรุปสาเหตุหรือความรับผิด ข้อมูลแอปกับเว็บเป็นคนละช่องทางที่รับข้อมูลต้นทางร่วมกัน</p></section>
+</section>
+<section id="pop" hidden class="box panel"><div id="estimator"></div><hr><h2>ถ้าความผิดพลาดเกิดซ้ำกับคนกลุ่มเดียวกัน</h2><p class="sub">จำลองผู้รับบำนาญ 200 คน งวดเดียวกัน คนละ 3,200 บาท ไม่มีรายการหัก แต่ละช่องแทน 1 คน</p><div class="segment tab" id="groups"></div><div id="cohort"></div></section>
+<section id="matrix" hidden class="box panel"><h2>ความครอบคลุมของสถานการณ์จำลอง</h2><p class="sub">เลือกแถวเพื่อเปิดกรณีตรวจรายคน ผลทั้งหมดเกิดจากแบบจำลอง ยังไม่ได้ทดสอบระบบใช้งานจริง</p><div class="between wrap" style="margin:14px 0"><select id="filter" aria-label="กรองตามจุดตรวจ"></select><button class="primary" id="csv">ดาวน์โหลด CSV ทุกกรณี</button></div>
+<details class="doc"><summary>กรอบส่งผลรายเดือนและ 10 ข้อกำหนดเดิม</summary><p>สำนักงานระบุเจ้าของรายระบบและผู้รับรองผล คณะอนุฯ ติดตามความครอบคลุมและข้อยกเว้น ผู้รับจ้างจัดทำขั้นตอนทดสอบ ข้อมูล ผลจริงและหลักฐานเชื่อมโยงตลอดเส้นทาง</p>
+<p>ทุกเดือนแยกตามรุ่นและช่องทาง รายงานจำนวนที่วางแผน ทดสอบจริง ผ่าน ไม่ผ่าน ติดเงื่อนไข และยังไม่ทดสอบ พร้อมข้อผิดพลาดค้าง เจ้าภาพ วันนัดแก้ และผลทดสอบซ้ำ ก่อนเปิดใช้ให้ซ้อมเปลี่ยนวัน ย้อนรุ่น และกระทบยอดทั้งชุด กรณีสำคัญที่ยังไม่มีหลักฐานต้องยกให้ผู้มีอำนาจพิจารณา</p><div id="requirements"></div></details><div id="tests"></div></section>
+<details class="panel box doc"><summary>ขอบเขตของอนุไอที–บิ๊กดาต้าและวิธีอ่านตัวเลข</summary>
+<p>โจทย์เริ่มเมื่อฝ่ายสิทธิประโยชน์ส่งผลอ้างอิงที่รับรองแล้ว ฝ่ายไอทีตรวจว่าคน งวด เดือนสมทบที่ยืนยัน เงื่อนไขสิทธิ สถานะ ชนิดยอด รุ่นคำวินิจฉัย และผลจ่ายสอดคล้องกันหรือไม่ ตัวเลขประมาณการในตัวอย่างกำหนดไว้ล่วงหน้า ไม่มีการคำนวณสูตรบำนาญขึ้นใหม่</p>
+<p>ก่อนอนุมัติ เปรียบเทียบเฉพาะยอดประเภทเดียวกัน กรณีครบ 180 เดือนแต่ยังไม่ถึงเงื่อนไข ให้เห็นบำนาญรายเดือนและขั้นต่ำตามกฎหมายแบบมีเงื่อนไข แยกจากยอดประมาณการ การใช้ข้อความและลำดับหน้าจอทั้งหมดเป็นข้อเสนอเพื่อทดสอบ</p>
+<p>หลังอนุมัติ ตัวอย่างกำหนดให้จ่ายเต็มเดือน ไม่มีหักหรือปรับปรุง เว้นแต่ระบุไว้ ยอดคำสั่งเทียบยอดสุทธิที่ควรสั่ง ส่วนยอดโอนจริงพิจารณาเมื่อมีผลตอบกลับเท่านั้น คำสั่งซ้ำยังไม่ยืนยันว่าจ่ายซ้ำ ต้องตรวจรหัสธุรกรรมที่สำเร็จต่างกัน ห้ามสั่งซ้ำอัตโนมัติเพราะยังไม่มีผลตอบกลับ</p>
+<p>ตรวจหลักฐานและสิ่งที่ต้องขอได้ในหน้า “ที่มาของตัวชี้วัด” รหัสในตัวอย่างและเส้นเชื่อมข้ามระบบเป็นแบบเสนอ แหล่งอ้างอิงด้านล่างใช้ประกอบขอบเขตงานและกฎหมาย ข้อมูลบุคคล เหตุขัดข้อง ยอดเงินและวันที่ในแบบจำลองไม่ใช่ข้อค้นพบเกี่ยวกับระบบจริง</p>
+<a href="https://ratchakitcha.soc.go.th/documents/139891.pdf" target="_blank" rel="noopener">กฎกระทรวง พ.ศ. 2569 ข้อ 1, 4, 6, 7, 15–17</a>
+<a href="https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/40eb325c852460e101f6244ce041de73.pdf#page=8" target="_blank" rel="noopener">ร่าง TOR CARE 24 ธ.ค. 2569 ข้อ 5.4, 6 และ 10</a>
+<a href="https://eself.sso.go.th/assets/File/SSOeSelfUserManual.pdf#page=144" target="_blank" rel="noopener">คู่มือ e-Self Service เดิม</a></details>
+<p class="footer">เพื่อกำกับและตรวจสอบ • ไม่มีคำสั่งแก้สิทธิ สั่งโอน หรือปิดงานจากหน้านี้</p>
+</main>
+<dialog id="zoom"><form method="dialog"><button>ปิดภาพ</button></form><img alt="ภาพเผยแพร่ขยาย"></dialog><dialog id="dialog"><div class="between"><h2>ส่งต่อให้ที่ประชุม</h2><button id="close" class="mini">ปิด</button></div><p class="sub">ตรวจสิทธิการแบ่งปันตามรุ่นที่ใช้ก่อนส่งต่อ · ไฟล์สำเนาเปิดด้วยกรณีที่เลือกไว้ ผู้รับปรับการทดลองต่อได้โดยไม่ต้องเชื่อมระบบจริง</p><button class="primary wide" id="save">บันทึกสำเนา HTML สำหรับใช้ภายใน</button><textarea id="text" readonly aria-label="ข้อความสรุป"></textarea><button class="wide" id="copy">คัดลอกข้อความสำหรับ Discord</button><div id="toast" role="status"></div></dialog>
+<script type="application/json" id="init">{}</script>
+<script>
+<!--PROGRAM-->
+</script></body></html>

@@ -1,0 +1,7 @@
+node_modules/
+*.local.*
+private/
+coverage/
+CARE-recipe-*.json
+CARE-fixture-*.json
+CARE-truth-*.csv

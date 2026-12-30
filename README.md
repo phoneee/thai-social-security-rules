@@ -4,6 +4,12 @@
 
 เปิด [ตารางค้นหา](outputs/section33.html) แบบออฟไลน์ เลือกงวดแล้วกดชื่อเอกสารเพื่ออ่านออนไลน์ หรือใช้ [432 เดือน](outputs/monthly.csv) คู่กับ [ทะเบียนแหล่งข้อมูล](outputs/sources.csv) โดยแยก source_ids ตามช่องว่างแล้วเชื่อมกับ id เก็บ URL ไปยังตัวบท สำเนา และงานวิจัย ดู [คลังภาพ PDF](archive/README.md) และ [ผลตรวจปี 2541](docs/research-2541.md)
 
+## CARE Transition Monitor
+
+[เริ่มทดลองและพัฒนาต่อ](care-monitor/README.md) · [ดาวน์โหลด HTML](care-monitor/CARE-Transition-Monitor.html) · [ขั้นตอนบริการ](care-monitor/WORKFLOWS.md) · [ส่งผลทดสอบ](care-monitor/FEEDBACK.md)
+
+จำลองความผิดพลาดด้วย Seed แล้วเทียบข้อมูลจากผลอ้างอิง หน้าจอ คำสั่งจ่าย ธนาคาร และบัญชี ใช้ข้อมูลสังเคราะห์เท่านั้น
+
 ## ทำไม 178 งวดกลายเป็น 181 งวดได้
 
 [ดูผลจำลอง 8 แบบและหลักฐานที่ต้องขอ](docs/month-audit.md) · [รายงานแบบเลือกสถานการณ์](outputs/month-audit.html) ให้ดาวน์โหลดไฟล์ HTML แล้วเปิดในเบราว์เซอร์ · [ชุดทดสอบ](test_ledger.py)

@@ -1,0 +1,189 @@
+#simulate > .panel,
+.seedBar {
+  margin: 12px 0;
+}
+#simulate :is(h2, h3) {
+  margin: 6px 0 12px;
+}
+#simulate .sub {
+  margin: 12px 0;
+}
+#simulate select {
+  width: 100%;
+  min-width: 0;
+}
+#simulate input {
+  border: 1px solid #bfced9;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font: inherit;
+  background: white;
+  color: #173650;
+  max-width: 100%;
+  min-width: 0;
+}
+#simulate label {
+  font-size: 14px;
+  font-weight: 600;
+  display: grid;
+  gap: 6px;
+}
+#simulate .knobs input {
+  width: 82px;
+}
+#simulate progress {
+  accent-color: #cc6f31;
+  width: 115px;
+  height: 12px;
+}
+#simulate .tablebox {
+  margin: 12px 0;
+}
+#simulate .miniLine {
+  flex-wrap: wrap;
+}
+#seedOutput,
+#simulate {
+  scroll-margin-top: 75px;
+}
+#seedWarning {
+  color: #a13824;
+  font-weight: 650;
+}
+.seedBar,
+.seedControls,
+.pickService,
+.seedWeights {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.seedBar {
+  background: #e6f3f3;
+  padding: 12px 15px;
+  border-radius: 12px;
+  align-items: center;
+  color: #194959;
+  font-size: 14px;
+}
+.seedBar > span:first-child {
+  flex: 1 1 210px;
+}
+.seedControls label,
+.seedWeights label {
+  flex: 1 1 115px;
+  min-width: 0;
+}
+.seedControls .seedLoad {
+  flex: 2 1 225px;
+}
+.seedWeights label {
+  padding: 9px;
+  background: #f1f5f7;
+  border-radius: 9px;
+}
+.pickService {
+  margin: 10px 0 14px;
+}
+.pickService button {
+  flex: 1 1 130px;
+  min-height: 55px;
+  padding: 9px;
+  font-size: 14px;
+}
+.pickService button[aria-pressed='true'] {
+  background: #14544f;
+  color: white;
+}
+.routeStrip {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.routeStrip button {
+  flex: 1 1 100px;
+  padding: 12px 7px;
+  border: 1px solid #b5cbd9;
+  background: #f3f8fb;
+  white-space: normal;
+}
+.routeStrip span {
+  align-self: center;
+  color: #7597af;
+}
+.routeStrip small {
+  display: block;
+  color: #416179;
+  letter-spacing: 0.08em;
+}
+.monitorFork,
+.resultFork {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 12px 0;
+}
+.monitorFork > div,
+.resultFork > div {
+  border: 1px dashed #b5cbd6;
+  border-radius: 13px;
+  padding: 14px;
+  text-align: center;
+}
+.monitorFork .routeStrip {
+  margin: 10px 0 0;
+}
+.monitorFork p {
+  margin: 12px 0 3px;
+}
+.resultFork {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.resultFork > div {
+  text-align: left;
+  border: none;
+  font-size: 14px;
+}
+.resultFork b {
+  display: block;
+  margin-bottom: 4px;
+}
+.resultFork .okPath {
+  background: #e4f4ea;
+  color: #126045;
+}
+.resultFork .waitPath {
+  background: #fff4dd;
+  color: #744d0c;
+}
+.resultFork .badPath,
+.routeStrip .badNode {
+  background: #fff0eb;
+  color: #9d3424;
+  border: 1px solid #e7b3a8;
+}
+@media (max-width: 650px) {
+  .monitorFork,
+  .resultFork {
+    grid-template-columns: 1fr;
+  }
+  .routeStrip {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .routeStrip span {
+    text-align: center;
+    transform: rotate(90deg);
+  }
+  .routeStrip button {
+    padding: 8px;
+  }
+  .routeStrip button small {
+    display: inline;
+    margin-right: 10px;
+  }
+}

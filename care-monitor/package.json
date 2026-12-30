@@ -1,0 +1,13 @@
+{
+  "name": "care-transition-monitor",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test tests/core.test.cjs",
+    "test:ui": "node --test tests/ui.test.cjs",
+    "check": "node build.cjs --check && npm test && npm run test:ui"
+  },
+  "engines": {"node": ">=20"},
+  "devDependencies": {"jsdom": "24.1.3"}
+}

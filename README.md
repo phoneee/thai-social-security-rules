@@ -1,5 +1,7 @@
 # Thailand Social Security Rules as Code
 
+[ตรวจยอดค้างจ่ายและผลต่างหนึ่งสตางค์](docs/receipt-review.md) · [แผนภาพหน้า 25–26](outputs/payment-trace.pdf#page=25) · [คลัง Markdown](archive/markdown/README.md) · แยกยอดค้างจ่ายออกจากผลโอนจริง ตรวจผู้รับแยกรายคน
+
 [ผลตรวจสี่ประเด็น](docs/four-evidence.md) · [แผนภาพหน้า 23–24](outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 10 ประเทศ](data/foreign-agreements.csv) · ตรวจ UAT กับผลจ่าย แยกการนับ 180 เดือน ม.40 และตรวจผู้รับเศษสตางค์
 
 ฐานวิจัย ม.33 ณ 30 ธันวาคม 2569 สำหรับตรวจย้อนจากงวดไปที่กฎหมาย ไม่ใช่ผลรับรองของ สปส. หรือระบบวินิจฉัยสิทธิ
@@ -27,7 +29,7 @@ python3 -m old_age.audit --example assessed --summary
 
 ## สูตรสิทธิผู้ประกันตน
 
-[7 กรณีตั้งแต่รับแบบถึงสั่งจ่าย](docs/payment-trace.md) · [สิ่งที่ยังต้องพิสูจน์](docs/open-questions.md) · [หลังอนุมัติ 5 กลุ่ม](docs/after-award.md) · [จุดตรวจ 9 กลุ่ม](docs/coverage-nine.md) · [ห้าประเด็นคำนวณ](docs/five-checks.md) · [PDF 24 หน้า](outputs/payment-trace.pdf) · [รหัสรายงานธนาคารและ สปส.](data/bank-reports.csv) · [ทวนคำสั่งคืน 12 งวด](outputs/refund-10188.csv) · [หลายนายจ้างและ ม.33/39](outputs/mixed-month.csv) · [เทียบยอดหน้าจอ](outputs/display-2022.csv) · [ติดตาม 9 รอบประชุม](data/ma68-meetings.csv) · [ยอดรับรวมดอกผล](data/paid-old-age.csv) · [สถานะหลักฐาน MA68](outputs/ma68-trace.csv) · [แผนภาพโต้ตอบแบบออฟไลน์](outputs/payment-trace.html) · [ตาราง 140 ชุด](outputs/payment-trace.csv)
+[7 กรณีตั้งแต่รับแบบถึงสั่งจ่าย](docs/payment-trace.md) · [สิ่งที่ยังต้องพิสูจน์](docs/open-questions.md) · [หลังอนุมัติ 5 กลุ่ม](docs/after-award.md) · [จุดตรวจ 9 กลุ่ม](docs/coverage-nine.md) · [ห้าประเด็นคำนวณ](docs/five-checks.md) · [PDF 26 หน้า](outputs/payment-trace.pdf) · [รหัสรายงานธนาคารและ สปส.](data/bank-reports.csv) · [ทวนคำสั่งคืน 12 งวด](outputs/refund-10188.csv) · [หลายนายจ้างและ ม.33/39](outputs/mixed-month.csv) · [เทียบยอดหน้าจอ](outputs/display-2022.csv) · [ติดตาม 9 รอบประชุม](data/ma68-meetings.csv) · [ยอดรับรวมดอกผล](data/paid-old-age.csv) · [สถานะหลักฐาน MA68](outputs/ma68-trace.csv) · [แผนภาพโต้ตอบแบบออฟไลน์](outputs/payment-trace.html) · [ตาราง 140 ชุด](outputs/payment-trace.csv)
 
 [ทดสอบเศษปีอธิกสุรทินและกึ่งสตางค์](docs/calculation.md#เศษปีอธิกสุรทินและกึ่งสตางค์) · [ผลเทียบการปัดและตัวหาร](docs/calculation.md#เทียบยอดจ่ายกับตัวอย่างอบรม) · [ข้อมูลคดีและตัวอย่างอบรม](data/return-comparisons.csv) · [ทดสอบ](test_observed_returns.py)
 

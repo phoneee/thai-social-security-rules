@@ -703,7 +703,49 @@
     "id": "ACC59",
     "kind": "manual",
     "title": "สปส. คู่มือการปฏิบัติการบันทึกบัญชีกองทุนประกันสังคมและกองทุนเงินทดแทน กันยายน 2559",
-    "note": "สำเนาเผยแพร่ซ้ำ PDF 28, 31–32, 35–36 รหัสรายงานและบัญชีดอกผล PDF 169–172 แนวปฏิบัติออมสิน ต.ค. 2558 ข้อ 9–13 PDF 227–235 รง 0603/ว37 ปี 2557 หักกลบหนี้บำนาญ",
+    "note": "สำเนาเผยแพร่ซ้ำ PDF 28, 31–32, 35–36 รหัสรายงานและบัญชีดอกผล PDF 169–172 แนวปฏิบัติออมสิน ต.ค. 2558 ข้อ 9–13 PDF 227–235 รง 0603/ว37 ปี 2557 หักกลบหนี้บำนาญ · PDF 189–191 หน้า 109–111 ม.40 เดิม ตัวอย่างยอดคลาดหนึ่งสตางค์และการปรับบัญชี · PDF 150–156 บันทึก 9 ก.พ. 2559 แยกรายงานค้างจ่าย B649548B, SPDLR01024 และ SPDR01025",
     "url": "https://cdn1.get-qr.com/files/673aefcdad74222d5d9945f3/1731915826489-9925d895ef7de114e61f0fb30997cc3b.pdf"
+  },
+  {
+    "id": "CORE69",
+    "kind": "technical_spec",
+    "title": "สปส. ขอบเขตของงานจ้างบำรุงรักษาและปรับปรุงระบบบริหารจัดการงานประกันสังคม (SSO Core)",
+    "note": "PDF 39 ข้อ 2.6 ใช้เงินสมทบสะสมรายปี รองรับการจ่ายเพิ่ม PDF 78 คำสั่งจ่ายและโอนคืน หน้า 129 ข้อ 5.6 UAT ทันตกรรม ข้อ 5.7 เอกสารระบบและคู่มือ · PDF 25 ข้อ 1.3.1 และ 1.3.3 วันตายและการคืนงวดบำนาญรุ่นเดิม · PDF 25 ข้อ 1.3.1 และ 1.3.3 วันตายและการคืนงวดบำนาญรุ่นเดิม",
+    "url": "https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/fce06593a1c16ded44546786fc4a4c98.pdf"
+  },
+  {
+    "id": "IOM23",
+    "kind": "study",
+    "title": "IOM, Migration Governance Indicators, Thailand Profile 2023",
+    "note": "PDF 12–13 สถานะการหารือกับกัมพูชาและการพิจารณาลาว เมียนมา เวียดนาม ณ ส.ค. 2566",
+    "url": "https://thailand.iom.int/sites/g/files/tmzbdl1371/files/documents/2024-05/pub2024-067-el-mgi-thailand-v06.pdf"
+  },
+  {
+    "id": "UNMR24",
+    "kind": "study",
+    "title": "United Nations, Thailand Migration Report 2024",
+    "note": "PDF 218 บท 10 ข้อจำกัดการจ่ายข้ามแดนไปกัมพูชา ลาว และเมียนมา แยกจากการขอรับเงินก่อนเกณฑ์",
+    "url": "https://thailand.un.org/sites/default/files/2025-04/Thailand%20Migration%20Report%202024-EN.pdf"
+  },
+  {
+    "id": "ILOAFML",
+    "kind": "study",
+    "title": "ILO, Labour migration governance in ASEAN (2025)",
+    "note": "PDF 58 หน้า 50 ข้อ 2.7.4 ความตกลงด้านประกันสังคมภายในอาเซียนตามข้อมูลในรายงาน",
+    "url": "https://www.ilo.org/sites/default/files/2026-01/ilo%20-%201%20Labour%20migration%20governance%20in%20ASEAN%20A4%202025-12-31_FV_1.pdf"
+  },
+  {
+    "id": "DCI26",
+    "kind": "study",
+    "title": "Digital Convergence Initiative, Cross-Border Portability of Social Security Entitlements (April 2026)",
+    "note": "PDF 45–46 กล่าวถึงการทดลองประสานระบบไทย–ฟิลิปปินส์ ใช้เป็นเบาะแสเท่านั้น",
+    "url": "https://spdci.org/wp-content/uploads/2026/04/Cross-border-portability-of-social-security-entitlements.pdf"
+  },
+  {
+    "id": "PHSSS",
+    "kind": "official_guide",
+    "title": "Philippines Social Security System, Bilateral Agreements",
+    "note": "สำเนาตารางเฉพาะประเทศและวันมีผล เก็บ 31 ธ.ค. 2569 ไม่พบไทยใน 16 รายการ",
+    "url": "https://www.sss.gov.ph/bilateral-agreements"
   }
 ]

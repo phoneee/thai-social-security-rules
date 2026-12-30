@@ -419,3 +419,60 @@ def observed_remainder(shares, paid, *, register, entry):
         if recipients == set(order[-n:]):
             consistent.add(label + '_last')
     return dict(status=status, recipients=recipients, consistent=consistent)
+
+
+def legacy40_order_check(paid_on, components, *, ordered, voucher, decimal_only, approved,
+                         channel, section, scheme):
+    """ทวน ACC59 หน้า 189–191 เฉพาะกรณี ม.40 เดิมตามตัวอย่างก่อนยกเลิกทางเลือกบำนาญ"""
+    require(section == 40 and scheme == 'legacy_2_3' and approved is True)
+    require(date(2015, 8, 17) <= paid_on < date(2015, 9, 26))
+    require(channel in ('cash', 'bank2') and type(decimal_only) is bool)
+    require(set(components) == {'principal2', 'principal3', 'return2', 'return3'})
+    items = sum(satang_amount(v) for v in components.values())
+    total, receipt = satang_amount(ordered), satang_amount(voucher)
+    require(total > 0)
+    if total != receipt or not decimal_only:
+        return dict(status='refer_for_review', payable=None, adjustment=None)
+    delta = total - items
+    entry = None
+    if delta:
+        asset = '111000040' if channel == 'cash' else '112102064'
+        expense = '511060024'
+        entry = dict(amount=abs(delta), debit=expense if delta > 0 else asset,
+                     credit=asset if delta > 0 else expense,
+                     batch='17_25_aug' if paid_on.day < 26 and paid_on.month == 8 else 'daily')
+    return dict(status='correct_history' if entry else 'balanced', items=items,
+                payable=receipt, adjustment=entry)
+
+
+def match_bonus40_rulings(cases):
+    """เทียบเฉพาะผลวินิจฉัยส่วนเพิ่ม ม.20 ที่แยกยอดแล้ว ไม่อนุมัติจากเสียงส่วนใหญ่"""
+    possible = None
+    refs = set()
+    for case in cases:
+        ref = case.get('decision_ref')
+        require(type(ref) is str and ref.strip() and ref.strip() not in refs)
+        refs.add(ref.strip())
+        require(case.get('verified') is True and case.get('scope') == 'article20_bonus'
+                and case.get('prior_right') is False)
+        observed = satang_amount(case.get('bonus'))
+        require(observed in (0, 10000))
+        bounds = bonus40_bounds(case['posted'], at=case['at'], final_plan=case['final_plan'],
+                                complete=case.get('complete'))
+        hits = {name for name, value in bounds['scenarios'].items() if value == observed}
+        possible = hits if possible is None else possible & hits
+    return possible
+
+
+def check_split_order(shares, paid, *, ordered, verified):
+    """ตรวจต่อคนหลังตรวจผู้มีสิทธิและคำสั่งของเงินก้อนเดียวกันแล้ว"""
+    status = check_paid_shares(shares, paid)
+    if status not in ('exact', 'remainder_review'):
+        return status
+    if verified is not True or ordered is None:
+        return 'await_order'
+    if set(ordered) != set(shares) or check_paid_shares(shares, ordered) != status:
+        return 'review_order'
+    if any(satang_amount(ordered[k]) != satang_amount(paid[k]) for k in shares):
+        return 'payee_mismatch'
+    return 'matches_order'

@@ -297,7 +297,7 @@ class OldAge(unittest.TestCase):
             self.assertTrue(all(row.values()))
             self.assertTrue(set(row["source_ids"].split()) <= sources)
             for probe in row["probe"].split():
-                if probe.startswith(("test_ledger.", "test_after_award.", "test_coverage_rules.", "test_five_checks.", "test_evidence_review.")):
+                if probe.startswith(("test_ledger.", "test_after_award.", "test_coverage_rules.", "test_five_checks.", "test_evidence_review.", "test_source_checks.")):
                     import importlib
 
                     module, cls, test = probe.split(".")

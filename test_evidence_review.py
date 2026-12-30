@@ -10,6 +10,7 @@ from payment_trace import review_returns
 
 def samples(section=33, vector=('1.25', '6.32', '1.27')):
     uat = [dict(r, section=section, kind='uat', result_ref='TEST', probe=name, accepted=True,
+                stage='acceptance', benefit='lump_sum', expected_return=value,
                 verified_interval=True, return_scope='interval', release='synthetic', observed_return=value)
            for name, r, value in zip('ABC', c.return_probes(), vector)]
     sheets, orders, bank, reports = fixtures.PaymentTrace().report_examples(section)

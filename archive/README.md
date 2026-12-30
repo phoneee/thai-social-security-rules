@@ -140,3 +140,13 @@ J50H และ J57H เป็น PDF ที่พิมพ์จากส่ว�
 - ILOASEAN · `04bb9679bfa2401374173ba47753b59525ed9f4a4c47e0328b52368aae3b1250`
 - ILO23 · `3e1e805b8406bfad37e2c1c79cda5363ff233fe796d60afc3c4b24c49adbb9ae`
 - OC40 · `3e17e60bbf873466c5949d4d4adca150b7c19d7113415ad9f751118114661054`
+
+## สำเนาค้นข้อความและหลักฐานข้ามประเทศ · 31 ธ.ค. 2569
+
+[สารบัญ Markdown](markdown/README.md) · [วิธีอ่านและผลตรวจ](../docs/receipt-review.md) · ใช้ Poppler และ Tesseract ในเครื่อง สำเนา OCR ใช้ค้นคำ ตรวจเลขกับ PDF ก่อนคำนวณ สำเนา PHSSS พิมพ์จากตารางสองคอลัมน์ต้นทาง ที่เหลือเป็นไฟล์จากผู้เผยแพร่ เก็บสำเนาวิจัยในเครื่องและระบุ [ลิงก์ต้นทาง](../outputs/sources.csv) ตามรหัส
+
+- IOM23 · `e08b17fda1ed69467c47b5e7651f9c9beee807982d86257d10b386aa0240dca8`
+- UNMR24 · `ffff1be0288d66f9d5aeb7bbd7d27bc743e94d5aa1622d0dbbdbc315465eac6f`
+- ILOAFML · `b0d83bee8f4617a72197266fd2198b2a3919e2c8aa49f2ed0015e68ddef4e661`
+- DCI26 · `19302fa5c4040cd18a00fb97975c74ac8b8d235a61218db25fb03ad007f98a1d`
+- PHSSS · `92767ee00c2ebae3cfbd7f91ba9aefa9b920014918a71f8ab584c4d24cc2cfa5`

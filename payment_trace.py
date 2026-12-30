@@ -592,6 +592,10 @@ def review_returns(uat, sheets, orders, bank, reports, *, section, release):
     for row in uat:
         key = (_ref(row, 'result_ref'), _ref(row, 'probe'))
         require(all(key) and key not in seen and row.get('kind') == 'uat' and row.get('accepted') is True)
+        # ผลสาธิตเพื่อให้คะแนนตาม TOR69 หน้า 25 อยู่คนละขั้นกับการตรวจรับบำเหน็จ
+        require(row.get('stage') == 'acceptance' and row.get('benefit') == 'lump_sum')
+        require(coverage.satang_amount(row.get('expected_return')) ==
+                coverage.satang_amount(row.get('observed_return')))
         seen.add(key)
         require(all(row.get(k) not in ('', None) for k in fields))
         sample = {k: row[k] for k in fields}
@@ -686,6 +690,16 @@ def four_examples():
                 order_counts=[len(r['consistent']) for r in permutations])
 
 
+def receipt_example():
+    amounts = dict(principal2=140, principal3=3800, return2='0.10', return3='13.59')
+    row = coverage.legacy40_order_check(date(2015, 8, 17), amounts, ordered='3953.70',
+                                        voucher='3953.70', decimal_only=True, approved=True,
+                                        channel='cash', section=40, scheme='legacy_2_3')
+    entry = row['adjustment']
+    return dict(items=f"{row['items']:,.2f}", payable=f"{row['payable']:,.2f}",
+                diff=str(entry['amount']), debit=entry['debit'], credit=entry['credit'])
+
+
 def generate():
     matrix = {}
     for case in CASES:
@@ -706,6 +720,7 @@ def generate():
     ids += ['ACC59', 'GSBREP', 'FS62', 'P65', 'P69', 'J67PDF', 'LIFE57']
     ids += ['ALIEN60', 'M40Q63', 'M40D58', 'NSF58', 'SAT59', 'M40D61', 'M40D68', 'RET4068']
     ids += ['G58', 'RET2024', 'RET2026', 'MFA67', 'UND40A', 'ADV40A', 'OVER40C']
+    ids += ['ILOAFML', 'PHSSS', 'DCI26']
     ids += ['JPSTAT', 'KR69', 'DOEMOU', 'OC40', 'RET2023']
     offsets = [dict(award=3000, recovery=w, **pension_offset_2557(3000, w))
                for w in (0, 700, 3000, 3700)]
@@ -717,7 +732,8 @@ def generate():
     mixed = list(month_examples())
     def display_money(row):
         return {k: str(v) if isinstance(v, D) else v for k, v in row.items()}
-    data = dict(**after_examples(), nine=nine_examples(), five=five_examples(), four=four_examples(), offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
+    data = dict(**after_examples(), nine=nine_examples(), five=five_examples(), four=four_examples(), receipt=receipt_example(),
+                offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
                 counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()

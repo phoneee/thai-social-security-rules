@@ -117,7 +117,21 @@ const bankFlow='<div class="trail"><h2>แยกยอดสิทธิ ยอ�
  '</tbody></table></div><div class="action"><b>อีกตัวอย่าง · ออมสิน ต.ค. 2558</b> ส่ง 3 รายการ 6,500 บาท สำเร็จ 2 รายการ '+cash(data.bank.credited)+' บาท ไม่สำเร็จ '+cash(data.bank.failed)+' บาท สมมติคืนกองทุนครบ ค่าธรรมเนียมที่สำนักงานจ่าย '+cash(data.bank.admin_fee)+' บาท ไม่หักจากสิทธิของผู้รับ</div>'+
  '<p>ทั้งสองตัวอย่างเป็นคนละกระบวนการในอดีต ยังไม่พบหลักฐานว่าเป็นรุ่นที่ใช้กับ A1–A7 หรือการโอนรายบุคคลที่แยกดอกผลงวดท้าย</p>'+
  '<div class="cite">'+[link('ACC59',31,'บำเหน็จเข้าได้'),link('ACC59',36,'เข้าไม่ได้'),link('ACC59',169,'ออมสิน'),link('ACC59',230,'ว37 ตรวจคำสั่ง'),link('ACC59',231,'หักกลบ'),link('GSBREP',129,'รายงานรวมธนาคาร'),link('FS62',40,'งบกองทุน')].join(' · ')+'</div></div>';
-$('bankFlow').innerHTML=bankFlow;
+const verifyFlow='<div class="trail"><h2>บำเหน็จ ม.33/39 · เงินเข้าบัญชีแล้ว มีรายการอายัดตามมาหรือไม่</h2>'+
+ '<div class="tracepath"><div><b>1 · ใบคำนวณ</b>ระบุงวด วันเกิดสิทธิ เงินต้น ดอกผลยกมา และดอกผลงวดท้าย</div>'+
+ '<div><b>2 · คำสั่งอนุมัติ</b>ตรวจผู้รับ ประเภทสิทธิ ยอดสั่งจ่าย เลขโอน และบัญชีปลายทาง</div>'+
+ '<div><b>3 · รายงาน สปส.</b>จับคู่ครั้งที่โอนกับ SPDLR02006 หรือ SPDLR02008 ตรวจรายงานอายัดแยก</div>'+
+ '<div><b>4 · ผลธนาคาร</b>ยืนยันรายการรายคนถึงวันตัดยอด ตรวจเงินคืนและการส่งใหม่</div></div>'+
+ '<h3>จุดตัดสินใจเมื่อเลขคำสั่งและยอดตรงกัน · ข้อเสนอสำหรับตรวจย้อนหลัง</h3>'+
+ '<div class="sheet"><table><thead><tr><th>รายงานที่พบ</th><th>หลักฐานประกอบ</th><th>ผลตรวจ</th></tr></thead><tbody>'+
+ '<tr><td>02006 เข้าได้</td><td>ยังขาดผลรายคน หรือยังไม่ตรวจอายัด</td><td>รอธนาคารหรือตรวจรายงานอายัด</td></tr>'+
+ '<tr><td>02006 เข้าได้</td><td>มีรายการอายัดตามมา</td><td>พักยอด ตรวจใบโอนปรับปรุงและผลสุดท้าย</td></tr>'+
+ '<tr><td>02008 เข้าไม่ได้</td><td>มีผลโอนสำเร็จด้วย หรือพบการส่งใหม่</td><td>แยกครั้งที่โอน ตรวจผลคืนและคำสั่งแก้ไข</td></tr>'+
+ '<tr><td>02006 เข้าได้</td><td>ผลธนาคารตรง ตรวจแล้วไม่มีอายัดค้าง</td><td>ตรวจส่วนประกอบดอกผลต่อก่อนเทียบสูตร</td></tr></tbody></table></div>'+
+ '<div class="action"><b>ตัวอย่างสมมติ</b> เงินต้น 5,500 + ดอกผลยกมา 50 + งวดสุดท้าย 31.57 = 5,581.57 บาท ถ้าใบคำนวณมีเพียงดอกผลรวม 81.57 บาท ให้เว้นผลเทียบ แม้ธนาคารยืนยันยอดตรง</div>'+
+ '<p>ข้อ 2.10 และ 2.11 ระบุให้เจ้าหน้าที่บันทึกรายการอายัดในคู่มือเดิม ยังไม่ทราบวิธีที่ระบบปัจจุบันใช้ หรือสาเหตุรายกรณี A1–A7</p>'+
+ '<div class="cite">'+[link('ACC59',31,'โอนสำเร็จ'),link('ACC59',35,'ข้อ 2.5'),link('ACC59',36,'โอนไม่สำเร็จ'),link('ACC59',39,'อายัดบำเหน็จ'),link('ACC59',40,'อายัดบำนาญ'),link('TOR69',11,'รายงานและระบบทดลอง')].join(' · ')+'</div></div>';
+$('bankFlow').innerHTML=bankFlow+verifyFlow;
 const ordersView='<div class="trail"><h2>จากคำขอถึงเงินเข้าบัญชี · หลักฐานอยู่คนละขั้น</h2>'+
  '<div class="tracepath"><div><b>1 · ตรวจรายการ</b>A1–A5 ตรวจงวดสุดท้าย ศูนย์ รายการซ้ำและหนี้ประเมินก่อนรวมฐาน</div>'+
  '<div><b>2 · วินิจฉัย</b>A6 ตรวจวันออกและสถานะ A7 เทียบฐานสองระบบ แนบใบคำนวณรุ่นเดียวกับคำสั่ง</div>'+
@@ -186,7 +200,7 @@ $('reset').onclick=reset;$('assumptions').innerHTML=assumptions;$('settle').inne
 function book(){
  const key=getKey();
  $('book').innerHTML='<article class="cover"><div class="tag">ประกันสังคม · ม.33 และ ม.39 &nbsp; / &nbsp; แบบจำลองเพื่อออกแบบระบบ</div><h1>เจ็ดจุดเสี่ยงก่อนสั่งจ่ายบำนาญ</h1><p>ตัวเลขสมมติ '+$('count').value+' งวด ค่าจ้างเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย '+$('fall').selectedOptions[0].text+' บาท สิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 ถ้าครบเงื่อนไข เริ่มรับ มี.ค. 2569 เส้นทางในภาพเป็นสมมติฐานที่ต้องตรวจสอบ</p>'+rail+
- '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article><article class="cover"><div class="tag">ตรวจงวดก่อนสั่งจ่าย &nbsp; / &nbsp; แยกตามแหล่ง</div>'+mixed+'</article><article class="cover"><div class="tag">การอนุมัติและผลโอน &nbsp; / &nbsp; หลักฐานรายคำสั่ง</div>'+ordersView+'</article><article class="cover"><div class="tag">หลักฐานทางบัญชี &nbsp; / &nbsp; แนวปฏิบัติปี 2557–2559</div>'+bankFlow+'</article>';
+ '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article><article class="cover"><div class="tag">ตรวจงวดก่อนสั่งจ่าย &nbsp; / &nbsp; แยกตามแหล่ง</div>'+mixed+'</article><article class="cover"><div class="tag">การอนุมัติและผลโอน &nbsp; / &nbsp; หลักฐานรายคำสั่ง</div>'+ordersView+'</article><article class="cover"><div class="tag">หลักฐานทางบัญชี &nbsp; / &nbsp; แนวปฏิบัติปี 2557–2559</div>'+bankFlow+'</article><article class="cover"><div class="tag">ตรวจหลักฐานรายคน &nbsp; / &nbsp; บำเหน็จชราภาพ</div>'+verifyFlow+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

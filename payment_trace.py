@@ -393,6 +393,11 @@ def gsb_batch_2558(sent, credited, failed, *, returned_to_fund=None):
     return summary
 
 
+def _hold_pending(record):
+    # ข้อ 2.10–2.11 ใน ACC59 มีรายงานอายัดแยกจากผลโอน
+    return 'hold_status' in record and record['hold_status'] != 'clear'
+
+
 def _item_evidence(record):
     return (record.get('report_level', 'transaction') == 'transaction' and
             _ref(record, 'report_code').upper() not in SUPPORTING_REPORTS)
@@ -404,6 +409,8 @@ def reconcile_order(order, bank_reports):
         return 'check_decision'
     if order.get('finance_approved') is not True:
         return 'check_finance'
+    if _hold_pending(order):
+        return 'review_hold'
     keys = ('order_ref', 'payment_ref', 'payee_ref')
     if not all(_ref(order, k) for k in keys) or not _ref(order, 'benefit'):
         return 'check_reference'
@@ -416,11 +423,15 @@ def reconcile_order(order, bank_reports):
     for b in reports:
         if any(_ref(b, k) != _ref(order, k) for k in keys):
             return 'check_reference'
+        if _hold_pending(b):
+            return 'review_hold'
         if not _item_evidence(b):
             return 'check_reference'
         if 'account_ref' in b or 'account_ref' in order:
             if not _ref(b, 'account_ref') or _ref(b, 'account_ref') != _ref(order, 'account_ref'):
                 return 'check_reference'
+        if 'section' in b and 'section' in order and b['section'] != order['section']:
+            return 'check_reference'
         if b.get('benefit', order['benefit']) != order['benefit']:
             return 'check_reference'
         if b.get('transfer') in (None, '') or _satang(b['transfer']) != _satang(order['ordered']):
@@ -430,7 +441,43 @@ def reconcile_order(order, bank_reports):
     return 'matched'
 
 
-def linked_paid_methods(calculations, orders, bank_reports):
+def reconcile_lump_report(order, sso_reports, bank_reports):
+    """ตรวจแถวที่จับคู่ไว้แล้ว รวมผลตรวจอายัด ณ วันตัดยอด ตามแบบข้อมูลของงานวิจัย"""
+    keys = ('order_ref', 'payment_ref', 'payee_ref', 'account_ref')
+    if order.get('benefit') != 'lump_sum' or order.get('section') not in (33, 39):
+        return 'check_benefit'
+    if not all(_ref(order, k) for k in keys):
+        return 'check_reference'
+    rows = [r for r in sso_reports if any(_ref(r, k) == _ref(order, k) for k in keys[:2])]
+    if not rows:
+        return 'await_report'
+    for row in rows:
+        if any(_ref(row, k) != _ref(order, k) for k in keys):
+            return 'check_reference'
+        if any(row.get(k, order[k]) != order[k] for k in ('section', 'benefit')):
+            return 'check_benefit'
+        if row.get('report_level') != 'transaction':
+            return 'check_report'
+    if len(rows) != 1:
+        return 'review_history'
+    report = rows[0]
+    code = _ref(report, 'report_code').upper()
+    if code not in ('SPDLR02006', 'SPDLR02008'):
+        return 'check_report'
+    if report.get('amount') in (None, '') or order.get('ordered') in (None, ''):
+        return 'check_amount'
+    if _satang(report['amount']) != _satang(order['ordered']):
+        return 'check_amount'
+    if code == 'SPDLR02008':
+        return 'review_failed'
+    if report.get('settlement') not in (None, '', 'settled'):
+        return 'review_history'
+    if report.get('hold_status') != 'clear':
+        return 'review_hold'
+    return reconcile_order(order, bank_reports)
+
+
+def linked_paid_methods(calculations, orders, bank_reports, *, sso_reports=None):
     """เทียบเฉพาะใบคำนวณที่เชื่อมกับคำสั่งและผลธนาคารแบบหนึ่งต่อหนึ่งได้"""
     def unique(rows, key):
         result = {}
@@ -444,6 +491,7 @@ def linked_paid_methods(calculations, orders, bank_reports):
         return result
 
     orders, reports = list(orders), list(bank_reports)
+    details = None if sso_reports is None else list(sso_reports)
     by_order = unique(orders, 'order_ref')
     unique(orders, 'payment_ref')
     verified = []
@@ -459,7 +507,12 @@ def linked_paid_methods(calculations, orders, bank_reports):
             continue
         if sheet.get('settlement') not in (None, '', 'settled'):
             continue
-        if reconcile_order(order, reports) != 'matched':
+        if 'account_ref' in sheet and (not _ref(sheet, 'account_ref') or
+                                       _ref(sheet, 'account_ref') != _ref(order, 'account_ref')):
+            continue
+        status = (reconcile_order(order, reports) if details is None
+                  else reconcile_lump_report(order, details, reports))
+        if status != 'matched':
             continue
         if sheet.get('transfer') not in (None, '') and _satang(sheet['transfer']) != _satang(order['ordered']):
             continue
@@ -483,7 +536,7 @@ def paid_methods(records):
         if ref:
             seen.add(ref)
     for r in records:
-        if not _item_evidence(r):
+        if _hold_pending(r) or not _item_evidence(r):
             continue
         if r.get('kind') != 'paid' or not r.get('entitlement') or r.get('annual_source_id'):
             continue

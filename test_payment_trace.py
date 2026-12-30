@@ -7,7 +7,7 @@ from itertools import product
 from payment_trace import CASES, COUNTS, ROOT, ledger, ledger_differences, paid_methods, payment_gate, simulate
 from payment_trace import maintenance_followup, order_alerts
 from payment_trace import check_sources, display_example, review_month, source_ledger
-from payment_trace import linked_paid_methods, reconcile_order, refund_10188
+from payment_trace import reconcile_lump_report, linked_paid_methods, reconcile_order, refund_10188
 from payment_trace import gsb_batch_2558, pension_offset_2557
 from old_age import first_pension, lump_sum
 from rules import SOURCES
@@ -112,6 +112,69 @@ class PaymentTrace(unittest.TestCase):
                                                benefit='lump_sum', section=section))
             sheets.append(s | key | dict(kind='calculation'))
         return sheets, orders, bank
+
+    def report_examples(self, section=33):
+        sheets, orders, bank = self.linked_examples(section)
+        rows = []
+        for i, (s, o, b) in enumerate(zip(sheets, orders, bank)):
+            s['account_ref'] = o['account_ref'] = b['account_ref'] = f'a{i}'
+            rows.append({k: o[k] for k in ('order_ref', 'payment_ref', 'payee_ref', 'account_ref')}
+                        | dict(report_code='SPDLR02006', amount=o['ordered'],
+                               report_level='transaction', hold_status='clear'))
+        return sheets, orders, bank, rows
+
+    def test_simulated_four_way_match(self):
+        for section in (33, 39):
+            s, o, b, rows = self.report_examples(section)
+            self.assertEqual(linked_paid_methods(s, o, b, sso_reports=reversed(rows)),
+                             {('days_fixed', ROUND_HALF_EVEN)})
+            self.assertIsNone(linked_paid_methods(s, o, b, sso_reports=[]))
+            self.assertIsNone(linked_paid_methods(s, o, [], sso_reports=rows))
+            self.assertIsNone(linked_paid_methods(s, o, rows, sso_reports=rows))
+
+    def test_failure_or_summary_cannot_confirm_success(self):
+        s, o, b, rows = self.report_examples()
+        for code in ('SPDLR02005', 'SPDLR02007', 'SPDLR02008', 'SPDR02009', ''):
+            reports = [r | dict(report_code=code) for r in rows]
+            self.assertIsNone(linked_paid_methods(s, o, b, sso_reports=reports))
+        failure = rows[0] | dict(report_code='SPDLR02008')
+        self.assertEqual(reconcile_lump_report(o[0], [failure], b), 'review_failed')
+        for extra in [failure, rows[0]]:
+            self.assertEqual(reconcile_lump_report(o[0], rows + [extra], b), 'review_history')
+
+    def test_same_amount_other_person_account_or_attempt(self):
+        s, o, b, rows = self.report_examples()
+        for change in [dict(payee_ref='x'), dict(account_ref='x'), dict(order_ref='x'),
+                       dict(payment_ref='x'), dict(section=39), dict(benefit='pension'),
+                       dict(report_level='summary'), dict(amount='5581.56')]:
+            self.assertIsNone(linked_paid_methods(s[:1], o, b, sso_reports=[rows[0] | change]))
+        self.assertIsNone(linked_paid_methods([s[0] | dict(account_ref='x')], o, b, sso_reports=rows))
+
+    def test_conflicting_section_or_reversal_stops_reconciliation(self):
+        s, o, b, rows = self.report_examples()
+        self.assertIsNone(linked_paid_methods(s[:1], o, [b[0] | dict(section=39)], sso_reports=rows))
+        self.assertIsNone(linked_paid_methods(s[:1], o, b, sso_reports=[rows[0] | dict(settlement='returned')]))
+        self.assertIsNone(linked_paid_methods(s[:1], o, b + [b[0] | dict(hold_status='held')], sso_reports=rows))
+
+    def test_report_needs_separate_hold_review(self):
+        s, o, b, rows = self.report_examples()
+        del rows[0]['hold_status']
+        for change in [{}, dict(hold_status='held'), dict(hold_status='unknown')]:
+            self.assertEqual(reconcile_lump_report(o[0], [rows[0] | change], b), 'review_hold')
+
+    def test_later_hold_invalidates_paid_sample(self):
+        s, o, b, rows = self.report_examples(39)
+        for part in [s, o, b, rows]:
+            part[0]['hold_status'] = 'held'
+            self.assertIsNone(linked_paid_methods(s[:1], o, b, sso_reports=rows))
+            part[0]['hold_status'] = 'clear'
+        self.assertIsNone(paid_methods([self.samples()[0] | dict(hold_status='held')]))
+
+    def test_matching_reports_still_need_isolated_return(self):
+        s, o, b, rows = self.report_examples()
+        for change in [dict(observed_return=None), dict(return_scope='aggregate'),
+                       dict(verified_interval=False), dict(return_total='31.56')]:
+            self.assertIsNone(linked_paid_methods([s[0] | change], o, b, sso_reports=rows))
 
     def test_internal_reports_are_not_individual_bank_confirmations(self):
         sheets, orders, bank = self.linked_examples()

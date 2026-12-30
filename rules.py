@@ -11,6 +11,10 @@ DATA = ROOT / 'data'
 OUT = ROOT / 'outputs'
 SOURCES = {v['id']: v for v in json.loads((DATA/'sources.json').read_text())}
 REGIONS = json.loads((DATA/'regions.json').read_text())
+for _rule in REGIONS:
+    for _party, _parts in _rule.get('split', {}).items():
+        if _party != 'government' and sum(map(D, _parts.values())) != D(_rule[_party+'_pct']):
+            raise ValueError(f"อัตรารายกรณีไม่เท่าอัตรารวม {_rule['source']} {_party}")
 with (DATA/'filing.csv').open(encoding='utf8') as f:
     FILING = list(csv.DictReader(f))
 FORMS = (
@@ -51,7 +55,8 @@ def contribution(base, pct):
 
 def monthly(month):
     r, b = RATES[month], BASES[month]
-    regions = [x['source'] for x in REGIONS if x['from'] <= month <= x['through']]
+    local = [x for x in REGIONS if x['from'] <= month <= x['through']]
+    regions = [x['source'] for x in local]
     refs = r['refs'].split()
     legal = bool(set(refs) & set('R34 R41 R43 R45 R52 R55 R56 R63 R64J R64S R65M R65O'.split()))
     if 'R41' in refs and '1998-12' <= month < '2001-01':
@@ -68,6 +73,9 @@ def monthly(month):
     elif r['four'] == '-':
         status = 'total_only'
         gaps.append('ขาดหลักฐานจัดสรรหลังลดหย่อน')
+    elif 'AR63' in refs:
+        # อัตรารวมมาจากประกาศ ส่วนอัตรารายกรณีมาจากรายงาน สปส. ไม่ใช่บัญชีท้าย
+        status = 'reported_split'
     else:
         status = 'statute'
     if '1991-03' <= month < '1995-03':
@@ -89,8 +97,9 @@ def monthly(month):
         refs.extend(['SSO68H', 'F42', 'CU42A', 'CU42B'])
     extensions = [x['id'] for x in FILING if x['start'] <= month <= x['end']]
     if regions:
+        unsplit = [x['source'] for x in local if 'split' not in x]
         gaps.append('ตรวจทะเบียนนายจ้างและผู้ประกันตนตาม ' + ' '.join(regions)
-                    + ' ยังไม่ยืนยันการจัดสรรรายกรณีหลังลดหย่อน')
+                    + (' ยังไม่ยืนยันการจัดสรรรายกรณีหลังลดหย่อนของ ' + ' '.join(unsplit) if unsplit else ''))
     # แบบที่มีผลในเดือนปฏิทิน ใช้วันยื่นจริงตรวจซ้ำเมื่อเปลี่ยนแบบ
     forms = [code for start, end, code in FORMS if start <= month <= end]
     row = dict(month=month, be=int(month[:4])+543, evidence=status,
@@ -114,7 +123,8 @@ def monthly(month):
         if all(group_rates) and value('total') and sum(map(D, group_rates)) != D(value('total')):
             raise ValueError((month, party))
     row['gap'] = ' | '.join(gaps)
-    row['source_ids'] = ' '.join(list(dict.fromkeys(acts.split() + b['ref'].split() + refs + regions + extensions + forms)))
+    row['source_ids'] = ' '.join(list(dict.fromkeys(acts.split() + b['ref'].split() + refs + regions
+                                          + [x['split_source'] for x in local if 'split' in x] + extensions + forms)))
     for k in row['source_ids'].split():
         if not SOURCES[k]['url'].startswith('https://'):
             raise ValueError(k)
@@ -178,7 +188,9 @@ def explain(month, wage, scope):
     for party in ('employee', 'employer'):
         pct = (override or row)[party+'_pct']
         parts = None
-        if not override and row['evidence'] == 'statute':
+        if override and 'split' in override:
+            parts = {g: base*D(override['split'][party][g])/100 for g in GROUPS}
+        elif not override and row['evidence'] in ('statute', 'reported_split'):
             parts = {g: base*D(row[g+'_'+party+'_pct'])/100 for g in GROUPS}
         result[party] = dict(pct=pct, raw=base*D(pct)/100, payable=contribution(base,pct),
                              allocation_raw=parts)
@@ -222,7 +234,10 @@ def build():
                               cap_thb=row['cap_thb'], **{
                                   p + '_pct': rule[p + '_pct'] for p in PARTIES[1:]}, **{
                                   p + '_at_cap_thb': contribution(row['cap_thb'], rule[p + '_pct'])
-                                  for p in PARTIES[1:]}))
+                                  for p in PARTIES[1:]},
+                              split_source=rule.get('split_source', ''), **{
+                                  f'{g}_{p}_pct': rule.get('split', {}).get(p, {}).get(g, '')
+                                  for p in PARTIES for g in GROUPS}))
     write('regional.csv', local)
 
 

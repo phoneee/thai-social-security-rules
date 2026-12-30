@@ -782,5 +782,47 @@
     "title": "Ministry of Labour & Employment, India, Annual Report 2025–26",
     "note": "PDF 148–149 หน้าเล่ม 144–145 ระบุไทยอยู่ระหว่างเจรจาความตกลงประกันสังคม",
     "url": "https://www.labour.gov.in/static/uploads/2026/06/4b7ec0e8206aa4860576d6f75b432e97.pdf"
+  },
+  {
+    "id": "RC65",
+    "kind": "gazette",
+    "title": "ระเบียบ สปส. ว่าด้วยการขอรับประโยชน์ทดแทน พ.ศ. 2565",
+    "note": "เล่ม 139 ตอนพิเศษ 133 ง มีผล 13 มิ.ย. 2565 ข้อ 6 วันประทับตรา ข้อ 9 คำขอเดิม แบบ สปส.2-01 หน้า 3 สำเนาจากศูนย์ข้อมูลข่าวสารฯ",
+    "url": "https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER2/DRAWER056/GENERAL/DATA0000/00000757.PDF"
+  },
+  {
+    "id": "RC69",
+    "kind": "gazette",
+    "title": "ระเบียบ สปส. ว่าด้วยการขอรับประโยชน์ทดแทน พ.ศ. 2569",
+    "note": "เล่ม 143 ตอนพิเศษ 107 ง ข้อ 2–6 และ 9 มีผล 1 พ.ค. 2569 แบบ สปส.2-01 หน้า 3",
+    "url": "https://ratchakitcha.soc.go.th/documents/112816.pdf"
+  },
+  {
+    "id": "REQ40H",
+    "kind": "gazette",
+    "title": "ระเบียบ สปส. ขอรับประโยชน์ทดแทนผู้ประกันตน ม.40 พ.ศ. 2558",
+    "note": "ข้อ 4 และแบบคำขอ มีผล 24 ธ.ค. 2558 ยกเลิกโดย REQ40A ข้อ 3 ใช้ตรวจคำขอเดิมเท่านั้น",
+    "url": "https://ratchakitcha.soc.go.th/documents/2061724.pdf"
+  },
+  {
+    "id": "SW40H",
+    "kind": "official_guide",
+    "title": "สปส. คู่มือการแจ้งเปลี่ยนแปลงข้อเท็จจริงผู้ประกันตน ม.40 ฉบับเดิม",
+    "note": "PDF 1 ปีละครั้ง มีผลเดือนถัดไป ห้ามนำส่งแผนใหม่ล่วงหน้าก่อนมีผล ไม่ปรากฏวันประกาศในหน้าที่ใช้",
+    "url": "https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER11/DRAWER058/GENERAL/DATA0000/00000249.PDF"
+  },
+  {
+    "id": "DE69",
+    "kind": "official_guide",
+    "title": "BMAS เยอรมนี ตารางความตกลงประกันสังคมทวิภาคีนอก EU, EEA และสวิตเซอร์แลนด์",
+    "note": "สถานะ 1 ก.พ. 2569 PDF 1–14 ไม่มีรายการประเทศไทย ไม่ใช่ทะเบียน สปส. ไทย",
+    "url": "https://www.bmas.de/SharedDocs/Downloads/DE/zweiseitige-abkommen.pdf?__blob=publicationFile&v=7"
+  },
+  {
+    "id": "GSBREP",
+    "kind": "manual",
+    "title": "ธนาคารออมสิน คู่มือ GSB Corporate Internet Banking สำหรับผู้ใช้บริการ",
+    "note": "PDF 128–129 ข้อ 8.4 รูป 8-17 และ 8-18 รายงานสรุปประจำวัน ตัวอย่างยอดรวม ไม่ระบุว่า สปส. ใช้ระบบรุ่นนี้",
+    "url": "https://www.gsb.or.th/media/2021/09/%25E0%25B8%2584%25E0%25B8%25B9%25E0%25B9%2588%25E0%25B8%25A1%25E0%25B8%25B7%25E0%25B8%25AD%25E0%25B8%2581%25E0%25B8%25B2%25E0%25B8%25A3%25E0%25B9%2580%25E0%25B8%2582%25E0%25B9%2589%25E0%25B8%25B2%25E0%25B9%2583%25E0%25B8%258A%25E0%25B9%2589%25E0%25B8%2587%25E0%25B8%25B2%25E0%25B8%2599%25E0%25B8%25A3%25E0%25B8%25B0%25E0%25B8%259A%25E0%25B8%259A-GSB-Corporate-Internet-Banking-%25E0%25B8%25A5%25E0%25B8%25B9%25E0%25B8%2581%25E0%25B8%2584%25E0%25B9%2589%25E0%25B8%25B2.pdf"
   }
 ]

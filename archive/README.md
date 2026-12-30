@@ -156,3 +156,9 @@ J50H และ J57H เป็น PDF ที่พิมพ์จากส่ว�
 [ศูนย์ข้อมูลข่าวสาร สปส. อุบลราชธานี](https://infocenter.oic.go.th/สำนักงานประกันสังคมจังหวัดอุบลราชธานี/topic.php?gid=89957&mid=1017&p=1) หมวดแนวปฏิบัติ หน้า 1 มี [OFF67](markdown/OFF67.md) และ [CHILD67](markdown/CHILD67.md) หน้า 2 มี [FLOW67](https://drive.google.com/file/d/1gTW-tSVt_YI1Zlv_MsMbTzqhlS1h0q3F/view) และหน้า 3 มี [AR66](markdown/AR66.md) ตรวจตัวเลขกับภาพและเก็บต้นฉบับตามลิงก์ผู้เผยแพร่ [IN69](https://www.labour.gov.in/static/uploads/2026/06/4b7ec0e8206aa4860576d6f75b432e97.pdf#page=149) เป็นข้อมูลประกอบฝั่งอินเดีย
 
 [คลัง Markdown](markdown/README.md) เพิ่ม OCR และบันทึกหน้าสำคัญของหนังสือสามชุด แฟ้มวิจัยในเครื่องมีสำเนา FLOW67, IN69, AUD64 และ AUD68 เพิ่มด้วย ฉบับสาธารณะให้ตรวจผังจาก OFF67 หน้า 6 และเปิดรายงานจากผู้เผยแพร่ [ขอบเขตการคำนวณและหลักฐานที่ยังขาด](../docs/outstanding-transfer.md)
+
+## คำขอและการจ่ายรายคน 31 ธ.ค. 2569
+
+[RC65](markdown/RC65.md) จากศูนย์ข้อมูลข่าวสารฯ ตรงกับ [สำเนา มจพ.](https://elic.kmutnb.ac.th/backend/uploadfiles/laws/2_20221010083335.pdf) ทุกไบต์ [RC69](markdown/RC69.md) และ [REQ40H](markdown/REQ40H.md) จากราชกิจจานุเบกษา ตรวจเทียบ [REQ40A](markdown/REQ40A.md) และ [REQ40B](markdown/REQ40B.md) แล้ว แนบ PDF และ Markdown ทั้งห้ารายการในคลังสาธารณะ
+
+คลังในเครื่องเพิ่มข้อความ DE69, SW40H, OS201, PLAN40 และ GSBREP พร้อมปรับบันทึกอ่าน CORE69 และ OFF67 โปรแกรมแปลงตรวจอักขระควบคุมจากฟอนต์เก่าเพื่อเลือก OCR แม้มีข้อความยาว [การอ้างหน้าและลิงก์ผู้เผยแพร่](../docs/offset-evidence.md)

@@ -15,7 +15,8 @@ READ = """P50 P69 ACT58 MA68 TOR69 P65 SSO45 ACC59 TFPA67 CORE69 LS65B M40D61 CI
 D41 F38 G58 RF38 G33 OCS35 D69 F68 SWU45 D67 RET2023 MFA67 AUD66 BP63 F42 D68S
 G37 D60 B68 AUD67 ADV40A UND40A M40D68 ALIEN60 RET2024 RET2026 NL02 NL05 M40D54
 JPSTAT PAY58 PAY55 PAY61 MAN40CORE J59B J50C J51C B39 KR69 M40D58 J57H
-AR66 OFF67 FLOW67 CHILD67 IN69 AUD64 AUD68""".split()
+AR66 OFF67 FLOW67 CHILD67 IN69 AUD64 AUD68
+RC65 RC69 REQ40H REQ40A REQ40B PLAN40 SW40H OS201 GSBREP DE69""".split()
 
 # Legacy Thai glyph variants observed in these PDFs. Keep unidentified symbols visible.
 THAI = str.maketrans({0xf700 + i: ch for i, ch in enumerate(' ิีึื่้๊๋์่้๊๋์ ็') if i and ch != ' '})
@@ -41,6 +42,9 @@ def extract(pdf):
 def needs_ocr(key, text):
     # ACC59 uses an unreliable text layer even on some pages with many glyphs.
     minimum = 260 if key in ('ADV40A', 'UND40A') else 90
+    # Gazette fonts sometimes map Thai letters to ASCII control characters.
+    if re.search(r'[\x00-\x08\x0e-\x1f]', text) or key in ('RC65', 'SW40H'):
+        return True
     return key == 'ACC59' or len(re.sub(r'\s', '', text)) < minimum
 
 

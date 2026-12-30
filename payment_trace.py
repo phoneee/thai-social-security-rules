@@ -1,7 +1,7 @@
 """แผนภาพตรวจบำนาญครั้งแรกตาม P50 ข้อมูลสังเคราะห์ ไม่มีการสั่งจ่ายจริง"""
 import csv
 import json
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal as D, InvalidOperation
 from pathlib import Path
 
@@ -439,6 +439,9 @@ def reconcile_order(order, bank_reports):
             return 'check_amount'
     if any(b.get('settlement') != 'settled' for b in reports):
         return 'reconcile_bank'
+    # การแจ้งผลเดิมซ้ำยังเป็นธุรกรรมเดียว ต่างจากเลขรายการธนาคารคนละเลข
+    if len({_ref(b, 'transaction_ref') for b in reports}) > 1:
+        return 'review_history'
     return 'matched'
 
 
@@ -501,6 +504,74 @@ def trace_outstanding(snapshot, order, sso_reports, bank_reports):
     if sum(_ref(row, 'order_ref') == _ref(order, 'order_ref') for row in bank_reports) > 1:
         return 'review_history'
     return reconcile_lump_report(order, sso_reports, bank_reports)
+
+
+def registered_claim(*, section, postmark, received_on, rule):
+    """ใช้เมื่อผู้ตรวจระบุระเบียบที่ใช้กับคำขอชราภาพลงทะเบียนตอบรับแล้วเท่านั้น"""
+    if section not in (33, 39) or rule not in ('RC65', 'RC69'):
+        return dict(status='review_rule')
+    if not postmark:
+        return dict(status='verify_postmark')
+    filed = date.fromisoformat(postmark)
+    if filed > date.fromisoformat(received_on):
+        return dict(status='review_dates')
+    if rule == 'RC65' and not date(2022, 6, 13) <= filed < date(2025, 1, 1):
+        # ยังไม่ได้ตรวจวันเปลี่ยนระเบียบในปี 2568
+        return dict(status='review_rule')
+    if rule == 'RC69' and filed < date(2026, 5, 1):
+        return dict(status='review_previous_filing')
+    return dict(status='filed', filed_on=filed.isoformat())
+
+
+def review_notice3(*, received, checked_on, response):
+    """OFF67 เอกสาร 3 นับวันตอบหนังสือเตือนเท่านั้น ไม่ถือความเงียบเป็นคำยินยอม"""
+    if response not in ('consent', 'object', 'silent', 'unknown'):
+        raise ValueError('ตรวจผลตอบหนังสือ')
+    if received is None:
+        return dict(status='verify_delivery')
+    start, checked = date.fromisoformat(received), date.fromisoformat(checked_on)
+    if checked < start:
+        raise ValueError('ตรวจวันรับและวันตัดข้อมูล')
+    due = start + timedelta(days=30)
+    status = {'consent': 'verify_consent', 'object': 'review_objection', 'unknown': 'verify_response',
+              'silent': 'review_silence' if checked > due else 'await_reply'}
+    return dict(status=status[response], nominal_due=due.isoformat())
+
+
+def trace_offset_transfer(balance, order, voucher, bank_reports, *, fee, fee_verified):
+    """ตรวจยอดคงเหลือหลังหักที่จ่ายผ่านธนาคารครั้งเดียว ใช้ข้อมูลที่ผูกกับชุดคำสั่งแล้ว"""
+    if balance.get('status') != 'notify_balance':
+        return 'no_payable_balance'
+    if order.get('offset_applied') is not True:
+        return 'review_history'
+    if fee_verified is not True or fee is None:
+        return 'verify_fee'
+    charge, due = _satang(fee), _satang(balance['outstanding'])
+    if charge < 0 or charge >= due or order.get('ordered') is None or _satang(order['ordered']) != due - charge:
+        return 'check_amount'
+    if order.get('section') not in (33, 39) or order.get('benefit') != 'lump_sum':
+        return 'check_benefit'
+    if any(not _ref(order, k) or _ref(order, k) != _ref(voucher, k)
+           for k in ('order_ref', 'payment_ref', 'payee_ref', 'account_ref', 'voucher_ref')):
+        return 'check_reference'
+    if voucher.get('status') != 'issued' or voucher.get('history_verified') is not True:
+        return 'review_history'
+    if not _ref(voucher, 'paid_on') or not _ref(voucher, 'posted_on'):
+        return 'review_history'
+    paid = date.fromisoformat(voucher['paid_on'])
+    posted = date.fromisoformat(voucher['posted_on'])
+    if posted < paid or (posted > paid and voucher.get('manual_verified') is not True):
+        return 'review_history'
+    if voucher.get('amount') is None or _satang(voucher['amount']) != due - charge:
+        return 'check_amount'
+    if order.get('hold_status') != 'clear':
+        return 'review_hold'
+    bank_reports = list(bank_reports)
+    for b in bank_reports:
+        if _ref(b, 'payment_ref') == _ref(order, 'payment_ref') and not _ref(b, 'transaction_ref'):
+            return 'check_reference'
+    result = reconcile_order(order, bank_reports)
+    return 'net_matched' if result == 'matched' else result
 
 
 def pending_offset(orders, recovery, *, claim, same_person, marked_w, demand_ar,
@@ -584,6 +655,9 @@ def linked_paid_methods(calculations, orders, bank_reports, *, sso_reports=None,
             continue
         if 'account_ref' in sheet and (not _ref(sheet, 'account_ref') or
                                        _ref(sheet, 'account_ref') != _ref(order, 'account_ref')):
+            continue
+        # ยอดสุทธิหลังหักไม่ใช่ยอดสิทธิเต็ม แม้ธนาคารยืนยันแล้ว
+        if order.get('offset_applied', False) is not False:
             continue
         if 'outstanding_snapshot' in order:
             if details is None or not isinstance(order['outstanding_snapshot'], dict):
@@ -805,6 +879,7 @@ def generate():
     ids += ['ACC59', 'GSBREP', 'FS62', 'P65', 'P69', 'J67PDF', 'LIFE57']
     ids += ['ALIEN60', 'M40Q63', 'M40D58', 'NSF58', 'SAT59', 'M40D61', 'M40D68', 'RET4068']
     ids += ['G58', 'RET2024', 'RET2026', 'MFA67', 'UND40A', 'ADV40A', 'OVER40C']
+    ids += ['RC65', 'RC69', 'DE69', 'REQ40B']
     ids += ['AR66', 'OFF67', 'FLOW67', 'IN69', 'AUD68']
     ids += ['ILOAFML', 'PHSSS', 'DCI26']
     ids += ['JPSTAT', 'KR69', 'DOEMOU', 'OC40', 'RET2023']
@@ -824,7 +899,8 @@ def generate():
                                 claim='2022-06-13', same_person=True, marked_w=True,
                                 demand_ar=True, revised_order=True, cross_office=False)
         pending.append(dict(orders=' + '.join(map(str, values)), recovery=debt, **display_money(result)))
-    data = dict(pending=pending, **after_examples(), nine=nine_examples(), five=five_examples(), four=four_examples(), receipt=receipt_example(),
+    net_example = D(pending[2]['outstanding']) - D(5)
+    data = dict(netExample=str(net_example), pending=pending, **after_examples(), nine=nine_examples(), five=five_examples(), four=four_examples(), receipt=receipt_example(),
                 offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
                 counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})

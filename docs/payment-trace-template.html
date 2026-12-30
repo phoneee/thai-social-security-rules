@@ -299,7 +299,34 @@ const offsetFlow='<div class="trail"><h2>มียอดเหลือฝั่
  '<div class="action"><b>ม.40</b> เงิน 200 บาทคงในคำสั่งสุดท้ายเป็นของผู้รับคนเดียว ยังใช้เลือกผู้รับเศษสตางค์หลายคนไม่ได้ เงินเพิ่ม 180 เดือนต้องดูยอดที่วินิจฉัยแยกก่อนหัก</div>'+
  '<div class="action"><b>ม.77 ทวิ · อินเดีย</b> รายงานปี 2025–26 จัดไทยอยู่ในกลุ่มเจรจา ยังต้องตรวจทะเบียน สปส. ขอบเขตและวันที่มีผล</div>'+
  '<div class="cite">'+[circular('AR66','ตัวอย่างหน้า 3–4'),circular('OFF67','ว13148–13149 ข้อ 1–2'),circular('FLOW67','ผัง สปส.'),link('IN69',149,'อินเดีย หน้า 145')].join(' · ')+'</div></div>';
-$('coverageFlow').innerHTML=statusFlow+voluntaryFlow+rateFlow+controlsFlow+auditFlow+decisionFlow+receiptFlow+caseFlow+pendingFlow+offsetFlow;
+const voucherFlow='<div class="trail"><h2>เงินค้างจ่ายเข้าบัญชีเท่าไร · ม.33/39</h2>'+
+ '<div class="tracepath"><div><b>1 · ตรวจคำขอ</b>แบบที่ลงนามจริง เลขรับแจ้งฝั่งค้างจ่ายและฝั่งเกินสิทธิ</div>'+
+ '<div><b>2 · หักตามหลักฐาน</b>แยกยอดหักหนี้และค่าธรรมเนียมที่ผู้รับต้องจ่ายจริง</div>'+
+ '<div><b>3 · ตรวจใบสำคัญ</b>เลขคำสั่ง เลขใบสำคัญ วันจ่าย ตรวจยกเลิกและลงย้อนหลัง</div>'+
+ '<div><b>4 · ตรวจบัญชี</b>เลขรายการย่อย ผู้รับ บัญชี ยอดเข้า สถานะและรายการคืน</div></div>'+
+ '<h3>ตัวอย่างจำลอง · ค่าธรรมเนียมสมมติ 5 บาท</h3>'+
+ '<div class="sheet"><table><thead><tr><th>เงินค้างสามคำสั่ง</th><th>หักหนี้</th><th>เหลือก่อนค่าธรรมเนียม</th><th>ยอดที่ต้องตามกับธนาคาร</th></tr></thead>'+
+ '<tbody><tr><td>'+data.pending[2].orders+'</td><td>'+data.pending[2].offset+'</td><td>'+data.pending[2].outstanding+'</td><td>'+data.netExample+' บาท</td></tr></tbody></table></div>'+
+ '<div class="action"><b>หากธนาคารยืนยัน 195 บาท</b> ตรวจได้เฉพาะยอดสุทธิหลังหัก ยังใช้หาวิธีปัดดอกผลไม่ได้ ต้องกลับไปดูยอดสิทธิเต็มและดอกผลงวดท้ายของแต่ละคำสั่ง</div>'+
+ '<div class="sheet"><table><thead><tr><th>พบข้อมูลแบบใด</th><th>การตรวจต่อ</th></tr></thead><tbody>'+
+ '<tr><td>ใบสำคัญถูกยกเลิก หรือบันทึกคนละวัน</td><td>ดูประวัติก่อนจ่ายซ้ำ แยกวันจ่ายด้วยมือจากวันลงระบบ</td></tr>'+
+ '<tr><td>ธนาคารส่งผลเดิมซ้ำ</td><td>ตรวจเลขธุรกรรมย่อย หากเป็นคนละเลขให้ตรวจการจ่ายซ้ำ</td></tr>'+
+ '<tr><td>SSO+ แสดงผล หรือมีรายงานยอดรวม</td><td>ตรวจรายการย่อยและใบคำนวณแยกจากผลตรวจรับ UAT</td></tr></tbody></table></div>'+
+ '<div class="cite">'+[circular('OFF67','เอกสาร 3 หน้า 9–11'),link('CORE69',83,'ใบสำคัญ'),link('CORE69',85,'บันทึกย้อนหลัง'),link('CORE69',120,'SSO+'),link('GSBREP',123,'ออมสิน 8.2')].join(' · ')+'</div></div>';
+const filingFlow='<div class="trail"><h2>วันยื่น ผู้รับ และหลักฐานที่ใช้เลือกกฎ</h2>'+
+ '<div class="tracepath"><div><b>ม.33/39 · ยื่นทางไปรษณีย์</b>ลงทะเบียนตอบรับ ตรวจวันประทับตราแยกจากวันถึงสำนักงาน</div>'+
+ '<div><b>30 วัน · อุทธรณ์</b>นับจากรับคำสั่งเปลี่ยนแปลง ตามเอกสาร 1</div>'+
+ '<div><b>30 วัน · แจ้งเตือน</b>นับจากได้รับหนังสือเอกสาร 3 ถ้าเงียบให้ตรวจฐานการหัก</div>'+
+ '<div><b>2 ปี · รับเงิน</b>ตรวจหลักฐานรับแจ้งตามกฎหมายและเงื่อนไข ม.56</div></div>'+
+ '<div class="action"><b>ตัวอย่างจำลอง</b> รับหนังสือเตือน 31 ม.ค. 2567 ครบ 30 วันเบื้องต้น 1 มี.ค. 2567 ตรวจวันหยุดและการส่งจริงก่อนใช้ การเงียบไม่สร้างหลักฐานการลงนามในระบบ</div>'+
+ '<h3>ม.40 · แยกงวดที่เกิดสิทธิและรายคนที่ได้รับเงิน</h3>'+
+ '<div class="sheet"><table><thead><tr><th>จุดตัด</th><th>สิ่งที่ตรวจได้</th><th>เรื่องที่ยังตัดสินไม่ได้</th></tr></thead><tbody>'+
+ '<tr><td>ยื่นเปลี่ยนทางเลือก 31 ธ.ค.</td><td>ใช้ทางเลือกใหม่ตั้งแต่ 1 ม.ค. ปีถัดไป</td><td>ต้องนับงวดแผนใดบ้างให้ครบ 180</td></tr>'+
+ '<tr><td>เปลี่ยนแบบ 8 พ.ค. 2569</td><td>คำขอที่ยื่นก่อนวันใช้แบบใหม่ยังใช้ได้</td><td>ลำดับชื่อไม่มีคำสั่งกำกับเรื่องเศษ</td></tr>'+
+ '<tr><td>แบ่ง 100 บาท สามคน</td><td>ตรวจผู้รับครบทั้งสามรายด้วยยอดตามคำสั่ง</td><td>ใครมีสิทธิได้ 33.34 บาท</td></tr></tbody></table></div>'+
+ '<div class="action"><b>ม.77 ทวิ · เยอรมนี</b> ไม่พบไทยในตาราง BMAS ณ 1 ก.พ. 2569 ยังต้องตรวจความตกลงจาก สปส. ก่อนใช้ตัดสินสิทธิ</div>'+
+ '<div class="cite">'+[link('RC65',2,'ข้อ 6 ปี 2565'),link('RC69',2,'ข้อ 6 และ 9 ปี 2569'),link('M40D61',3,'ม.9'),link('REQ40B',3,'ผู้ยื่นร่วม'),link('DE69',1,'เยอรมนี')].join(' · ')+'</div></div>';
+$('coverageFlow').innerHTML=statusFlow+voluntaryFlow+rateFlow+controlsFlow+auditFlow+decisionFlow+receiptFlow+caseFlow+pendingFlow+offsetFlow+voucherFlow+filingFlow;
 const ordersView='<div class="trail"><h2>จากคำขอถึงเงินเข้าบัญชี · หลักฐานอยู่คนละขั้น</h2>'+
  '<div class="tracepath"><div><b>1 · ตรวจรายการ</b>A1–A5 ตรวจงวดสุดท้าย ศูนย์ รายการซ้ำและหนี้ประเมินก่อนรวมฐาน</div>'+
  '<div><b>2 · วินิจฉัย</b>A6 ตรวจวันออกและสถานะ A7 เทียบฐานสองระบบ แนบใบคำนวณรุ่นเดียวกับคำสั่ง</div>'+
@@ -370,7 +397,9 @@ function book(){
  $('book').innerHTML='<article class="cover"><div class="tag">ประกันสังคม · ม.33 และ ม.39 &nbsp; / &nbsp; แบบจำลองเพื่อออกแบบระบบ</div><h1>เจ็ดจุดเสี่ยงก่อนสั่งจ่ายบำนาญ</h1><p>ตัวเลขสมมติ '+$('count').value+' งวด ค่าจ้างเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย '+$('fall').selectedOptions[0].text+' บาท สิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 ถ้าครบเงื่อนไข เริ่มรับ มี.ค. 2569 เส้นทางในภาพเป็นสมมติฐานที่ต้องตรวจสอบ</p>'+rail+
  '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article><article class="cover"><div class="tag">ตรวจงวดก่อนสั่งจ่าย &nbsp; / &nbsp; แยกตามแหล่ง</div>'+mixed+'</article><article class="cover"><div class="tag">การอนุมัติและผลโอน &nbsp; / &nbsp; หลักฐานรายคำสั่ง</div>'+ordersView+'</article><article class="cover"><div class="tag">หลักฐานทางบัญชี &nbsp; / &nbsp; แนวปฏิบัติปี 2557–2559</div>'+bankFlow+'</article><article class="cover"><div class="tag">ตรวจหลักฐานรายคน &nbsp; / &nbsp; บำเหน็จชราภาพ</div>'+verifyFlow+'</article><article class="cover"><div class="tag">ตรวจเหตุหลังอนุมัติ &nbsp; / &nbsp; ม.33 และ ม.39</div>'+afterFlow+'</article><article class="cover"><div class="tag">กรณีจำลอง &nbsp; / &nbsp; เทียบสองช่วงกฎหมาย</div>'+deathFlow+'</article><article class="cover"><div class="tag">สถานะและบำเหน็จ &nbsp; / &nbsp; ม.33 และ ม.39</div>'+statusFlow+'</article><article class="cover"><div class="tag">ประกันตนโดยสมัครใจ &nbsp; / &nbsp; ม.40</div>'+voluntaryFlow+'</article><article class="cover"><div class="tag">ทดสอบวิธีคำนวณ &nbsp; / &nbsp; ข้อมูลจำลอง</div>'+rateFlow+'</article><article class="cover"><div class="tag">จากวันเกิดเหตุถึงผู้รับ &nbsp; / &nbsp; การคืนเงินและบำเหน็จ</div>'+controlsFlow+'</article><article class="cover"><div class="tag">ทดสอบการจ่าย · ตัวอย่างจำลอง</div>'+auditFlow+'</article><article class="cover"><div class="tag">ขอบเขตหลักฐาน · กรณีเปลี่ยนเงื่อนไข</div>'+decisionFlow+'</article><article class="cover"><div class="tag">หลักฐานประวัติศาสตร์ · 17 สิงหาคม 2558</div>'+receiptFlow+'</article><article class="cover"><div class="tag">ชุดตรวจ · กรณีจำลองและทะเบียนประเทศ</div>'+caseFlow+'</article>'+
  '<article class="cover"><div class="tag">การจ่าย · เส้นทางหลักฐาน</div>'+pendingFlow+'</article>'+
- '<article class="cover"><div class="tag">เงินค้างจ่าย · ข้อ 1 และ 2</div>'+offsetFlow+'</article>';
+ '<article class="cover"><div class="tag">เงินค้างจ่าย · ข้อ 1 และ 2</div>'+offsetFlow+'</article>'+
+ '<article class="cover"><div class="tag">ตรวจยอดหลังหัก · ตัวอย่างจำลอง</div>'+voucherFlow+'</article>'+
+ '<article class="cover"><div class="tag">คำขอและการนับเวลา · จุดเปลี่ยนกฎ</div>'+filingFlow+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

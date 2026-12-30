@@ -456,6 +456,45 @@ def legacy40_order_check(paid_on, components, *, ordered, voucher, decimal_only,
                 payable=receipt, adjustment=entry)
 
 
+def review_split40(shares, ordered, transfers, *, verified):
+    """ตรวจผลจ่ายสุทธิรายคนกรณีจ่ายเต็มครั้งเดียว ไม่ใช้ลำดับในแบบคำขอจัดเงินเศษ"""
+    if verified is not True or ordered is None:
+        return 'await_order'
+    if set(ordered) != set(shares) or check_paid_shares(shares, ordered) not in ('exact', 'remainder_review'):
+        return 'review_order'
+    paid, refs = {}, set()
+    for row in transfers:
+        person = row.get('payee_ref')
+        ref = row.get('payment_ref')
+        if person not in shares or type(ref) is not str or not ref.strip():
+            return 'check_reference'
+        if ref.strip() in refs or person in paid:
+            return 'review_history'
+        if row.get('settled') is not True or row.get('full_payment') is not True:
+            return 'await_payment'
+        refs.add(ref.strip())
+        paid[person] = row['amount']
+    if set(paid) != set(shares):
+        return 'await_payment'
+    return check_split_order(shares, paid, ordered=ordered, verified=True)
+
+
+def verify_plan_postings(posted, *, initial, requests, at):
+    """ตรวจเฉพาะช่วง พ.ร.ฎ. 2561 เป็นต้นมา จากทะเบียนเปลี่ยนทางเลือกที่ครบแล้ว"""
+    require(M40 <= at <= AS_OF)
+    requests = list(requests)
+    require(all(filed <= at for filed, _ in requests))
+    history = plan_changes(initial, requests)
+    seen = set()
+    for month, plan in posted:
+        require(month.day == 1 and M40.replace(day=1) <= month <= at and month not in seen)
+        effective_plan = next(p for start, p in reversed(history) if start <= month)
+        require(type(plan) is int and plan == effective_plan)
+        seen.add(month)
+    require(seen)
+    return next(p for start, p in reversed(history) if start <= at)
+
+
 def match_bonus40_rulings(cases):
     """เทียบเฉพาะผลวินิจฉัยส่วนเพิ่ม ม.20 ที่แยกยอดแล้ว ไม่อนุมัติจากเสียงส่วนใหญ่"""
     possible = None
@@ -470,7 +509,15 @@ def match_bonus40_rulings(cases):
         require(case.get('basis', 'awarded_bonus') == 'awarded_bonus')
         observed = satang_amount(case.get('bonus'))
         require(observed in (0, 10000))
-        bounds = bonus40_bounds(case['posted'], at=case['at'], final_plan=case['final_plan'],
+        posted = list(case['posted'])
+        if 'plan_register' in case:
+            # ตรวจเฉพาะกฎหมายปัจจุบัน ไม่ทับงวดเดิมที่ผ่านการตรวจมาตรา 26
+            current = [(m, p) for m, p in posted if m >= M40.replace(day=1)]
+            reg = case['plan_register']
+            require(reg.get('complete') is True)
+            require(verify_plan_postings(current, initial=reg['initial'], requests=reg['requests'],
+                                         at=case['at']) == case['final_plan'])
+        bounds = bonus40_bounds(posted, at=case['at'], final_plan=case['final_plan'],
                                 complete=case.get('complete'))
         hits = {name for name, value in bounds['scenarios'].items() if value == observed}
         possible = hits if possible is None else possible & hits

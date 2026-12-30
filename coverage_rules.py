@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 from fractions import Fraction
 
-from old_age import lump_sum
+from old_age import common_return_methods, compare_return_methods, lump_sum
 
 M40 = date(2018, 3, 28)
 AS_OF = date(2026, 12, 30)
@@ -107,8 +107,7 @@ def foreign_route(at, months, *, foreign, agreement, ended, nonresident_intent, 
     flags(foreign, agreement, ended, nonresident_intent, filed_proof)
     if not (foreign and agreement and ended and nonresident_intent and filed_proof):
         return 'check_ordinary_and_evidence'
-    if months >= 180:
-        return 'review_pension_overlap'
+    # G58 ม.36 เพิ่ม ม.77 ทวิ วรรคสาม ครบ 180 เดือนก็เข้าทางพิเศษได้
     return 'both_and_return' if months >= 12 else 'insured_only'
 
 
@@ -225,3 +224,156 @@ def shares40(death, amount, *, fund, named, family, fallback, verified):
         recipients = next((group for group in fallback if group), ())
     require(recipients)
     return dict.fromkeys(recipients, Fraction(money(amount)) / len(recipients))
+
+
+def satang_amount(value):
+    amount = money(value)
+    require(amount == amount.quantize(Decimal('0.01')))
+    return amount
+
+
+def foreign_grant(at, rows, *, agreement_ref, agreement_verified, prior_award, confirmed_return=None,
+                  foreign, ended, nonresident_intent, filed_proof):
+    """B06 รับเฉพาะงวดไทยที่ตรวจแล้ว และหลักฐานยืนยันว่าความตกลงใช้กับคำขอนี้ได้"""
+    flags(prior_award, agreement_verified)
+    require(not prior_award and isinstance(agreement_ref, str) and agreement_ref.strip())
+    rows = list(rows)
+    route = foreign_route(at, len(rows), foreign=foreign, agreement=agreement_verified, ended=ended,
+                          nonresident_intent=nonresident_intent, filed_proof=filed_proof)
+    require(route in ('insured_only', 'both_and_return'))
+    seen = set()
+    own = employer = Decimal(0)
+    for month, section, item in rows:
+        day = date.fromisoformat(month + '-01')
+        require(day.isoformat()[:7] == month and date(1998, 12, 1) <= day <= at)
+        require(month not in seen and section in (33, 39) and 'employee' in item)
+        seen.add(month)
+        own += satang_amount(item['employee'])
+        if route == 'both_and_return':
+            require('employer' in item)
+            employer += satang_amount(item['employer'])
+    if route == 'insured_only':
+        require(confirmed_return is None)
+        interest = Decimal(0)
+    else:
+        interest = None if confirmed_return is None else satang_amount(confirmed_return)
+    return dict(months=len(rows), employee=own, employer=employer, return_raw=interest,
+                total_raw=None if interest is None else own + employer + interest,
+                agreement_ref=agreement_ref, source_ids='G58 ALIEN60')
+
+
+def bonus40_bounds(posted, *, at, final_plan, complete):
+    """V03 งวดจริงที่เคลียร์แล้ว รวมเฉพาะงวดเดิมที่ตรวจ ม.26 แล้ว ไม่รับ ม.8/1 รุ่นยกเลิก"""
+    require(M40 <= at <= AS_OF and complete is True and final_plan == 3)
+    seen = set()
+    counts = {1: 0, 2: 0, 3: 0}
+    for month, plan in posted:
+        require(month.day == 1 and date(2011, 5, 1) <= month <= at and month not in seen)
+        require(type(plan) is int and plan in counts)
+        require(plan != 3 or month >= M40.replace(day=1))
+        seen.add(month)
+        counts[plan] += 1
+    require(seen)
+    # ตรวจขอบของสองวิธีนับ ถ้าต่างกันยังใช้ยอด 10,000 ไม่ได้
+    low, high = counts[3], len(seen)
+    bonus = 10000 if low >= 180 else 0 if high < 180 else None
+    return dict(by_plan=counts, plan3_only=low, all_months=high, bonus=bonus)
+
+
+def advance40(paid, installments, *, event, reason, verified):
+    """V03/V04 หนึ่งใบเสร็จเดิมงวดต่อเนื่อง (ส่วนผู้ประกันตน, ส่วนรัฐ) ที่ยังไม่เคยคืน
+    ใช้หลังตรวจยอดจริงและตัดรายการซ้ำแล้ว คืนผลคัดแยกก่อนอนุมัติ ไม่มีการย้ายยอดเอง
+    """
+    require(verified is True and M40 <= event <= AS_OF and date(2011, 5, 1) <= paid <= AS_OF)
+    require(reason in ('switch', 'death') and 1 <= len(installments) <= 12)
+    start = paid.replace(day=1)
+    pivot = event.replace(day=1)
+    require(start <= pivot <= shift(start, len(installments) - 1))
+    if reason == 'switch':
+        require(M40 <= paid <= event)
+    if paid > event:
+        require(reason == 'death' and len(installments) == 1)
+    rows = {}
+    for index, (insured, state) in enumerate(installments):
+        month = shift(start, index)
+        own = satang_amount(insured)
+        require(own > 0)
+        if paid > event:
+            route = 'undue_after_death'
+        elif month <= pivot:
+            route = 'posted'
+        elif reason == 'switch':
+            route = 'undue_switch'
+        else:
+            route = 'advance_death'
+        rows[month] = dict(route=route, insured=own, state=satang_amount(state))
+    totals = {key: sum((r['insured'] for r in rows.values() if r['route'] == key), Decimal(0))
+              for key in ('posted', 'undue_switch', 'advance_death', 'undue_after_death')}
+    return dict(months=rows, insured=totals, source_ids='UND40A PLAN40' if reason == 'switch'
+                else 'ADV40A UND40A')
+
+
+def share_check(shares):
+    """ค่าก่อนปัดจาก shares40 รายก้อน รักษายอดรวมเป็นสตางค์โดยไม่เลือกคนได้เศษ"""
+    require(shares and all(isinstance(value, Fraction) and value >= 0 for value in shares.values()))
+    require(len(set(shares.values())) == 1)
+    total = sum(shares.values()) * 100
+    require(total.denominator == 1)
+    base, remainder = divmod(total.numerator, len(shares))
+    return dict(total_satang=total.numerator, floor_each=base, remainder_satang=remainder,
+                exact_each=base if remainder == 0 else None)
+
+
+def check_paid_shares(shares, paid):
+    """ตรวจผลรายคนที่สกุลบาทละเอียดถึงสตางค์ ไม่ตัดสินผู้รับเศษแทนผู้มีอำนาจ"""
+    check = share_check(shares)
+    require(set(paid) == set(shares))
+    values = [int(satang_amount(v) * 100) for v in paid.values()]
+    if sum(values) != check['total_satang']:
+        return 'total_mismatch'
+    if max(values) - min(values) > 1:
+        return 'split_mismatch'
+    return 'remainder_review' if check['remainder_satang'] else 'exact'
+
+
+# สามโจทย์สังเคราะห์ในช่วงประกาศเดียวกัน มิใช่การอนุมานยอดจริง
+ROUNDING_PROBES = ((600, 30), (18250, 5), (610, 30))
+
+
+def return_probes():
+    return [dict(start='2024-06-01', entitlement=f'2024-06-{day:02d}', principal=base,
+                 accrued=0) for base, day in ROUNDING_PROBES]
+
+
+def return_signatures():
+    """B03 เวกเตอร์ผลลัพธ์แต่ละคู่ตัวหาร/วิธีปัด สำหรับตรวจ UAT เท่านั้น"""
+    signatures = {}
+    for sample in return_probes():
+        result = compare_return_methods(**sample)
+        for row in result['comparisons']:
+            key = (row['basis'], row['rounding'])
+            signatures.setdefault(key, []).append(row['candidate'])
+    return {key: tuple(values) for key, values in signatures.items()}
+
+
+def match_probes(observed):
+    """เฉพาะผลแยกดอกผลจากโจทย์ทดสอบเดียวกันทั้งสามข้อ ตามลำดับ"""
+    probes = return_probes()
+    require(len(observed) == len(probes))
+    return common_return_methods([dict(sample, observed_return=satang_amount(value))
+                                  for sample, value in zip(probes, observed)])
+
+
+def replay_mfa67(quantum, rounding):
+    """MFA67 ตาราง 3–4 เท่านั้น อัตราและเงินสมทบเป็นสมมติฐานในรายงาน"""
+    require(quantum in ('1', '0.01', None) and rounding in
+            ('ROUND_DOWN', 'ROUND_HALF_UP', 'ROUND_HALF_EVEN'))
+    total = Decimal(0)
+    returns = []
+    for rate in ('3', '4', '3.5', '3', '3.7', '3.5', '3'):
+        total += 10800
+        raw = total * Decimal(rate) / 100
+        annual = raw if quantum is None else raw.quantize(Decimal(quantum), rounding=rounding)
+        returns.append(annual)
+        total += annual
+    return dict(annual=returns, total=total, source_id='MFA67', illustration_only=True)

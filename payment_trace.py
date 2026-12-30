@@ -606,6 +606,23 @@ def nine_examples():
                 old=str(grants[0]['C']), current=str(grants[1]['C']), refund=str(refund['D']))
 
 
+def five_examples():
+    history = [(coverage.shift(date(2011, 5, 1), i), 2 if i < 82 else 3) for i in range(188)]
+    bounds = coverage.bonus40_bounds(history, at=coverage.AS_OF, final_plan=3, complete=True)
+    switch = coverage.advance40(date(2026, 1, 3), [(300, 150)] * 3, reason='switch',
+                                event=date(2026, 1, 31), verified=True)
+    death = coverage.advance40(date(2018, 1, 5), [(100, 50)] * 6, reason='death',
+                               event=date(2018, 4, 1), verified=True)
+    shares = coverage.shares40(date(2026, 1, 1), 100, fund='grant', named=None,
+                               family=['A', 'B', 'C'], fallback=[[]] * 4, verified=True)
+    signatures = coverage.return_signatures()
+    rows = [[basis, method, *map(str, values)] for (basis, method), values in signatures.items()]
+    return dict(bounds=bounds, switch=str(switch['insured']['undue_switch']),
+                advance=str(death['insured']['advance_death']), split=coverage.share_check(shares),
+                signatures=rows, distinct=len(set(signatures.values())),
+                study=[str(coverage.replay_mfa67(q, 'ROUND_HALF_UP')['total']) for q in ('1', '0.01')])
+
+
 def generate():
     matrix = {}
     for case in CASES:
@@ -625,6 +642,7 @@ def generate():
     ids += ['PAY55', 'PAY58', 'PAY61', 'CIT65', 'RJ58', 'RJ52', 'J59B']
     ids += ['ACC59', 'GSBREP', 'FS62', 'P65', 'P69', 'J67PDF', 'LIFE57']
     ids += ['ALIEN60', 'M40Q63', 'M40D58', 'NSF58', 'SAT59', 'M40D61', 'M40D68', 'RET4068']
+    ids += ['G58', 'RET2024', 'RET2026', 'MFA67', 'UND40A', 'ADV40A', 'OVER40C']
     offsets = [dict(award=3000, recovery=w, **pension_offset_2557(3000, w))
                for w in (0, 700, 3000, 3700)]
     batch = [('A', 'p1', 'a1', 3000), ('B', 'p2', 'a2', 2000), ('C', 'p3', 'a3', 1500)]
@@ -635,7 +653,7 @@ def generate():
     mixed = list(month_examples())
     def display_money(row):
         return {k: str(v) if isinstance(v, D) else v for k, v in row.items()}
-    data = dict(**after_examples(), nine=nine_examples(), offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
+    data = dict(**after_examples(), nine=nine_examples(), five=five_examples(), offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
                 counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()

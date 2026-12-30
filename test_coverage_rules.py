@@ -103,7 +103,7 @@ class Nine(unittest.TestCase):
     def test_b06_routes(self):
         kw = dict(foreign=True, agreement=True, ended=True, nonresident_intent=True, filed_proof=True)
         self.assertEqual([c.foreign_route(d(2025, 1, 1), n, **kw) for n in (11, 12, 179, 180)],
-                         ['insured_only', 'both_and_return', 'both_and_return', 'review_pension_overlap'])
+                         ['insured_only', 'both_and_return', 'both_and_return', 'both_and_return'])
         for field in kw:
             self.assertEqual(c.foreign_route(d(2025, 1, 1), 12, **dict(kw, **{field: False})),
                              'check_ordinary_and_evidence')

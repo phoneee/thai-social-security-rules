@@ -570,6 +570,26 @@ def paid_methods(records):
     return common_return_methods(inputs) if inputs else None
 
 
+def after_examples():
+    from after_award import death_award, resume
+
+    def example(year, n):
+        y, m = divmod(4 + n - 1, 12)
+        # เริ่ม พ.ค. 2561 หรือ พ.ค. 2565 เสียชีวิตตั้งแต่ฉบับแก้ไขมีผล
+        row = death_award(first_due=f'{year}-05-01', death=f'{year+y}-{m+1:02}-15',
+                          received_months=n, last_pension=3000)
+        return None if row['total_raw'] is None else str(row['total_raw'])
+
+    return dict(
+        deaths=[dict(month=n, earlier=example(2018, n), later=example(2022, n))
+                for n in (49, 50, 51, 59, 60, 61)],
+        resumed=str(resume(reentry='2014-03-03', resume_due='2019-03-01', previous_base=13222,
+                           previous_pension='2644.40', new_months=60)['monthly_raw']),
+        suspended=str(death_award(first_due='2022-05-01', reentry='2023-05-17', death='2025-06-01',
+                                  received_months=12, last_pension=3000, employee=1100,
+                                  new_months=11)['total_raw']))
+
+
 def generate():
     matrix = {}
     for case in CASES:
@@ -587,7 +607,7 @@ def generate():
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]
     ids += ['B68', 'EX47', 'FR33', 'FR39', 'RS33', 'RS39', 'OS201', 'RG39']
     ids += ['PAY55', 'PAY58', 'PAY61', 'CIT65', 'RJ58', 'RJ52', 'J59B']
-    ids += ['ACC59', 'GSBREP', 'FS62']
+    ids += ['ACC59', 'GSBREP', 'FS62', 'P65', 'P69', 'J67PDF', 'LIFE57']
     offsets = [dict(award=3000, recovery=w, **pension_offset_2557(3000, w))
                for w in (0, 700, 3000, 3700)]
     batch = [('A', 'p1', 'a1', 3000), ('B', 'p2', 'a2', 2000), ('C', 'p3', 'a3', 1500)]
@@ -598,7 +618,7 @@ def generate():
     mixed = list(month_examples())
     def display_money(row):
         return {k: str(v) if isinstance(v, D) else v for k, v in row.items()}
-    data = dict(offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
+    data = dict(**after_examples(), offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
                 counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()

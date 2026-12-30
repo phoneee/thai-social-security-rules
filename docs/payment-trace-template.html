@@ -16,7 +16,7 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 .sheet table{width:100%;border-collapse:collapse;margin:12px 0}.sheet th,.sheet td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--edge)}.sheet th{background:var(--ink);color:white}.sheet tr:nth-child(even){background:#f2f7f8}
 @media screen and (max-width:750px){.sheet table{font-size:13px}.sheet th,.sheet td{padding:5px 3px;overflow-wrap:anywhere}}
 #scenario{max-width:100%}.mixedtable{overflow-x:auto}.mixedtable table{min-width:720px}
-@media screen and (max-width:750px){#bankFlow .sheet{overflow-x:auto}#bankFlow table{min-width:620px}}
+@media screen and (max-width:750px){#bankFlow .sheet,#afterFlow .sheet{overflow-x:auto}#bankFlow table,#afterFlow table{min-width:620px}}
 @page{size:A4 landscape;margin:9mm 11mm}
 @media print{body{background:white;font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{display:none}#book{display:block}article{border:0;border-radius:0;padding:0;break-after:page;break-inside:avoid}article:last-child{break-after:auto}.diagram{grid-template-columns:1fr 46px 1.9fr 46px 1fr;padding:10px}.wires{min-height:135px}.reason,.node,.advice,.finding,.stat small,.details,.rail div{font-size:10.5pt}.reason{padding:6px 10px}.stat{padding:9px 14px}.stat strong{font-size:16pt}.rail,.advice,.details,.compare{margin:9px 0}.chain{font-size:10pt}.top{margin-bottom:7px}.top h2{font-size:18pt}.action{font-size:11pt}.cover h1{font-size:26pt;margin:9px 0 10px}.cover p{margin:9px 0}.cover table{border-collapse:collapse;width:100%;margin:14px 0;font-size:10.5pt}.cover td,.cover th{padding:6px 10px;text-align:left;border-bottom:1px solid #cedadd}.cover th{background:#123549;color:white}.cover h3{margin-top:12px;color:var(--teal)}}
 @media print{.cover .sheet td,.cover .sheet th{padding:3px 10px}.cover .sheet table{margin:9px 0}.cover .tracepath{padding:6px 0}}
@@ -37,6 +37,7 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 <label>เลือกงวดและแหล่ง <select id="scenario"></select></label><div id="mixed"></div></details>
 <details open><summary>คำสั่งคืนเงินและผลโอนชราภาพ</summary><div id="orders"></div></details>
 <details open><summary>กระทบรายงานธนาคารและทวนหนี้บำนาญ</summary><div id="bankFlow"></div></details>
+<details open><summary>หลังอนุมัติ · กลับเข้าประกันตน เสียชีวิต ทุพพลภาพ และตรวจสิทธิ</summary><div id="afterFlow"></div></details>
 <details open><summary>อ่านผลอย่างไร</summary><p id="assumptions"></p></details>
 <details><summary>ถ้าจ่ายไปแล้ว เจ้าหน้าที่ควรทำอย่างไร</summary><p id="settle"></p></details>
 <details><summary>หลักฐานจากเอกสารและข้อจำกัด</summary><p id="notes"></p></details>
@@ -131,7 +132,33 @@ const verifyFlow='<div class="trail"><h2>บำเหน็จ ม.33/39 · เ�
  '<div class="action"><b>ตัวอย่างสมมติ</b> เงินต้น 5,500 + ดอกผลยกมา 50 + งวดสุดท้าย 31.57 = 5,581.57 บาท ถ้าใบคำนวณมีเพียงดอกผลรวม 81.57 บาท ให้เว้นผลเทียบ แม้ธนาคารยืนยันยอดตรง</div>'+
  '<p>ข้อ 2.10 และ 2.11 ระบุให้เจ้าหน้าที่บันทึกรายการอายัดในคู่มือเดิม ยังไม่ทราบวิธีที่ระบบปัจจุบันใช้ หรือสาเหตุรายกรณี A1–A7</p>'+
  '<div class="cite">'+[link('ACC59',31,'โอนสำเร็จ'),link('ACC59',35,'ข้อ 2.5'),link('ACC59',36,'โอนไม่สำเร็จ'),link('ACC59',39,'อายัดบำเหน็จ'),link('ACC59',40,'อายัดบำนาญ'),link('TOR69',11,'รายงานและระบบทดลอง')].join(' · ')+'</div></div>';
+const afterFlow='<div class="trail"><h2>หลังอนุมัติ · เริ่มจากเหตุที่เปลี่ยนสิทธิ</h2>'+
+ '<div class="tracepath"><div><b>1 · ลำดับเหตุ</b>แยกวันเกิดสิทธิ วันเริ่มงด วันเกิดเหตุ และวันอนุมัติ</div>'+
+ '<div><b>2 · เลือกกฎ</b>เทียบ 29 เม.ย. 2565 และ 1 ก.ย. 2570 เก็บรุ่นที่ใช้กับแต่ละช่วง</div>'+
+ '<div><b>3 · คิดยอด</b>แยกบำนาญเดิม เงินสมทบรอบใหม่ และยอดที่รับไปแล้ว</div>'+
+ '<div><b>4 · ก่อนจ่าย</b>ตรวจผู้มีสิทธิ คำสั่งแก้ไข ผลธนาคาร และรายการอายัด</div></div>'+
+ '<div class="sheet"><table><thead><tr><th>เหตุ</th><th>สิ่งที่ต้องยืนยัน</th><th>ทางคำนวณหรือจุดพักตรวจ</th></tr></thead><tbody>'+
+ '<tr><td>S01 · กลับเข้าประกันตน</td><td>งดตั้งแต่เดือนกลับเข้า</td><td>สูตรเดิมเพิ่ม 1.5% ของฐานเดิมทุก 12 งวดใหม่เต็ม</td></tr>'+
+ '<tr><td>S02 · เสียชีวิต</td><td>ได้รับบำนาญครั้งแรกหรือยัง</td><td>ก่อนรับใช้บำเหน็จจากเงินสมทบ หลังรับดูหน้าถัดไป</td></tr>'+
+ '<tr><td>S03 · เสียชีวิตช่วงงด</td><td>งวดที่รับก่อนงดและรอบใหม่</td><td>ตรวจยอดสองส่วนแยกกัน ห้ามนับเดือนงดเป็นเดือนรับ</td></tr>'+
+ '<tr><td>S05 · ทุพพลภาพ</td><td>สิทธิพร้อมกัน หรือเกิดภายหลัง</td><td>ตรวจ ม.71 และ ม.38 หักเฉพาะยอดก่อนทุพพลภาพที่เข้าเกณฑ์</td></tr>'+
+ '<tr><td>S06 · การตรวจสิทธิ</td><td>วันรับหนังสือและวันรับแจ้งจ่าย</td><td>แยกตรวจมีชีวิต ยื่นคำขอ และมารับเงิน ห้ามงดจากผลค้นว่าง</td></tr></tbody></table></div>'+
+ '<div class="action"><b>ฎีกา 3307/2567 · S01</b> บำนาญเดิม 2,644.40 + ฐาน 13,222 × 1.5% × 5 ปีเต็ม = '+cash(data.resumed)+' บาทต่อเดือน ตามข้อเท็จจริงเฉพาะคดี</div>'+
+ '<p>ตั้งแต่ 1 ก.ย. 2570 ข้อ 6 ให้คำนวณอัตราจากงวดรวมและคุ้มครองฐานเดิมเมื่อฐานใหม่ต่ำกว่า ตรวจบทเปลี่ยนผ่านแยกก่อนสรุปยอด</p>'+
+ '<div class="cite">'+[link('J67PDF',2,'ฎีกา 3307/2567'),link('ACT58',27,'ม.77 เบญจ'),link('ACT58',18,'ม.56'),link('LIFE57',1,'ตรวจมีชีวิต'),link('P69',2,'ข้อ 6'),link('TOR69',20,'ภาคผนวก ค')].join(' · ')+'</div></div>';
+const deathFlow='<div class="trail"><h2>เสียชีวิต · นับงวดถึงจุดไหน</h2>'+
+ '<div class="tracepath"><div><b>ก่อนรับครั้งแรก</b>ตรวจบำเหน็จสองฝ่ายและดอกผล ห้ามตั้งต้นที่ 60 เท่า</div>'+
+ '<div><b>ระหว่างรับต่อเนื่อง</b>นับเดือนเริ่มสิทธิถึงเดือนตาย งดตั้งแต่เดือนถัดไป</div>'+
+ '<div><b>ระหว่างกลับเข้า</b>นับงวดรับก่อนงด ใช้บำนาญก่อนกลับเข้า แล้วบวกรอบใหม่</div>'+
+ '<div><b>หลักฐานไม่ครบ</b>แยกเงินค้างและงวดที่พิพาท พักยอดก่อนแบ่งผู้มีสิทธิ</div></div>'+
+ '<h3>S02 · เงินจากบำนาญ 3,000 บาทต่อเดือน เมื่อเสียชีวิตตั้งแต่ 29 เม.ย. 2565</h3>'+
+ '<div class="sheet"><table><thead><tr><th>เดือนที่เสียชีวิต</th><th>เหลือถึง 60 เดือน</th><th>เริ่มสิทธิก่อนวันเปลี่ยนกฎ</th><th>เริ่มสิทธิตั้งแต่วันเปลี่ยนกฎ</th></tr></thead><tbody>'+
+ data.deaths.map(r=>'<tr><td>'+r.month+'</td><td>'+Math.max(0,60-r.month)+'</td><td>'+(r.earlier===null?'พักตรวจข้อ 3':cash(r.earlier))+'</td><td>'+cash(r.later)+'</td></tr>').join('')+
+ '</tbody></table></div><div class="action"><b>S03 · สมมติรับ 12 งวดแล้วกลับเข้า</b> ส่วนเดิม 48 × 3,000 บาท บวกรอบใหม่ 11 งวดที่ผู้ประกันตนสมทบรวม 1,100 บาท ได้ '+cash(data.suspended)+' บาท ตามเกณฑ์ก่อน ก.ย. 2570</div>'+
+ '<p>ตัวเลขสมมติก่อนแบ่งผู้มีสิทธิ เมื่อรับครบ 60 เดือนพอดีในกลุ่มคุ้มครองเดิม ต้องตรวจถ้อยคำเรื่องเดือนคงเหลือก่อนเลือกตัวคูณ</p>'+
+ '<div class="cite">'+[link('P50',3,'ข้อ 8–11 เดิม'),link('P65',1,'ฉบับแก้ไข'),link('P65',2,'บทคุ้มครอง'),link('TOR69',18,'เงื่อนไขหยุดจ่าย'),link('P69',5,'ข้อ 18')].join(' · ')+'</div></div>';
 $('bankFlow').innerHTML=bankFlow+verifyFlow;
+$('afterFlow').innerHTML=afterFlow+deathFlow;
 const ordersView='<div class="trail"><h2>จากคำขอถึงเงินเข้าบัญชี · หลักฐานอยู่คนละขั้น</h2>'+
  '<div class="tracepath"><div><b>1 · ตรวจรายการ</b>A1–A5 ตรวจงวดสุดท้าย ศูนย์ รายการซ้ำและหนี้ประเมินก่อนรวมฐาน</div>'+
  '<div><b>2 · วินิจฉัย</b>A6 ตรวจวันออกและสถานะ A7 เทียบฐานสองระบบ แนบใบคำนวณรุ่นเดียวกับคำสั่ง</div>'+
@@ -200,7 +227,7 @@ $('reset').onclick=reset;$('assumptions').innerHTML=assumptions;$('settle').inne
 function book(){
  const key=getKey();
  $('book').innerHTML='<article class="cover"><div class="tag">ประกันสังคม · ม.33 และ ม.39 &nbsp; / &nbsp; แบบจำลองเพื่อออกแบบระบบ</div><h1>เจ็ดจุดเสี่ยงก่อนสั่งจ่ายบำนาญ</h1><p>ตัวเลขสมมติ '+$('count').value+' งวด ค่าจ้างเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย '+$('fall').selectedOptions[0].text+' บาท สิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 ถ้าครบเงื่อนไข เริ่มรับ มี.ค. 2569 เส้นทางในภาพเป็นสมมติฐานที่ต้องตรวจสอบ</p>'+rail+
- '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article><article class="cover"><div class="tag">ตรวจงวดก่อนสั่งจ่าย &nbsp; / &nbsp; แยกตามแหล่ง</div>'+mixed+'</article><article class="cover"><div class="tag">การอนุมัติและผลโอน &nbsp; / &nbsp; หลักฐานรายคำสั่ง</div>'+ordersView+'</article><article class="cover"><div class="tag">หลักฐานทางบัญชี &nbsp; / &nbsp; แนวปฏิบัติปี 2557–2559</div>'+bankFlow+'</article><article class="cover"><div class="tag">ตรวจหลักฐานรายคน &nbsp; / &nbsp; บำเหน็จชราภาพ</div>'+verifyFlow+'</article>';
+ '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article><article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; ขอบเขตสัญญาและลำดับเวลา</div>'+calendar+'</article><article class="cover"><div class="tag">ม.33 และ ม.39 &nbsp; / &nbsp; การตรวจยอด</div>'+payouts+'</article><article class="cover"><div class="tag">SSO Plus &nbsp; / &nbsp; ยอดแสดงผลและยอดสิทธิ</div>'+display+'</article><article class="cover"><div class="tag">ตรวจงวดก่อนสั่งจ่าย &nbsp; / &nbsp; แยกตามแหล่ง</div>'+mixed+'</article><article class="cover"><div class="tag">การอนุมัติและผลโอน &nbsp; / &nbsp; หลักฐานรายคำสั่ง</div>'+ordersView+'</article><article class="cover"><div class="tag">หลักฐานทางบัญชี &nbsp; / &nbsp; แนวปฏิบัติปี 2557–2559</div>'+bankFlow+'</article><article class="cover"><div class="tag">ตรวจหลักฐานรายคน &nbsp; / &nbsp; บำเหน็จชราภาพ</div>'+verifyFlow+'</article><article class="cover"><div class="tag">ตรวจเหตุหลังอนุมัติ &nbsp; / &nbsp; ม.33 และ ม.39</div>'+afterFlow+'</article><article class="cover"><div class="tag">กรณีจำลอง &nbsp; / &nbsp; เทียบสองช่วงกฎหมาย</div>'+deathFlow+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

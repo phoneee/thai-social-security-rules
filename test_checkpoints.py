@@ -297,11 +297,11 @@ class OldAge(unittest.TestCase):
             self.assertTrue(all(row.values()))
             self.assertTrue(set(row["source_ids"].split()) <= sources)
             for probe in row["probe"].split():
-                if probe.startswith("test_ledger."):
-                    import test_ledger
+                if probe.startswith(("test_ledger.", "test_after_award.")):
+                    import importlib
 
-                    _, cls, test = probe.split(".")
-                    self.assertTrue(callable(getattr(getattr(test_ledger, cls), test)))
+                    module, cls, test = probe.split(".")
+                    self.assertTrue(callable(getattr(getattr(importlib.import_module(module), cls), test)))
                 elif probe.startswith("test_"):
                     self.assertTrue(callable(getattr(self, probe)))
                 elif probe != "none":

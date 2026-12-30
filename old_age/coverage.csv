@@ -21,12 +21,12 @@ B06,first_claim,33+39,A58 ALIEN60,ต่างชาติออกจากไ�
 B07,first_claim,33+39,P69,งวดเว้นว่าง RE หาย จำกัดเพดานและขั้นต่ำ,test_care_synthetic_only,ประกาศ RE และวิธีปัดจริง
 B08,first_claim,33+39,P69,ผู้รับเดิมเทียบผู้มีสิทธิครั้งแรกและรอยต่อทั้งห้าปี,test_transition,ผลสองสูตรที่ผ่านการรับรอง
 B09,first_claim,33+39,MOL69,จ่ายย้อนหลังตามคำพิพากษา,OA-MOL-587378,คำพิพากษาและส่วนประกอบยอดย้อนหลัง
-S01,after_award,33+39,SSA P50 P69,กลับเข้าทำงาน หยุด รับใหม่และคุ้มครองฐานเดิม,none,งวดรับจริงและฐานก่อนหยุด
-S02,after_award,33+39,P50 P65 P69,เสียชีวิตก่อนรับครั้งแรกหรือเดือนที่ 49/50/51/59/60/61,none,วันแรกก่อน/หลังฉบับแก้และประวัติงด
-S03,after_award,33+39,SSA P65 P69,เสียชีวิตระหว่างกลับเข้าเป็นผู้ประกันตน,none,ยอดรอบแรกและสมทบรอบใหม่
+S01,after_award,33+39,ACT58 P50 P69 MIN56 TOR69 J67PDF,กลับเข้าทำงาน หยุด รับใหม่และคุ้มครองฐานเดิม,test_after_award.AfterAward.test_s01_court_3307 test_after_award.AfterAward.test_s01_old_does_not_carry_remainders test_after_award.AfterAward.test_s01_care_protected_base,ยืนยันสิทธิก่อนกลับเข้า ฐานเดิม และผลเปลี่ยนผ่าน
+S02,after_award,33+39,ACT58 P50 P65 P69 CIT65 J57H TOR69,เสียชีวิตก่อนรับครั้งแรกหรือเดือนที่ 49/50/51/59/60/61,test_after_award.AfterAward.test_s02_before_first test_after_award.AfterAward.test_s02_month_boundaries test_after_award.AfterAward.test_s02_transition_and_gaps,ตรวจเดือนงดหรือผู้รับเดิมเดือนที่ 60 พอดี
+S03,after_award,33+39,ACT58 P50 P65 P69,เสียชีวิตระหว่างกลับเข้าเป็นผู้ประกันตน,test_after_award.AfterAward.test_s03_suspended test_after_award.AfterAward.test_s03_transition test_after_award.AfterAward.test_s03_care_under_twelve,ยืนยันรอบสุดท้าย ดอกผล และกรณีเกิน 60 งวด
 S04,after_award,33+39,SSA A58 MOL08 MOL07,ทายาท ผู้รับระบุชื่อ สิทธิหลายกองทุน,OA-MOL-650808 OA-MOL-650718,คุณสมบัติผู้รับ ส่วนแบ่ง ดอกผล
-S05,after_award,33+39,SSA P69,ทุพพลภาพทับซ้อนบำนาญและสิทธิค้างรับ,none,วันวินิจฉัยและลำดับสิทธิ
-S06,after_award,33+39,SSA P50 P69,ตรวจมีชีวิต อายุความ การยื่นและการจ่ายตกค้าง,none,คำสั่งและสถานะการระงับ
+S05,after_award,33+39,ACT58 P50 P69 TOR69 CIT65,ทุพพลภาพทับซ้อนบำนาญและสิทธิค้างรับ,test_after_award.AfterAward.test_s05_disability,วันเกิดทุพพลภาพ มติ ช่วงคุ้มครอง และยอดหักเกิน
+S06,after_award,33+39,ACT58 P50 P69 LIFE57 J50H J67PDF,ตรวจมีชีวิต อายุความ การยื่นและการจ่ายตกค้าง,test_after_award.AfterAward.test_s06_life test_after_award.AfterAward.test_s06_october test_after_award.AfterAward.test_s06_two_clocks,วันรับหนังสือ ขยายเวลา คำสั่งระงับหรือจ่ายค้าง
 V01,voluntary,40,H40,รุ่นรายปี 2537 และทางเลือกบำนาญ 2556–58,none,บัญชีโอน คืนเงิน และที่มารายงวด
 V02,voluntary,40,M40D61 G40,ทางเลือก 1/2/3 คงที่ โบนัส 179/180,test_s40_constant_plan_components,วันอายุครบ 60 และหลักฐานหยุดส่ง
 V03,voluntary,40,M40D61 RET40,เงินออมเพิ่ม สลับแผน จ่ายล่วงหน้า ผลตอบแทน,none,บัญชีออมและวิธีแยกแผน

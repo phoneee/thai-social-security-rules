@@ -441,13 +441,5 @@ def survivor_balance(*, first_due, death, paid_months, last_pension):
     elapsed = (int(death[:4]) - int(first_due[:4])) * 12 + int(death[5:7]) - int(first_due[5:7]) + 1
     if paid_months != elapsed:
         raise ValueError('ต้องตรวจงวดที่รับไม่ตรงกับระยะเวลาตั้งแต่เริ่มสิทธิถึงเดือนตาย')
-    if paid_months > 60:
-        return D(0)
-    remaining = 60 - paid_months
-    if death < '2022-04-29':
-        remaining = 10
-    elif first_due < '2022-04-29':
-        if not remaining:
-            raise ValueError('ต้องตรวจบทเปลี่ยนผ่านเมื่อเสียชีวิตในเดือนที่ 60 พอดี')
-        remaining = max(10, remaining)
-    return _positive(last_pension) * remaining
+    from after_award import survivor_factor
+    return _positive(last_pension) * survivor_factor(_day(first_due), _day(death), paid_months)

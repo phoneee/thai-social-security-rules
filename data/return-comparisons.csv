@@ -1,5 +1,6 @@
 source_id,locator,kind,start,entitlement,months,annual_source_id,principal,accrued,observed_return
 BP63,52,training,2004-01-01,,11,RET2005,29600,0,542.67
+CY55,1,illustration,2004-01-01,2004-11-28,,RET2005,29600,0,542.67
 J59,9484/2559,paid,2008-01-01,,12,RET2009,89134,0,89.13
 J59,9484/2559,adjudicated,2008-01-01,,12,RET2008,89134,0,5615.44
 TFPA67,44,training,2013-01-01,2013-05-03,,RET2014,33240,5911.19,696.56

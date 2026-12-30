@@ -196,12 +196,13 @@ def _annual_comparison_rate(year, source_id, months, accrued):
 
 
 def compare_return_methods(*, start, principal, accrued, entitlement=None, observed_return=None,
-                           annual_source_id=None, months=None):
+                           annual_source_id=None, months=None, illustration_rate_id=None):
     """เทียบผลตอบแทนเฉพาะช่วง แยกจากต้นเงินและผลสะสม ไม่อนุมัติยอดจ่าย
 
     ปกติใช้ฐานคงที่และอัตรา ณ วันเกิดสิทธิภายในช่วงเดียว
     annual_source_id จำลองฐานรวมตามตารางรายปีย้อนหลังเท่านั้น
     ถ้าตารางให้เพียงเศษปี ระบุ months แทนวันเกิดสิทธิ จะไม่เทียบรายวัน
+    illustration_rate_id ตรวจเลขในบทความที่ใช้อัตราปีถัดไป แยกจากอัตราที่มีผลจริง
     """
     first = _day(start)
     if first.day != 1:
@@ -225,13 +226,26 @@ def compare_return_methods(*, start, principal, accrued, entitlement=None, obser
     if not principal:
         raise ValueError('ระบุเงินต้นมากกว่าศูนย์')
     observed = None if observed_return is None else _money(observed_return)
-    if annual_source_id is None:
+    if illustration_rate_id is not None:
+        if (annual_source_id is not None or observed is None or first.month != 1
+                or first.year < 2019):
+            raise ValueError('จำลองบทความจาก 1 มกราคม ระบุผลตอบแทนและแหล่งอัตราเดียว')
+        # บทความคูณอัตราประกาศปีถัดไปกับฐานรวมทั้งปี ไม่ใช้คำนวณสิทธิ
+        rule = next((r for r in RETURNS if r['source_id'] == illustration_rate_id
+                     and r['rate_from'].startswith(str(first.year + 1) + '-')), None)
+        if rule is None:
+            raise ValueError('ต้องเป็นประกาศต่อเนื่องที่เริ่มใช้ปีถัดไป')
+        rate = dict(source_id=rule['source_id'], pct=D(rule['annual_pct']))
+        mode_name = 'illustration_only'
+    elif annual_source_id is None:
+        mode_name = 'effective'
         rate = return_rate(start)
         if rate['source_id'] != return_rate(entitlement)['source_id']:
             raise ValueError('ใช้ช่วงที่ไม่มีการเปลี่ยนประกาศอัตรา')
     else:
         if first.month != 1:
             raise ValueError('ตารางรายปีเริ่ม 1 มกราคม')
+        mode_name = 'annual_replay'
         rate = _annual_comparison_rate(first.year, annual_source_id, months, accrued)
     rows = []
     with localcontext() as ctx:
@@ -239,12 +253,31 @@ def compare_return_methods(*, start, principal, accrued, entitlement=None, obser
         for basis, numerator, denominator in fractions:
             # ตัวหารคงที่อาจให้ 366/365 ในปีอธิกสุรทิน ทดสอบได้เฉพาะที่นี่
             raw = (principal + accrued) * rate['pct'] * numerator / (100 * denominator)
+            half_satang = raw % D('.01') == D('.005')
             for mode in (ROUND_DOWN, ROUND_HALF_UP, ROUND_HALF_EVEN):
                 value = raw.quantize(D('.01'), rounding=mode)
                 rows.append(dict(basis=basis, numerator=numerator, denominator=denominator,
-                                 rounding=mode, interest_raw=raw, candidate=value,
+                                 rounding=mode, interest_raw=raw, candidate=value, half_satang=half_satang,
                                  matches=None if observed is None else value == observed))
-    return dict(source_id=rate['source_id'], pct=rate['pct'], comparisons=rows)
+    return dict(source_id=rate['source_id'], pct=rate['pct'], rate_mode=mode_name, comparisons=rows)
+
+
+def common_return_methods(samples):
+    """วิธีที่ตรงทุกยอดของชุดเดียวกัน ใช้เฉพาะช่วงอัตราเดียวที่มีผลจริง"""
+    common = None
+    source = None
+    for sample in samples:
+        if sample.get('observed_return') is None:
+            raise ValueError('ต้องมีผลตอบแทนแยกช่วงทุกตัวอย่าง')
+        result = compare_return_methods(**sample)
+        if result['rate_mode'] != 'effective' or source not in (None, result['source_id']):
+            raise ValueError('แยกชุดตามประกาศที่ใช้จริง ห้ามรวมตัวอย่างย้อนหลัง')
+        source = result['source_id']
+        hits = {(r['basis'], r['rounding']) for r in result['comparisons'] if r['matches']}
+        common = hits if common is None else common & hits
+    if common is None:
+        raise ValueError('ต้องระบุตัวอย่าง')
+    return common
 
 
 def verified_periods(periods, entitlement):

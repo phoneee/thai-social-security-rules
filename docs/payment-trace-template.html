@@ -11,6 +11,8 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 .chain{display:flex;justify-content:space-evenly;gap:7px;flex-wrap:wrap;background:#eaf1f4;padding:9px;border-radius:8px;font-size:14px;margin:10px 0}.chain span{color:#427682}.compare{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}.stat{padding:13px 15px;border-radius:10px;background:var(--peach);color:var(--red)}.stat.ok{background:var(--mint);color:var(--teal)}.stat strong{display:block;font-size:24px;line-height:1.45}.stat small{color:inherit}.details{margin:9px 0 12px;color:var(--light);font-size:14px}.action{border-left:4px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;background:#eff9f4}.action.warn{border-color:var(--red);background:var(--peach)}.action b{color:var(--teal)}.warn b{color:var(--red)}.advice{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0;font-size:15px}.advice b{color:var(--teal)}.cite{font-size:13px;color:var(--light);border-top:1px solid var(--edge);padding-top:10px}.cite a,.finding a{white-space:nowrap}details{margin-top:16px;padding:14px 20px}summary{cursor:pointer;font-weight:bold}details p{margin-top:10px}#book{display:none}.small{font-size:14px}.note{padding-top:14px;color:var(--light)}
 @media screen and (max-width:1080px){.grid{grid-template-columns:1fr}.menu{display:flex;flex-wrap:wrap;gap:5px}.menu button{width:auto;font-size:14px;padding:8px}.menu small,.menu>b{display:none}}
 @media screen and (max-width:750px){body{font-size:15px}main{padding-top:12px}.bar{align-items:stretch;flex-direction:column}.bar label{justify-content:space-between}.bar select{max-width:66%;font-size:14px}.menu{display:grid;grid-template-columns:1fr 1fr}.menu button{font-size:13px;text-align:left;padding:7px 3px}.num{font-size:11px;padding:3px}.diagram{grid-template-columns:1fr;padding:10px}.wires{display:none}.reasons:before,.reasons:after{content:'↓';text-align:center;line-height:1.2;color:#648b93;font-size:22px}.advice,.compare{grid-template-columns:1fr}.rail div{flex-direction:column;font-size:12px}.rail i{display:none}.rail{align-items:flex-start;text-align:center}article{padding:14px 12px}h2{font-size:20px}.finding span:last-child{margin-left:0}}
+.tracepath{padding:10px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tracepath div{border-top:3px solid #287e77;padding:9px;background:#eef5f8}.tracepath b{display:block;margin-bottom:5px}.trail h3{color:var(--teal);margin:12px 0 4px}.trail h2{margin-top:10px}.trail .cite{margin-top:10px}.probe{color:#315569;font-size:14px;padding:7px 0;border-top:1px dashed var(--edge)}.probe b{color:var(--teal)}
+@media screen and (max-width:750px){.tracepath{grid-template-columns:1fr}}
 @page{size:A4 landscape;margin:9mm 11mm}
 @media print{body{background:white;font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{display:none}#book{display:block}article{border:0;border-radius:0;padding:0;break-after:page;break-inside:avoid}article:last-child{break-after:auto}.diagram{grid-template-columns:1fr 46px 1.9fr 46px 1fr;padding:10px}.wires{min-height:135px}.reason,.node,.advice,.finding,.stat small,.details,.rail div{font-size:10.5pt}.reason{padding:6px 10px}.stat{padding:9px 14px}.stat strong{font-size:16pt}.rail,.advice,.details,.compare{margin:9px 0}.chain{font-size:10pt}.top{margin-bottom:7px}.top h2{font-size:18pt}.action{font-size:11pt}.cover h1{font-size:26pt;margin:9px 0 10px}.cover p{margin:9px 0}.cover table{border-collapse:collapse;width:100%;margin:14px 0;font-size:10.5pt}.cover td,.cover th{padding:6px 10px;text-align:left;border-bottom:1px solid #cedadd}.cover th{background:#123549;color:white}.cover h3{margin-top:12px;color:var(--teal)}}
 </style>
@@ -22,6 +24,7 @@ article{padding:20px 22px;min-width:0}.top{margin-bottom:9px}.top b{color:var(--
 <label>จุดตัดสินใจ<select id="mode"><option value="hold">ตรวจพบก่อนอนุมัติ</option><option value="bypass">ปล่อยความผิดพลาดผ่าน</option><option value="sent">ส่งธนาคารแล้ว รอผล</option><option value="settled">พบหลังโอนสำเร็จ</option><option value="returned">ธนาคารคืนเงิน</option></select></label><button id="reset">ตั้งค่าเริ่มต้น</button></div>
 <div class="grid"><nav class="menu" aria-label="ข้อค้นพบ"><b>กรณีตรวจสอบ</b><div id="choices" style="display:contents"></div><small>สมมติสิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 เมื่อเข้าเกณฑ์บำนาญครั้งแรกเริ่ม มี.ค. 2569<br><br>เปลี่ยนฐานเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย โดยคงงวดอื่นไว้</small></nav>
 <article id="detail" aria-live="polite"></article></div>
+<details open><summary>ตามเลขงาน MA68 และตรวจยอดจ่ายจริง</summary><div id="trail"></div></details>
 <details open><summary>อ่านผลอย่างไร</summary><p id="assumptions"></p></details>
 <details><summary>ถ้าจ่ายไปแล้ว เจ้าหน้าที่ควรทำอย่างไร</summary><p id="settle"></p></details>
 <details><summary>หลักฐานจากเอกสารและข้อจำกัด</summary><p id="notes"></p></details>
@@ -48,6 +51,19 @@ returned:['ยืนยันเงินคืนก่อนจ่ายให
 const assumptions='ใช้กฎบำนาญครั้งแรกเดิมตาม '+link('P50',1,'กฎกระทรวงปี 2550')+' และลำดับคัดงวดตาม '+link('TOR69',18)+' นับงวดที่ยืนยัน รวมฐานหลายรายก่อนเทียบเพดาน ใช้ 60 งวดท้าย หาร 60 คูณอัตรา 20% บวก 1.5 จุดต่อทุก 12 งวดเต็มที่เกิน 180 ขั้นต่ำ 720 บาท ตัวเลขเป็นยอดก่อนปัด เมื่อไม่ถึง 180 งวดต้องตรวจสิทธิบำเหน็จและผลตอบแทนแยกต่างหาก';
 const settle='เสนอให้แยกผู้แก้ข้อมูล ผู้วินิจฉัย และผู้อนุมัติ เก็บผลเดิมและผลใหม่พร้อมเหตุผล ตรวจเงินที่โอนสำเร็จจริง ยอดคืน และการจ่ายด้วยมือ ถ้าจ่ายขาดให้พิจารณาจ่ายส่วนต่าง ถ้าเกินให้ตรวจฐานอำนาจและแจ้งสิทธิโต้แย้งก่อนดำเนินการ ห้ามหักอัตโนมัติ';
 const notes=original('107–108, 113–114, 139–140, 145–146')+' เป็นสำเนาเผยแพร่ซ้ำ · อ้างอิงหน้า PDF ของรายงานตรวจสอบภายใน สปส. ปี 2566–2568 และขอบเขตงาน CORE69 หน้า '+refs('CORE69',[39,42,78,85])+' · MA68 หน้า '+refs('MA68',[4,7,8,10])+' · TOR69 เป็นร่าง ข้อกำหนดบอกสิ่งที่ระบบต้องรองรับ แต่ไม่ยืนยันว่าเหตุในอดีตเกิดจากโปรแกรมใด ดูเลขงาน รายงานรายเดือน และคู่มือรุ่นที่ใช้งานจริงประกอบ';
+const trail='<div class="trail"><h2>จากข้อพบถึงหลักฐานการแก้ไข</h2><p>เชื่อมเลขงานกับข้อพบได้ 0 จาก 7 กรณี · A1–A7 เป็นรหัสในการศึกษานี้ แบบที่เผยแพร่ยังว่างอยู่</p>'+
+ '<div class="tracepath"><div><b>01 &nbsp; '+link('MA68',10,'ภาคผนวก ก')+'</b>เทียบหมายเลขงานกับเลขคำขอ รง แยกระบบบำนาญและบำเหน็จ</div>'+
+ '<div><b>02 &nbsp; '+link('MA68',8,'ข้อ 6.1.7')+'</b>หาเวลาแจ้งและปิดงาน ระบบที่มีปัญหา รายละเอียดและวิธีแก้</div>'+
+ '<div><b>03 &nbsp; '+link('MA68',8,'ข้อ 9')+'</b>เทียบเอกสารแจ้งซ่อมและแก้ไขในรายงานประกอบการเบิกค่าจ้าง</div>'+
+ '<div><b>04 &nbsp; '+link('MA68',7,'ข้อ 6.1.2')+'</b>ระบุจุดเชื่อมจากผังระบบ แล้วหาหลักฐานรุ่นที่ใช้งานและทดสอบซ้ำ</div></div>'+
+ '<div class="action"><b>ทดสอบสาเหตุ</b> ใช้ข้อมูลชุดเดิมกับรุ่นก่อนและหลังแก้ เทียบรายงวดและคำสั่ง ถ้าแก้ทั้งข้อมูลและโปรแกรมให้สลับทดสอบแยกกัน ตรวจแผนงานเกิน 30 วันตาม '+link('MA68',9,'ข้อ 10.4')+'</div>'+
+ '<h3>คำสั่งกับยอดเข้าบัญชี</h3><div class="chain">วินิจฉัยและอนุมัติคำสั่ง → การเงินอนุมัติจ่าย → รอบตัดจ่าย → ผลธนาคาร → ตรวจส่วนต่าง</div>'+
+ '<p>'+link('CIT69',178,'คู่มือประชาชน 2569 หน้า 173')+' แยกขั้นอนุมัติ ส่วน '+link('CIT69',177,'หน้า 172')+' ระบุรอบโอนและบำเหน็จไม่มีค่าธรรมเนียมทุกช่องทาง กรณีจ่ายก้อนเดียวครบ ให้ตรวจเงินต้น + ผลสะสม + ผลตอบแทนงวดสุดท้าย กับยอดโอนก่อนเทียบวิธีปัด</p>'+
+ '<h3>ทดสอบยอดตาม <a href="'+data.urls.MOL6610+'" target="_blank" rel="noopener">ข่าวกระทรวงแรงงาน 23 ต.ค. 2566</a></h3>'+
+ '<p>ม.39 บำเหน็จ 104,665 + ดอกผลถึง 7 ต.ค. 50,448 = 155,113 บาท · อีกครอบครัว ม.33 จำนวน 16,219.30 บาท แยกจาก ม.40 จำนวน 5,237.27 บาท ยังขาดผลโอนและรายละเอียดดอกผลเฉพาะงวดสุดท้ายทั้งสองกรณี</p>'+
+ '<h3>กรณีกลับเข้า ม.33 หลังรับบำนาญ</h3><p>'+link('AUD66',42,'ผลตรวจปี 2566')+' และ '+link('AUD67',34,'ปี 2567')+' พบการข้ามการตรวจรายงาน SPDR01038 ประจำเดือน แยกตรวจเงินรอเรียกคืนจาก A6 ห้ามถือรหัสรายงานเป็นเลขงานหรือสั่งหักคืนอัตโนมัติ</p>'+
+ '<div class="cite">'+link('MACOST68',1,'แบบ บก.06 ข้อ 5')+' ระบุ จ 140/2566 เป็นสัญญาอ้างอิงราคากลาง · ยังไม่พบยอดโอนบำเหน็จ ม.33/39 ที่แยกผลตอบแทนเศษปีครบ</div></div>';
+$('trail').innerHTML=trail;
 function panel(c,key,mode){
  const r=data.matrix[c.id][key], a=r.before,b=r.after, gate=controls[mode];
  let movement=r.entered.length?'เข้า 60 งวดท้าย '+r.entered[0]+' · ออก '+r.left[0]:'ชุด 60 งวดเดิม แต่ฐานรายเดือนเปลี่ยน';
@@ -65,7 +81,8 @@ function panel(c,key,mode){
  '<div class="compare">'+stat(a,true)+stat(b,false)+'</div><div class="details"><b>'+effect+'</b> &nbsp; | &nbsp; '+movement+'</div>'+
  '<div class="action '+(mode==='bypass'?'warn':'')+'"><b>'+gate[0]+' · </b>'+(mode==='hold'?c.guard:gate[1])+'</div>'+
  '<div class="advice"><div><b>หลักฐานที่ใช้แยกสาเหตุ</b>'+c.proof+'</div><div><b>กรณีที่ต้องระวัง</b>'+c.edge+'</div></div>'+
- '<div class="cite"><span>'+original(orig[data.cases.indexOf(c)])+' · CORE69 หน้า '+refs('CORE69',c.core)+' &nbsp;→&nbsp; '+link('TOR69',18,'คัดงวด')+' &nbsp;→&nbsp; CORE69 วินิจฉัยและจ่าย หน้า '+refs('CORE69',[42,78,85])+'</span><span>สาเหตุทั้งสามทางเป็นข้อสมมติ</span></div>';
+ '<div class="probe"><b>ตรวจต่อที่'+c.stage+' · </b>'+c.discriminate+'</div>'+
+ '<div class="cite"><span>'+original(orig[data.cases.indexOf(c)])+' · CORE69 หน้า '+refs('CORE69',c.core)+' &nbsp;→&nbsp; '+link('TOR69',18,'คัดงวด')+' &nbsp;→&nbsp; CORE69 วินิจฉัยและจ่าย หน้า '+refs('CORE69',[42,78,85])+'</span><span>สมมติฐาน · ยังไม่พบเลขงาน</span></div>';
 }
 const getKey=()=> $('count').value+'-'+$('fall').value;
 let current=0;
@@ -82,7 +99,7 @@ $('reset').onclick=reset;$('assumptions').innerHTML=assumptions;$('settle').inne
 function book(){
  const key=getKey();
  $('book').innerHTML='<article class="cover"><div class="tag">ประกันสังคม · ม.33 และ ม.39 &nbsp; / &nbsp; แบบจำลองเพื่อออกแบบระบบ</div><h1>เจ็ดจุดเสี่ยงก่อนสั่งจ่ายบำนาญ</h1><p>ตัวเลขสมมติ '+$('count').value+' งวด ค่าจ้างเดือนสุดท้ายเทียบกับงวดที่ 61 จากท้าย '+$('fall').selectedOptions[0].text+' บาท สิ้นสภาพ ธ.ค. 2568 ครบ 55 ปี ก.พ. 2569 ถ้าครบเงื่อนไข เริ่มรับ มี.ค. 2569 เส้นทางในภาพเป็นสมมติฐานที่ต้องตรวจสอบ</p>'+rail+
- '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('');
+ '<table><thead><tr><th>กรณี</th><th>งวดหลังจำลอง</th><th>ฐานที่ตรวจแล้ว</th><th>ผลหากปล่อยผ่าน</th></tr></thead><tbody>'+data.cases.map(c=>{const r=data.matrix[c.id][key];return '<tr><td>'+c.id+' · '+c.name+'</td><td>'+r.after.count+'</td><td>'+amount(r.before)+'</td><td>'+amount(r.after)+'</td></tr>'}).join('')+'</tbody></table><p>'+assumptions+'</p><h3>กรณีส่งคำสั่งแล้ว</h3><p>'+settle+'</p><p class="muted">'+notes+'</p></article>'+data.cases.map(c=>'<article>'+panel(c,key,'hold')+'</article>').join('')+'<article class="cover"><div class="tag">MA68 &nbsp; / &nbsp; สถานะหลักฐาน</div>'+trail+'</article>';
 }
 reset();book();window.addEventListener('beforeprint',book);
 </script></html>

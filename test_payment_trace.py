@@ -4,7 +4,7 @@ import unittest
 from decimal import Decimal as D, ROUND_HALF_EVEN
 from itertools import product
 
-from payment_trace import CASES, COUNTS, ROOT, ledger, paid_methods, payment_gate, simulate
+from payment_trace import CASES, COUNTS, ROOT, ledger, ledger_differences, paid_methods, payment_gate, simulate
 from rules import SOURCES
 
 
@@ -19,6 +19,7 @@ class PaymentTrace(unittest.TestCase):
             for case, change in zip(CASES, [-1, 1, 0, -1, 0, 1, 0]):
                 with self.subTest(n=n, falling=falling, case=case['id']):
                     row = simulate(case, n, falling)
+                    self.assertEqual(row['changes'], {case['month']: {-1:'missing', 0:'changed', 1:'extra'}[change]})
                     self.assertEqual(row['after']['count'], n+change)
                     self.assertEqual(row['before']['count'], n)
                     self.assertEqual(len(row['entered']), abs(change))
@@ -41,7 +42,10 @@ class PaymentTrace(unittest.TestCase):
         ref = ledger(180, False)
         altered = ref | {'2025-07': D(12000), '2025-06': D(6000)}
         self.assertEqual(sum(ref.values()), sum(altered.values()))
-        self.assertNotEqual(ref, altered)
+        self.assertEqual(ledger_differences(ref, altered), {'2025-06':'changed', '2025-07':'changed'})
+        self.assertEqual(ledger_differences(ref, ref), {})
+        self.assertEqual(ledger_differences({'2025-01':None}, {'2025-01':None}), {'2025-01':'unknown'})
+        self.assertEqual(ledger_differences({}, {'2025-01':0}), {'2025-01':'extra'})
         self.assertEqual(payment_gate(reconciled=ref == altered, current=True,
                                       approved=True, status='draft'), 'hold')
 
@@ -72,14 +76,68 @@ class PaymentTrace(unittest.TestCase):
         with (ROOT/'data/return-comparisons.csv').open(encoding='utf8') as f:
             self.assertIsNone(paid_methods(csv.DictReader(f)))
 
+    def samples(self, section=33):
+        sample = dict(kind='paid', section=section, settlement='settled', verified_interval=True,
+                      benefit='lump_sum', single_final_payment=True, release='synthetic',
+                      fee=0, adjustment=0, start='2024-01-01', entitlement='2024-02-29', accrued=0)
+        return [sample | dict(payment_ref=base, principal=base, observed_return=value, transfer=total)
+                for base, value, total in [('5550', '31.57', '5581.57'), ('5018.75', '28.54', '5047.29'),
+                                           ('5642.50', '32.09', '5674.59')]]
+
     def test_verified_interval_gate_and_common_methods_on_synthetic_data(self):
-        sample = dict(kind='paid', section=33, settlement='settled', verified_interval=True,
-                      start='2024-01-01', entitlement='2024-02-29', accrued=0)
-        rows = [sample | dict(principal=base, observed_return=value) for base, value in
-                [('5550', '31.57'), ('5018.75', '28.54'), ('5642.50', '32.09')]]
-        self.assertEqual(paid_methods(rows), {('days_fixed', ROUND_HALF_EVEN)})
-        for change in [dict(kind='adjudicated'), dict(section=40), dict(verified_interval=False),
-                       dict(settlement='returned'), dict(settlement='sent'), dict(entitlement=None),
-                       dict(illustration_rate_id='RET2025')]:
-            self.assertIsNone(paid_methods([r | change for r in rows]))
-        self.assertEqual(paid_methods(rows + [rows[0] | dict(observed_return='0.01')]), set())
+        for section in (33, 39):
+            rows = self.samples(section)
+            self.assertEqual(paid_methods(rows), {('days_fixed', ROUND_HALF_EVEN)})
+            for change in [dict(kind='adjudicated'), dict(section=40), dict(verified_interval=False),
+                           dict(settlement='returned'), dict(settlement='sent'), dict(entitlement=None),
+                           dict(illustration_rate_id='RET2025'), dict(benefit='pension'),
+                           dict(single_final_payment=False), dict(payment_ref=''), dict(fee=5),
+                           dict(adjustment=None), dict(adjustment=-1), dict(transfer=None),
+                           dict(observed_return=None), dict(release=None)]:
+                with self.subTest(change=change):
+                    self.assertIsNone(paid_methods([r | change for r in rows]))
+            self.assertEqual(paid_methods([rows[0] | dict(observed_return='0.01', transfer='5550.01')]), set())
+
+    def test_reconcile_components_before_inferring_rounding(self):
+        row = self.samples()[0]
+        self.assertIsNone(paid_methods([row | dict(transfer='5581.56')]))
+        self.assertIsNone(paid_methods([row | dict(accrued='1')]))
+        self.assertEqual(paid_methods([row | dict(principal='5500', accrued='50')]), paid_methods([row]))
+        for amount in ['NaN', '5581.575', 5581.57]:
+            with self.assertRaises(ValueError):
+                paid_methods([row | dict(transfer=amount)])
+
+    def test_separate_regimes_and_no_reused_payment(self):
+        a, b, _ = self.samples()
+        for other in [a, b | dict(release='v2'), b | dict(section=39)]:
+            with self.assertRaises(ValueError):
+                paid_methods([a, other])
+
+    def test_unlinked_jobs_are_not_evidence_of_root_cause(self):
+        with (ROOT/'outputs/ma68-trace.csv').open(encoding='utf8') as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([r['id'] for r in rows], [c['id'] for c in CASES])
+        for r, c in zip(rows, CASES):
+            self.assertEqual(r['audit_pdf'], '|'.join(c['audit']))
+            self.assertEqual(r['discriminate'], c['discriminate'])
+            for field in ('job_id', 'request_id', 'report_617', 'service_report_9',
+                          'diagram_612', 'release', 'root_cause'):
+                self.assertEqual(r[field], '')
+
+    def test_reported_family_totals_cannot_identify_last_interval(self):
+        with (ROOT/'data/reported-old-age.csv').open(encoding='utf8') as f:
+            a, b = list(csv.DictReader(f))
+        self.assertEqual((a['section'], b['section']), ('39', '33'))
+        self.assertEqual(a['returns_through'], '2023-10-07')
+        self.assertEqual(D(a['lump_reported']) + D(a['returns_reported']), D('155113'))
+        self.assertEqual(D(a['reported_total']) - D(a['death_aid']) - D(a['funeral']), D('155113'))
+        self.assertEqual(D(b['reported_total']) - D(b['section40']) - D(b['funeral']), D('16219.30'))
+        self.assertEqual(b['returns_reported'], '')
+        for r in (a, b):
+            self.assertIn(r['source_id'], SOURCES)
+            self.assertIsNone(paid_methods([r | dict(section=int(r['section']))]))
+
+    def test_return_reusing_reference_invalidates_previous_payment(self):
+        r = self.samples()[0]
+        with self.assertRaises(ValueError):
+            paid_methods([r, r | dict(settlement='returned')])

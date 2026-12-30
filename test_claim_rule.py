@@ -143,3 +143,43 @@ class ClaimRule(unittest.TestCase):
         for child, expected in [('A', 'review_history'), ('batch', 'check_reference'), (None, 'check_reference')]:
             rows[2]['transaction_ref'] = child
             self.assertEqual(c.review_split40(shares, order, rows, verified=True), expected)
+
+    def test_b03_no_voucher_child(self):
+        for section in (33, 39):
+            rows, _ = evidence(section)
+            for order in rows[2]:
+                del order['voucher_ref']
+            result = review(rows, section=section)
+            self.assertEqual(result['status'], 'one_candidate')
+            self.assertFalse(result['voucher_matched'])
+            rows[3][0]['transaction_ref'] = 't1'
+            self.assertEqual(review(rows, section=section)['status'], 'incomplete_payment')
+            for bank in rows[3]:
+                del bank['transaction_ref']
+            self.assertIsNone(review(rows, section=section)['common'])
+
+    def test_v03_march(self):
+        for count in (179, 180):
+            rows = [(c.shift(date(2012, 1, 1), i), 2 if i < 75 else 3)
+                    for i in range(180) if count == 180 or i != 74]
+            bounds = c.bonus40_bounds(rows, at=c.AS_OF, final_plan=3, complete=True)
+            self.assertEqual(bounds['pre_decree'], 74)
+            self.assertEqual(bounds['transition_month'], count == 180)
+            self.assertEqual(bounds['post_transition'], 105)
+            self.assertEqual(bounds['bonus'], None if count == 180 else 0)
+
+    def test_b06_usa(self):
+        record = c.agreement_evidence('US')
+        self.assertIsNone(record['agreement_verified'])
+        self.assertEqual({r['source_id'] for r in record['evidence']}, {'US16', 'USSSA'})
+        for ref in ('US16', 'USSSA'):
+            with self.assertRaises(ValueError):
+                special(180, agreement_ref=ref)
+
+    def test_v04_parent_only(self):
+        shares = c.shares40(c.AS_OF, '100.01', fund='grant', named=None, family=list('ABC'),
+                            fallback=[[]] * 4, verified=True)
+        order = dict(A='33.34', B='33.33', C='33.34')
+        rows = [dict(payee_ref=k, amount=v, payment_ref=k, parent_ref='batch',
+                     settled=True, full_payment=True) for k, v in order.items()]
+        self.assertEqual(c.review_split40(shares, order, rows, verified=True), 'check_reference')

@@ -1,6 +1,6 @@
 # จากข้อมูลค่าจ้างถึงคำสั่งจ่ายบำนาญ ม.33/39
 
-[วันยื่นและการตรวจใบสำคัญรายคน](claim-rule.md) · [แผนภาพหน้า 31–32](../outputs/payment-trace.pdf#page=31) · [13 กรณีทดสอบ](../test_claim_rule.py)
+[วันยื่นและการตรวจใบสำคัญรายคน](claim-rule.md) · [แผนภาพหน้า 31–32](../outputs/payment-trace.pdf#page=31) · [17 กรณีทดสอบ](../test_claim_rule.py)
 
 [จากหนังสือแจ้งถึงยอดสุทธิรายคน](offset-evidence.md) · [แผนภาพหน้า 29–30](../outputs/payment-trace.pdf#page=29) · [11 กรณีทดสอบ](../test_offset_evidence.py)
 
@@ -8,7 +8,7 @@
 
 [ตรวจยอดค้างจ่ายและผลต่างหนึ่งสตางค์](receipt-review.md) · [แผนภาพหน้า 25–26](../outputs/payment-trace.pdf#page=25) · [คลัง Markdown](../archive/markdown/README.md) · แยกยอดค้างจ่ายออกจากผลโอนจริง ตรวจผู้รับแยกรายคน
 
-[ผลตรวจสี่ประเด็น](four-evidence.md) · [แผนภาพหน้า 23–24](../outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 14 ประเทศ](../data/foreign-agreements.csv) · ตรวจ UAT กับผลจ่าย แยกการนับ 180 เดือน ม.40 และตรวจผู้รับเศษสตางค์
+[ผลตรวจสี่ประเด็น](four-evidence.md) · [แผนภาพหน้า 23–24](../outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 15 ประเทศ](../data/foreign-agreements.csv) · ตรวจ UAT กับผลจ่าย แยกการนับ 180 เดือน ม.40 และตรวจผู้รับเศษสตางค์
 
 [ผลตรวจห้าประเด็น](five-checks.md) · [หน้า 21–22](../outputs/payment-trace.pdf#page=21) วิธีคืนงวดล่วงหน้า สิทธิต่างชาติเมื่อครบ 180 เดือน การนับต่างแผน และการทดสอบเศษปีและเศษสตางค์
 

@@ -1909,5 +1909,19 @@
     "title": "Canada · Social security agreements",
     "note": "รายชื่อประเทศคู่ความตกลงบนเว็บไซต์รัฐบาลแคนาดา ตรวจ 31 ธ.ค. 2569",
     "url": "https://www.canada.ca/en/services/benefits/publicpensions/international/agreements.html"
+  },
+  {
+    "id": "US16",
+    "kind": "official_guide",
+    "title": "CRS RL32004 · Social Security Benefits for Noncitizens",
+    "note": "PDF 18 ตาราง A-1 ณ 17 พ.ย. 2559 อ้างตารางของ SSA",
+    "url": "https://www.everycrsreport.com/files/20161117_RL32004_75d99bde6238cc8367939fea112cdc1df7a0fc5d.pdf"
+  },
+  {
+    "id": "USSSA",
+    "kind": "official_guide",
+    "title": "SSA · Status of Totalization Agreements",
+    "note": "วันลงนามและวันมีผลแยกตามตราสาร ตรวจ 31 ธ.ค. 2569",
+    "url": "https://www.ssa.gov/international/status.html"
   }
 ]

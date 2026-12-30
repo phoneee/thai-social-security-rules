@@ -288,6 +288,8 @@ def bonus40_bounds(posted, *, at, final_plan, complete):
     return dict(by_plan=counts, plan3_only=low, old_age_months=funded, all_months=high,
                 scenarios=scenarios, bonus=bonus,
                 pre_decree=sum(m < M40.replace(day=1) for m in seen),
+                transition_month=M40.replace(day=1) in seen,
+                post_transition=sum(m > M40.replace(day=1) for m in seen),
                 plan3_calendar_limit=12 * (at.year - M40.year) + at.month - M40.month + 1)
 
 
@@ -465,7 +467,7 @@ def review_split40(shares, ordered, transfers, *, verified):
     if set(ordered) != set(shares) or check_paid_shares(shares, ordered) not in ('exact', 'remainder_review'):
         return 'review_order'
     transfers = list(transfers)
-    if any('transaction_ref' in row for row in transfers):
+    if any('transaction_ref' in row or 'parent_ref' in row for row in transfers):
         children = set()
         for row in transfers:
             child = row.get('transaction_ref')

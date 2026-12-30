@@ -587,6 +587,26 @@ def _voucher_status(order, voucher):
     return 'matched'
 
 
+def _bank_children(orders, vouchers, bank, reports, sheets):
+    transactions = {_ref(b, 'transaction_ref') for b in bank}
+    if ('' in transactions or len(transactions) != len(bank) or len(bank) != len(orders)
+            or any(_ref(b, 'transaction_ref') == _ref(b, 'parent_ref') for b in bank)):
+        return False
+    by_payment = {_ref(b, 'payment_ref'): _ref(b, 'transaction_ref') for b in bank}
+    by_child = {_ref(b, 'transaction_ref'): b for b in bank}
+    children = {_ref(b, 'order_ref'): _ref(b, 'transaction_ref') for b in bank}
+    for row in orders + vouchers + reports + sheets:
+        child = children.get(_ref(row, 'order_ref'))
+        if not child or ('transaction_ref' in row and _ref(row, 'transaction_ref') != child):
+            return False
+        if 'parent_ref' in row and _ref(row, 'parent_ref') != _ref(by_child[child], 'parent_ref'):
+            return False
+    for row in orders + vouchers + reports:
+        if ('transaction_ref' in row and _ref(row, 'transaction_ref') != by_payment.get(_ref(row, 'payment_ref'))):
+            return False
+    return True
+
+
 def _full_vouchers(orders, vouchers, bank, reports, sheets):
     """ชุดจ่ายเต็มครั้งเดียว รหัสทุกตัวต้องแยกธนาคาร/สำนักงานไว้แล้ว"""
     by_ref = {_ref(v, 'voucher_ref'): v for v in vouchers}
@@ -594,25 +614,9 @@ def _full_vouchers(orders, vouchers, bank, reports, sheets):
     if (not refs or '' in refs or refs != set(by_ref)
             or len(refs) != len(orders) or len(refs) != len(vouchers)):
         return False
-    transactions = {_ref(b, 'transaction_ref') for b in bank}
-    if ('' in transactions or len(transactions) != len(bank) or len(bank) != len(orders)
-            or any(_ref(b, 'transaction_ref') == _ref(b, 'parent_ref') for b in bank)):
-        return False
     by_order = {_ref(o, 'order_ref'): _ref(o, 'voucher_ref') for o in orders}
-    by_payment = {_ref(b, 'payment_ref'): _ref(b, 'transaction_ref') for b in bank}
-    by_child = {_ref(b, 'transaction_ref'): b for b in bank}
-    children = {_ref(b, 'order_ref'): _ref(b, 'transaction_ref') for b in bank}
-    for row in orders + vouchers + reports + sheets:
-        child = children.get(_ref(row, 'order_ref'))
-        if not child or _ref(row, 'transaction_ref') not in ('', child):
-            return False
-        if 'parent_ref' in row and _ref(row, 'parent_ref') != _ref(by_child[child], 'parent_ref'):
-            return False
     for row in bank + reports + sheets:
         if ('voucher_ref' in row and _ref(row, 'voucher_ref') != by_order.get(_ref(row, 'order_ref'))):
-            return False
-    for row in orders + vouchers + reports:
-        if ('transaction_ref' in row and _ref(row, 'transaction_ref') != by_payment.get(_ref(row, 'payment_ref'))):
             return False
     return all(_voucher_status(o, by_ref[_ref(o, 'voucher_ref')]) == 'matched' for o in orders)
 
@@ -833,8 +837,12 @@ def review_returns(uat, sheets, orders, bank, reports, *, section, release, vouc
     simulated = coverage.common_return_methods(cases) if cases else None
     settled = common = None
     voucher_path = vouchers is not None or any('voucher_ref' in row for row in orders + bank + reports + sheets)
-    if voucher_path:
-        if vouchers is None or not _full_vouchers(orders, list(vouchers), bank, reports, sheets):
+    vouchers = [] if vouchers is None else list(vouchers)
+    if voucher_path or any('transaction_ref' in row or 'parent_ref' in row
+                           for row in orders + bank + reports + sheets):
+        if not _bank_children(orders, vouchers, bank, reports, sheets):
+            return dict(uat=simulated, paid=None, common=None, voucher_matched=False, status='incomplete_payment')
+        if voucher_path and not _full_vouchers(orders, vouchers, bank, reports, sheets):
             return dict(uat=simulated, paid=None, common=None, voucher_matched=False, status='incomplete_payment')
     if any((sheets, orders, bank, reports)):
         # รับเฉพาะชุดที่คัดมาเทียบกัน ไม่ให้คำสั่งที่ขาดใบคำนวณหายจากผล
@@ -944,7 +952,7 @@ def generate():
     meetings = read_rows('ma68-meetings.csv')
     receipts = read_rows('paid-old-age.csv')
     examples = [display_example(m) for m in ('2022-05', '2022-06', '2022-07')]
-    ids += ['CA23', 'RC65B', 'RC68', 'REQ40J', 'Q40G', 'BEL', 'SSOAE', 'BEWEB']
+    ids += ['US16', 'CA23', 'RC65B', 'RC68', 'REQ40J', 'Q40G', 'BEL', 'SSOAE', 'BEWEB']
     ids += ['IT69H1', 'PRD69', 'WATCH69', 'PBS6912', 'R65M', 'LS65B']
     ids += ['AC6907', 'AC6908', 'B6828', 'MAEXP67', 'PROC68']
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]

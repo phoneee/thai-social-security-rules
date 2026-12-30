@@ -1,0 +1,21 @@
+country,evidence_date,source_id,locator,scope,finding
+CH,2026-02-01,CH69,Social security agreement,no_agreement_reported,สวิตเซอร์แลนด์ระบุว่าไม่มีความตกลง ณ วันเผยแพร่
+JP,2026-11-17,JPSTAT,PDF 1 (4),preliminary,ญี่ปุ่นจัดไทยไว้ในกลุ่มหารือเบื้องต้น
+KH,2007,ILOASEAN,PDF 48 §4.2.1,labour_mou,แรงงานกัมพูชาในไทยตามบันทึกด้านแรงงาน
+KH,2015-12-19,DOEMOU,PDF 6,labour_mou,วันที่รอบหลังบนสไลด์การจ้างแรงงานกัมพูชา
+KH,2025,ILOQ2,PDF 6,labour_context,รายงานไตรมาสสองกล่าวถึงการขยายความร่วมมือด้านแรงงาน
+KR,2018-09-27,MFA67,PDF 13 §1.4.2,technical_mou,สปส. และ NPS ลงนามแลกเปลี่ยนความรู้
+KR,2026-06-15,KR69,Countries Paying Lump-sum Refund,foreign_reciprocity,เกาหลีจ่ายคนไทยตามหลักต่างตอบแทน ช่องส่งอย่างน้อยหนึ่งปี
+KR,2026-12-31,KR69,Applying through MOU (3),application_channel,วันที่เก็บหน้าเว็บ กระทรวงแรงงานไทยรับเรื่องขอเงินฝั่งเกาหลี
+LA,2007,ILOASEAN,PDF 48 §4.2.1,labour_mou,แรงงานลาวในไทยตามบันทึกด้านแรงงาน
+LA,2016-07-06,DOEMOU,PDF 6,labour_mou,วันที่รอบหลังบนสไลด์การจ้างแรงงานลาว
+LA,2024,MFA67,PDF 28,proposal,ข้อเสนอการจ่ายบำเหน็จไทย–ลาว
+LA,2025,ILOQ2,PDF 6,labour_context,รายงานไตรมาสสองกล่าวถึงการขยายความร่วมมือด้านแรงงาน
+MM,2016-11-17,DOEMOU,PDF 6,labour_mou,วันที่รอบหลังบนสไลด์การจ้างแรงงานเมียนมา
+MM,2025,ILOQ2,PDF 6,labour_context,รายงานไตรมาสสองกล่าวถึงการขยายความร่วมมือด้านแรงงาน
+MY,2024,MFA67,PDF 13 §1.4.2,technical_draft,ร่างความร่วมมือทางวิชาการกับ SOCSO
+NL,2002,NL02,Art 2–4 and 14,export,ขอบเขตการส่งออกประโยชน์ทดแทน
+NL,2005,NL05,G,entry_notice,วันมีผล 1 พ.ย. 2548 ตามประกาศเนเธอร์แลนด์ ตรวจ NLDB และ DUTCH ร่วมด้วย
+PH,2023,ILO23,PDF 23 note,proposal,ILO อ้างข้อมูลปี 2018 เรื่องไทยและฟิลิปปินส์พิจารณาความตกลง
+VN,2015-07-23,DOEMOU,PDF 6,labour_mou,ความร่วมมือการจ้างแรงงานเวียดนาม
+VN,2025,ILOQ2,PDF 6,labour_context,รายงานไตรมาสสองกล่าวถึงการทำความตกลงจ้างงาน

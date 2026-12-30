@@ -635,5 +635,75 @@
     "title": "สปส. แนวปฏิบัติพิจารณาวินิจฉัยจ่ายประโยชน์ทดแทนผู้ประกันตนมาตรา 40 ทุกกรณีด้วยมือเมื่อระบบ SSO CORE มีข้อขัดข้อง",
     "note": "PDF 1 และ 3 กรณีจ่ายเงินต้นก่อนพิจารณาดอกผล ขอบเขต ม.40 เท่านั้น ไม่นำมาใช้กับ ม.33/39",
     "url": "https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/abba089cf64c23f32b51fce57f94d33f.pdf"
+  },
+  {
+    "id": "JPSTAT",
+    "kind": "official_guide",
+    "title": "MHLW Japan, Present Status of Social Security Agreements of Japan",
+    "note": "17 พ.ย. 2569 หน้า 1 กลุ่ม 4 ไทยอยู่ระหว่างหารือเบื้องต้น",
+    "url": "https://www.mhlw.go.jp/content/12500000/001770046.pdf"
+  },
+  {
+    "id": "KR69",
+    "kind": "official_guide",
+    "title": "National Pension Service Korea, Lump-sum Refund for Foreigners",
+    "note": "ตาราง 15 มิ.ย. 2569 แยกหลักต่างตอบแทนจากความตกลง และการยื่นผ่าน MOU ข้อ (3) สำเนาเว็บเฉพาะส่วน 31 ธ.ค. 2569",
+    "url": "https://nps.or.kr/eng/ntnlpnsplan/frgnrlpsmrfnd/getOHAI0015M0.do"
+  },
+  {
+    "id": "DOEMOU",
+    "kind": "official_guide",
+    "title": "กรมการจัดหางาน การนำคนต่างด้าวมาทำงานภายใต้ MOU",
+    "note": "PDF 6 วันที่ MOU ด้านการจ้างแรงงาน 4 ประเทศ ไม่ยืนยันสิทธิชราภาพ",
+    "url": "https://www.doe.go.th/prd/download/download_by_pool_file/11734"
+  },
+  {
+    "id": "ILOQ2",
+    "kind": "study",
+    "title": "ILO TRIANGLE in ASEAN, Thailand Q2 2025",
+    "note": "PDF 6 Background information ขอบเขตการจ้างแรงงาน 4 ประเทศ",
+    "url": "https://www.ilo.org/sites/default/files/2025-08/QBN%20Q2%202025_THAILAND_final.pdf"
+  },
+  {
+    "id": "ILOASEAN",
+    "kind": "study",
+    "title": "ILO, Strengthening Social Protection for ASEAN Migrant Workers through Social Security Agreements (2007)",
+    "note": "PDF 48 หน้า 38 แยก MOU แรงงานจากความตกลงไทย–เนเธอร์แลนด์",
+    "url": "https://www.ilo.org/media/324231/download"
+  },
+  {
+    "id": "ILO23",
+    "kind": "study",
+    "title": "ILO, Social protection systems in ASEAN: A strategy guide for employers (2023)",
+    "note": "PDF 23 หน้า 12 หมายเหตุเรื่องไทยและฟิลิปปินส์ อ้างงานปี 2018",
+    "url": "https://www.ilo.org/media/361571/download"
+  },
+  {
+    "id": "OC40",
+    "kind": "study",
+    "title": "สำนักงาน ก.พ. รายงานศึกษาส่วนบุคคล 95105 การส่งเสริมแรงงานนอกระบบรุ่นใหม่เข้าสู่ ม.40 ปี 2565",
+    "note": "PDF 14 หน้า 10 ตาราง 1 แยกสิทธิชราภาพตามทางเลือก ไม่มีตัวอย่าง 180 เดือนข้ามแผน",
+    "url": "https://www.ocsc.go.th/wp-content/uploads/2024/09/IS95105-%E0%B8%81%E0%B8%B1%E0%B8%99%E0%B8%A2%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B9%8C-%E0%B8%88%E0%B8%B1%E0%B8%99%E0%B8%81%E0%B8%A5%E0%B8%B4%E0%B9%88%E0%B8%99-%E0%B9%81%E0%B8%99%E0%B8%A7%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%AA%E0%B9%88%E0%B8%87%E0%B9%80%E0%B8%AA%E0%B8%A3%E0%B8%B4%E0%B8%A1%E0%B9%83%E0%B8%AB%E0%B9%89%E0%B9%81%E0%B8%A3%E0%B8%87%E0%B8%87%E0%B8%B2.pdf"
+  },
+  {
+    "id": "RET2023",
+    "kind": "gazette",
+    "title": "ประกาศสำนักงานประกันสังคม เรื่อง กำหนดผลประโยชน์ตอบแทนเงินบำเหน็จชราภาพ ของผู้ประกันตนตามมาตรา ๓๓ และมาตรา ๓๙",
+    "note": "140/63 หน้า 22 ข้อ 1–5 มีผล 2023-03-18 3.46% ต่อปี ฐานเงินสมทบรวมผลตอบแทนสะสม",
+    "url": "https://ratchakitcha.soc.go.th/documents/140D063S0000000002200.pdf"
+  },
+  {
+    "id": "PAY58",
+    "kind": "gazette",
+    "title": "ระเบียบคณะกรรมการประกันสังคม ว่าด้วยการรับเงิน การจ่ายเงิน และการเก็บรักษาเงินกองทุน (ฉบับที่ 2) พ.ศ. 2558",
+    "note": "133/5 ง พิเศษ หน้า 1 ข้อ 3 แก้ข้อ 12(1) ค่าบริการทางการแพทย์",
+    "url": "https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER92/DRAWER054/GENERAL/DATA0000/00000127.PDF"
+  },
+  {
+    "id": "ACC59",
+    "kind": "manual",
+    "title": "สปส. คู่มือการปฏิบัติการบันทึกบัญชีกองทุนประกันสังคมและกองทุนเงินทดแทน กันยายน 2559",
+    "note": "สำเนาเผยแพร่ซ้ำ PDF 28, 31–32, 35–36 รหัสรายงานและบัญชีดอกผล PDF 169–172 แนวปฏิบัติออมสิน ต.ค. 2558 ข้อ 9–13 PDF 227–235 รง 0603/ว37 ปี 2557 หักกลบหนี้บำนาญ",
+    "url": "https://cdn1.get-qr.com/files/673aefcdad74222d5d9945f3/1731915826489-9925d895ef7de114e61f0fb30997cc3b.pdf"
   }
 ]

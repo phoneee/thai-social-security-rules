@@ -1,4 +1,6 @@
 """จุดตรวจรายเงื่อนไข ใช้วันที่ ค.ศ. และข้อมูลที่สอบทานแล้ว ดู docs/coverage-nine.md"""
+import csv
+from pathlib import Path
 from calendar import monthrange
 from datetime import date
 from decimal import Decimal
@@ -237,6 +239,8 @@ def foreign_grant(at, rows, *, agreement_ref, agreement_verified, prior_award, c
     """B06 รับเฉพาะงวดไทยที่ตรวจแล้ว และหลักฐานยืนยันว่าความตกลงใช้กับคำขอนี้ได้"""
     flags(prior_award, agreement_verified)
     require(not prior_award and isinstance(agreement_ref, str) and agreement_ref.strip())
+    # รหัสเอกสารประกอบเดี่ยว ๆ ยังไม่ใช่เลขรับรองการใช้สิทธิรายนี้
+    require(agreement_ref.strip().upper() not in {r['source_id'] for r in _agreement_rows()})
     rows = list(rows)
     route = foreign_route(at, len(rows), foreign=foreign, agreement=agreement_verified, ended=ended,
                           nonresident_intent=nonresident_intent, filed_proof=filed_proof)
@@ -277,7 +281,12 @@ def bonus40_bounds(posted, *, at, final_plan, complete):
     # ตรวจขอบของสองวิธีนับ ถ้าต่างกันยังใช้ยอด 10,000 ไม่ได้
     low, high = counts[3], len(seen)
     bonus = 10000 if low >= 180 else 0 if high < 180 else None
-    return dict(by_plan=counts, plan3_only=low, all_months=high, bonus=bonus)
+    # ต่างแผนยังไม่ยืนยัน เปรียบเทียบเฉพาะแผน 3 / มีส่วนชราภาพ / ทุกแผน
+    funded = counts[2] + counts[3]
+    scenarios = {k: 10000 if n >= 180 else 0 for k, n in
+                 [('plan3', low), ('plans23', funded), ('all', high)]}
+    return dict(by_plan=counts, plan3_only=low, old_age_months=funded, all_months=high,
+                scenarios=scenarios, bonus=bonus)
 
 
 def advance40(paid, installments, *, event, reason, verified):
@@ -377,3 +386,36 @@ def replay_mfa67(quantum, rounding):
         returns.append(annual)
         total += annual
     return dict(annual=returns, total=total, source_id='MFA67', illustration_only=True)
+
+
+def _agreement_rows():
+    with Path(__file__).with_name('data').joinpath('foreign-agreements.csv').open(encoding='utf8') as f:
+        return list(csv.DictReader(f))
+
+
+def agreement_evidence(country):
+    """ทะเบียนเบาะแสตามสัญชาติ ไม่อนุมานสิทธิตาม ม.77 ทวิ จากสถานะหรือปีเอกสาร"""
+    require(type(country) is str and len(country) == 2 and country.isascii()
+            and country.isalpha() and country.isupper() and country != 'TH')
+    rows = [r for r in _agreement_rows() if r['country'] == country]
+    return dict(country=country, evidence=rows, agreement_verified=None,
+                status='review_scope_and_date' if rows else 'no_record')
+
+
+def observed_remainder(shares, paid, *, register, entry):
+    """V04 ตรวจผู้รับเศษย้อนหลัง ไม่สร้างรายการจ่าย ไม่ถือว่าลำดับใดมีฐานกฎหมาย"""
+    status = check_paid_shares(shares, paid)
+    if status != 'remainder_review':
+        return dict(status=status, recipients=None, consistent=None)
+    check = share_check(shares)
+    n = check['remainder_satang']
+    recipients = frozenset(k for k, v in paid.items()
+                           if satang_amount(v) * 100 == check['floor_each'] + 1)
+    consistent = set()
+    for label, order in [('register', register), ('entry', entry)]:
+        require(isinstance(order, (tuple, list)) and len(order) == len(shares) and set(order) == set(shares))
+        if recipients == set(order[:n]):
+            consistent.add(label + '_first')
+        if recipients == set(order[-n:]):
+            consistent.add(label + '_last')
+    return dict(status=status, recipients=recipients, consistent=consistent)

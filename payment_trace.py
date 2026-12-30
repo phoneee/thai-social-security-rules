@@ -478,7 +478,7 @@ def reconcile_lump_report(order, sso_reports, bank_reports):
     return reconcile_order(order, bank_reports)
 
 
-def linked_paid_methods(calculations, orders, bank_reports, *, sso_reports=None):
+def linked_paid_methods(calculations, orders, bank_reports, *, sso_reports=None, require_all=False):
     """เทียบเฉพาะใบคำนวณที่เชื่อมกับคำสั่งและผลธนาคารแบบหนึ่งต่อหนึ่งได้"""
     def unique(rows, key):
         result = {}
@@ -496,6 +496,7 @@ def linked_paid_methods(calculations, orders, bank_reports, *, sso_reports=None)
     by_order = unique(orders, 'order_ref')
     unique(orders, 'payment_ref')
     verified = []
+    calculations = list(calculations)
     for ref, sheet in unique(calculations, 'order_ref').items():
         order = by_order.get(ref)
         if not order or sheet.get('kind') != 'calculation' or sheet.get('benefit') != 'lump_sum':
@@ -520,10 +521,12 @@ def linked_paid_methods(calculations, orders, bank_reports, *, sso_reports=None)
         # ผลโอนตรวจตรงกับยอดสั่งจ่ายแล้ว แต่ยังต้องตรวจองค์ประกอบของใบคำนวณ
         verified.append(sheet | dict(kind='paid', settlement='settled', transfer=order['ordered'],
                                      payment_ref=_ref(order, 'payment_ref')))
-    return paid_methods(verified)
+    if require_all and len(verified) != len(calculations):
+        return None
+    return paid_methods(verified, require_all=require_all)
 
 
-def paid_methods(records):
+def paid_methods(records, *, require_all=False):
     """คัดเฉพาะผลตอบแทนที่แยกได้ของ ม.33/39 ในชุดเดียวกัน ไม่มีหลักฐานให้คืน None"""
     from old_age import common_return_methods
     inputs = []
@@ -568,7 +571,50 @@ def paid_methods(records):
             raise ValueError('แยกมาตราและรุ่นระบบก่อนเทียบ')
         group = key
         inputs.append({k: r[k] for k in ('start', 'entitlement', 'principal', 'accrued', 'observed_return')})
+    if require_all and len(inputs) != len(records):
+        return None
     return common_return_methods(inputs) if inputs else None
+
+
+def review_returns(uat, sheets, orders, bank, reports, *, section, release):
+    """B03 แยกผล UAT และการจ่ายรุ่นเดียวกัน ตัวอย่างขาดหลักฐานห้ามตัดทิ้งแล้วสรุปจากที่เหลือ"""
+    require = coverage.require
+    require(section in (33, 39) and type(release) is str and release.strip())
+    require(reports is not None)
+    uat, sheets, orders, bank, reports = map(list, (uat, sheets, orders, bank, reports))
+    for row in uat + sheets:
+        require(row.get('release') == release and row.get('section') == section
+                and row.get('return_scope') == 'interval' and row.get('verified_interval') is True
+                and not row.get('annual_source_id') and not row.get('illustration_rate_id'))
+    fields = ('start', 'entitlement', 'principal', 'accrued', 'observed_return')
+    cases = []
+    seen = set()
+    for row in uat:
+        key = (_ref(row, 'result_ref'), _ref(row, 'probe'))
+        require(all(key) and key not in seen and row.get('kind') == 'uat' and row.get('accepted') is True)
+        seen.add(key)
+        require(all(row.get(k) not in ('', None) for k in fields))
+        sample = {k: row[k] for k in fields}
+        for k in ('principal', 'accrued', 'observed_return'):
+            sample[k] = coverage.satang_amount(sample[k])
+        cases.append(sample)
+    simulated = coverage.common_return_methods(cases) if cases else None
+    settled = common = None
+    if any((sheets, orders, bank, reports)):
+        # รับเฉพาะชุดที่คัดมาเทียบกัน ไม่ให้คำสั่งที่ขาดใบคำนวณหายจากผล
+        refs = {_ref(row, 'order_ref') for row in sheets}
+        if not refs or '' in refs or any({_ref(row, 'order_ref') for row in group} != refs
+                                        for group in (orders, bank, reports)):
+            return dict(uat=simulated, paid=None, common=None, status='incomplete_payment')
+        settled = linked_paid_methods(sheets, orders, bank, sso_reports=reports, require_all=True)
+        if settled is None:
+            return dict(uat=simulated, paid=None, common=None, status='incomplete_payment')
+        if cases:
+            # ให้ common_return_methods ตรวจประกาศเดียวกันข้ามทั้งสองชุดด้วย
+            common = coverage.common_return_methods(cases + [{k: row[k] for k in fields} for row in sheets])
+    status = ('missing_evidence' if common is None else 'conflict' if not common
+              else 'one_candidate' if len(common) == 1 else 'ambiguous')
+    return dict(uat=simulated, paid=settled, common=common, status=status)
 
 
 def after_examples():
@@ -623,6 +669,23 @@ def five_examples():
                 study=[str(coverage.replay_mfa67(q, 'ROUND_HALF_UP')['total']) for q in ('1', '0.01')])
 
 
+def four_examples():
+    histories = []
+    for first in (2, 1):
+        history = [(coverage.shift(date(2012, 1, 1), i), first if i == 0 else 2 if i < 75 else 3)
+                   for i in range(180)]
+        histories.append(coverage.bonus40_bounds(history, at=coverage.AS_OF, final_plan=3, complete=True))
+    shares = coverage.shares40(coverage.AS_OF, 100, fund='grant', named=None, family=list('ABC'),
+                               fallback=[[]] * 4, verified=True)
+    paid = dict(A='33.34', B='33.33', C='33.33')
+    permutations = [coverage.observed_remainder(shares, paid, register=list('ABC'), entry=list(order))
+                    for order in ('ABC', 'BAC')]
+    with (ROOT/'data/foreign-agreements.csv').open(encoding='utf8') as f:
+        countries = sorted({row['country'] for row in csv.DictReader(f)})
+    return dict(histories=histories, countries=countries,
+                order_counts=[len(r['consistent']) for r in permutations])
+
+
 def generate():
     matrix = {}
     for case in CASES:
@@ -643,6 +706,7 @@ def generate():
     ids += ['ACC59', 'GSBREP', 'FS62', 'P65', 'P69', 'J67PDF', 'LIFE57']
     ids += ['ALIEN60', 'M40Q63', 'M40D58', 'NSF58', 'SAT59', 'M40D61', 'M40D68', 'RET4068']
     ids += ['G58', 'RET2024', 'RET2026', 'MFA67', 'UND40A', 'ADV40A', 'OVER40C']
+    ids += ['JPSTAT', 'KR69', 'DOEMOU', 'OC40', 'RET2023']
     offsets = [dict(award=3000, recovery=w, **pension_offset_2557(3000, w))
                for w in (0, 700, 3000, 3700)]
     batch = [('A', 'p1', 'a1', 3000), ('B', 'p2', 'a2', 2000), ('C', 'p3', 'a3', 1500)]
@@ -653,7 +717,7 @@ def generate():
     mixed = list(month_examples())
     def display_money(row):
         return {k: str(v) if isinstance(v, D) else v for k, v in row.items()}
-    data = dict(**after_examples(), nine=nine_examples(), five=five_examples(), offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
+    data = dict(**after_examples(), nine=nine_examples(), five=five_examples(), four=four_examples(), offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
                 counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()

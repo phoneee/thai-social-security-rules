@@ -128,3 +128,15 @@ J50H และ J57H เป็น PDF ที่พิมพ์จากส่ว�
 - J50C · `573b2cd5952a5f8ecd25ca170e14e3ce09fc1a5c664e08f1db7f9d0cbd5e6850`
 - J51C · `b720efe359ed42feb56a6b3092abdd7714b82033639c279c89d77b46e0a6e5d9`
 - NLDB · `56e74e4e4b2382dd9f390027ba64b29a1e4aea4e735011647716285196777aad`
+
+## หลักฐานรายประเทศและการแยกแผน ม.40 · 31 ธ.ค. 2569
+
+[วิธีอ่านทะเบียน](../docs/four-evidence.md) · รหัสต่อไปนี้ใช้เปิดต้นทางใน [ตารางแหล่งข้อมูล](../outputs/sources.csv) สำเนาวิจัยอยู่ในคลังท้องถิ่น KR69 เป็นหน้าเว็บที่พิมพ์เฉพาะสองส่วน รายการอื่นเป็น PDF ต้นทาง
+
+- JPSTAT · `0bbf95aee3795a1523f94eef6a8d77706ba3f551f0672e6e62a9dd19c4af21ad`
+- KR69 · `76a2c9e2d1cefd2f5d1705d8ba7c79aba6d7bec88056c3d3ac0b8d3e0ba83dae`
+- DOEMOU · `c9fe1db83a7cd9877f1abdccc2c4aa8d2dd3349c627ceaa1cc7c865ce3515c01`
+- ILOQ2 · `cbce5c9f9303440d87fea858cb03f33c47a2e14ed6c2357a22cc3885c89402a4`
+- ILOASEAN · `04bb9679bfa2401374173ba47753b59525ed9f4a4c47e0328b52368aae3b1250`
+- ILO23 · `3e1e805b8406bfad37e2c1c79cda5363ff233fe796d60afc3c4b24c49adbb9ae`
+- OC40 · `3e17e60bbf873466c5949d4d4adca150b7c19d7113415ad9f751118114661054`

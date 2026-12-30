@@ -25,6 +25,8 @@ python3 -m old_age.audit --example assessed --summary
 
 ## สูตรสิทธิผู้ประกันตน
 
+[ผลเทียบการปัดและตัวหาร](docs/calculation.md#เทียบยอดจ่ายกับตัวอย่างอบรม) · [ข้อมูลคดีและตัวอย่างอบรม](data/return-comparisons.csv) · [ทดสอบ](test_observed_returns.py)
+
 ดู [ผลของ 50 งวดต่อชราภาพและตัวอย่างคำนวณ](docs/calculation.md) · [ผู้มีอำนาจเมื่อโต้แย้งสูตร](data/decision-authority.csv) · [โค้ด](old_age/benefits.py) แยกประวัติเดือนที่นับได้จากยอดนำส่ง 49 งวดแรกอยู่ก่อนเริ่มเก็บชราภาพ ส่วน ธ.ค. 2541 เทียบได้ทั้งกรณีนับและไม่นับ ดู old_age_effect และ benefit_refs ใน gaps.csv
 
 [บำเหน็จและผลตอบแทน](docs/calculation.md#บำเหน็จและผลตอบแทน) · [ประกาศ 27 ฉบับ](data/old-age-returns.csv) · [กรณีทดสอบ](test_payout.py) ใช้ 60 งวดที่นับได้สำหรับบำนาญสูตรเดิม คงยอดก่อนปัดไว้เมื่อมีเศษต่ำกว่าสตางค์

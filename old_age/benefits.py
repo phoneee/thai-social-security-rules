@@ -183,32 +183,62 @@ def period_return(on, *, principal, accrued, numerator, denominator):
     return dict(**rate, base=base, return_raw=base * rate['pct'] * numerator / (100 * denominator))
 
 
-def compare_return_methods(*, start, entitlement, principal, accrued, observed_return=None):
-    """เทียบสมมติฐานกับผลตอบแทนเฉพาะช่วงที่ฐานและอัตราคงที่ ไม่อนุมัติยอดจ่าย
+def _annual_comparison_rate(year, source_id, months, accrued):
+    rule = ANNUAL.get(year)
+    # J59 เทียบอัตราที่จ่ายกับอัตราเดิมที่ศาลคงไว้ เฉพาะการจำลองเต็มปี 2551
+    if year == 2008 and months == 12 and source_id == 'RET2008':
+        rule = ANNUAL[2007]
+    if not rule or rule['source_id'] != source_id:
+        raise ValueError('ประกาศไม่ตรงปีผลตอบแทนที่ตรวจแล้ว')
+    if rule['basis'] == 'principal' and accrued:
+        raise ValueError('ปีนี้ใช้เฉพาะเงินต้นเป็นฐาน')
+    return dict(source_id=source_id, pct=D(rule['annual_pct']))
 
-    ต้องทราบฐาน ณ ต้นเดือนและไม่มีรายการเพิ่ม/คืนหรือทบระหว่างช่วง
-    observed_return คือผลตอบแทนของช่วงที่แยกจากต้นเงินและผลสะสมแล้ว
+
+def compare_return_methods(*, start, principal, accrued, entitlement=None, observed_return=None,
+                           annual_source_id=None, months=None):
+    """เทียบผลตอบแทนเฉพาะช่วง แยกจากต้นเงินและผลสะสม ไม่อนุมัติยอดจ่าย
+
+    ปกติใช้ฐานคงที่และอัตรา ณ วันเกิดสิทธิภายในช่วงเดียว
+    annual_source_id จำลองฐานรวมตามตารางรายปีย้อนหลังเท่านั้น
+    ถ้าตารางให้เพียงเศษปี ระบุ months แทนวันเกิดสิทธิ จะไม่เทียบรายวัน
     """
-    first, last = _day(start), _day(entitlement)
-    if first.day != 1 or first > last or first.year != last.year:
-        raise ValueError('เริ่มต้นเดือนและใช้ช่วงเดียวภายในปีปฏิทิน')
-    rate = return_rate(start)
-    if rate['source_id'] != return_rate(entitlement)['source_id']:
-        raise ValueError('ใช้ช่วงที่ไม่มีการเปลี่ยนประกาศอัตรา')
+    first = _day(start)
+    if first.day != 1:
+        raise ValueError('เริ่มต้นเดือน')
+    if months is None:
+        if entitlement is None:
+            raise ValueError('ระบุวันเกิดสิทธิ')
+        last = _day(entitlement)
+        if first > last or first.year != last.year:
+            raise ValueError('ใช้ช่วงเดียวภายในปีปฏิทิน')
+        days = (last - first).days + 1
+        year_days = date(first.year, 12, 31).timetuple().tm_yday
+        fractions = [('months', last.month - first.month + 1, 12),
+                     ('days_fixed', days, 365), ('days_in_year', days, year_days)]
+    else:
+        if (annual_source_id is None or entitlement is not None or
+                type(months) is not int or not 1 <= months <= 12):
+            raise ValueError('ใช้จำนวนเดือน 1–12 แทนวันที่เฉพาะตารางรายปี')
+        fractions = [('months', months, 12)]
     principal, accrued = _money(principal), _money(accrued)
     if not principal:
         raise ValueError('ระบุเงินต้นมากกว่าศูนย์')
     observed = None if observed_return is None else _money(observed_return)
-    days = (last - first).days + 1
-    year_days = date(first.year, 12, 31).timetuple().tm_yday
-    fractions = [('months', last.month - first.month + 1, 12),
-                 ('days_fixed', days, 365), ('days_in_year', days, year_days)]
+    if annual_source_id is None:
+        rate = return_rate(start)
+        if rate['source_id'] != return_rate(entitlement)['source_id']:
+            raise ValueError('ใช้ช่วงที่ไม่มีการเปลี่ยนประกาศอัตรา')
+    else:
+        if first.month != 1:
+            raise ValueError('ตารางรายปีเริ่ม 1 มกราคม')
+        rate = _annual_comparison_rate(first.year, annual_source_id, months, accrued)
     rows = []
     with localcontext() as ctx:
         ctx.prec = 64
         for basis, numerator, denominator in fractions:
-            raw = period_return(start, principal=principal, accrued=accrued,
-                                numerator=numerator, denominator=denominator)['return_raw']
+            # ตัวหารคงที่อาจให้ 366/365 ในปีอธิกสุรทิน ทดสอบได้เฉพาะที่นี่
+            raw = (principal + accrued) * rate['pct'] * numerator / (100 * denominator)
             for mode in (ROUND_DOWN, ROUND_HALF_UP, ROUND_HALF_EVEN):
                 value = raw.quantize(D('.01'), rounding=mode)
                 rows.append(dict(basis=basis, numerator=numerator, denominator=denominator,

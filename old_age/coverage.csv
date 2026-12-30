@@ -1,9 +1,9 @@
 rule_id,group,scope,source_ids,boundary_or_scenario,probe,missing_for_acceptance
-L01,eligibility,33,SSA,อายุเข้า 15/60 และทำงานต่อเกิน 60 ข้อยกเว้นนายจ้าง,none,ประวัติสถานประกอบการและฉบับยกเว้น
-L02,eligibility,39,SSA G39,33 ครบ 11/12 เดือน สมัครก่อน/ตรง/เกิน 6 เดือน,none,วันที่ออกและคำสั่งรับสมัคร
+L01,eligibility,33,SSA EX69 J55E J58E,อายุเข้า 15/60 และทำงานต่อเกิน 60 ข้อยกเว้นนายจ้าง,test_coverage_rules.Nine.test_l01_age test_coverage_rules.Nine.test_l01_status,คำสั่งยกเว้นตามวันและข้อเท็จจริงการจ้างต่อเนื่อง
+L02,eligibility,39,SSA G39 CIT65 CIT69 RJ52,33 ครบ 11/12 เดือน สมัครก่อน/ตรง/เกิน 6 เดือน,test_coverage_rules.Nine.test_l02_clock test_coverage_rules.Nine.test_l02_end,วันยื่นจริง วันขยาย และคำสั่งให้มีผล
 L03,eligibility,39,SSA,ขาด 2/3 งวดติดกันหรือส่ง 8/9 งวดใน 12 เดือนรวมกำหนดที่ขยาย,test_ledger.Safety.test_s39_screen,ลำดับชำระและวันสิ้นสภาพย้อนหลัง
-L04,eligibility,33+39,SSA,สิทธิต่อเนื่องหลังสิ้นสภาพตาม ม.38/41 กับวันเริ่มสิทธิใหม่,none,เหตุออกและกฎหมายเฉพาะเวลา
-L05,eligibility,40,H40 M40D61 M40D68,สมัคร เปลี่ยนทางเลือก กลับเป็นลูกจ้าง และโอน กอช.,none,ประวัติทางเลือกและช่วงคุ้มครอง
+L04,eligibility,33+39,SSA J46C,สิทธิต่อเนื่องหลังสิ้นสภาพตาม ม.38/41 กับวันเริ่มสิทธิใหม่,test_coverage_rules.Nine.test_l04_resume test_coverage_rules.Nine.test_l04_scope,วันสิ้นสภาพ กฎขยายและการรับเงินเมื่อเปลี่ยนสิทธิ
+L05,eligibility,40,H40 M40D61 M40D68 M40Q61 M40Q63 NSF58 CIT69,สมัคร เปลี่ยนทางเลือก กลับเป็นลูกจ้าง และโอน กอช.,test_coverage_rules.Nine.test_l05_entry test_coverage_rules.Nine.test_l05_exit,ประวัติสถานะและผลรับสมัครรายคน
 H01,ledger,33+39,SSA TOR,รวมหลายรายและหลายมาตราก่อนตัดเพดานรายเดือน ตัด ม.40 ออก,OA-TOR-MIX OA-TOR-TWO,กฎจัดสรรส่วนเกินและรายการคืน
 H02,ledger,33+39,AUD66 AUD67,รายการซ้ำที่ยืนยันและข้อขัดแย้งที่ยังคลี่คลายไม่ได้,OA-AUD-DUP OA-AUD-EMP-DUP OA-CTRL-DUP,รหัสอ้างอิงต้นทางและรายการกลับบัญชี
 H03,ledger,33,SSA AUD67,หนี้ประเมินเทียบกับการค้างและแจ้งออก,OA-AUD-DEBT OA-AUD-EXIT,หลักฐานค่าจ้างและข้อวินิจฉัยหนี้
@@ -14,10 +14,10 @@ D01,display,33+39,PRD,178→181 ยอดลด 457.50 และ 213 คงเ�
 D02,display,33,PRD,พ.ค.–ก.ค. 65 ยอดจัดสรรสองฝ่าย,OA-SSO-COVID,ขอบเขตข้อมูลรวมและเวลาตัดยอดจริง
 B01,first_claim,33+39,SSA P50,178/179/180/181 อายุครบ 55 ก่อนหรือหลังสิ้นสภาพ,test_first_route_confirmed_facts_only,วันเกิดตามกฎหมายและผลอนุมัติจริง
 B02,first_claim,33+39,P50 P69,ส่ง 1–11 เดือนกับการเปลี่ยนข้อ 9,OA-SSO-10,ข้อเปลี่ยนผ่านกรณีข้ามปี 2570
-B03,first_claim,33+39,P50 RET33,12–179 เดือนรวมส่วนของนายจ้างและดอกผล,none,วิธีทบผลตอบแทน เวลาและการปัดทุกช่วง
+B03,first_claim,33+39,P50 RET33 CIT69 J59B,12–179 เดือนรวมส่วนของนายจ้างและดอกผล,test_coverage_rules.Nine.test_b03_limits test_coverage_rules.Nine.test_b03_gaps,ดอกผลเศษปี การปัดและยอดจริงแยกส่วน
 B04,first_claim,33,SUP3 SUP4 P50,ส่วนเพิ่มบำเหน็จเฉพาะช่วงที่ลดอัตราและผลย้อนหลัง,OA-ADD-01 OA-ADD-02 OA-ADD-03 OA-ADD-05 OA-ADD-06 OA-ADD-07,ฉบับ 2552 และ 2555 กับผลจ่ายจริง
 B05,first_claim,33+39,P50 MIN56 SAMPLE,อัตราทุก 12 งวดและฐาน 60 เดือนก่อนขั้นต่ำ,OA-SSO-BASE OA-SSO-193 OA-SSO-240 test_boundaries test_sso_example_on_a_synthetic_calendar,การปัดเศษระดับสั่งจ่ายและกรณีใช้ขั้นต่ำจริง
-B06,first_claim,33+39,A58 ALIEN60,ต่างชาติออกจากไทย มี/ไม่มีข้อตกลง,none,ทะเบียนคู่สัญญาและหลักฐานการออก
+B06,first_claim,33+39,A58 ALIEN60 CIT69,ต่างชาติออกจากไทย มี/ไม่มีข้อตกลง,test_coverage_rules.Nine.test_b06_routes,ความตกลงที่มีผล แบบยื่น และกรณีซ้อน 180 งวด
 B07,first_claim,33+39,P69,งวดเว้นว่าง RE หาย จำกัดเพดานและขั้นต่ำ,test_care_synthetic_only,ประกาศ RE และวิธีปัดจริง
 B08,first_claim,33+39,P69,ผู้รับเดิมเทียบผู้มีสิทธิครั้งแรกและรอยต่อทั้งห้าปี,test_transition,ผลสองสูตรที่ผ่านการรับรอง
 B09,first_claim,33+39,MOL69,จ่ายย้อนหลังตามคำพิพากษา,OA-MOL-587378,คำพิพากษาและส่วนประกอบยอดย้อนหลัง
@@ -27,7 +27,7 @@ S03,after_award,33+39,ACT58 P50 P65 P69,เสียชีวิตระหว�
 S04,after_award,33+39,SSA A58 MOL08 MOL07,ทายาท ผู้รับระบุชื่อ สิทธิหลายกองทุน,OA-MOL-650808 OA-MOL-650718,คุณสมบัติผู้รับ ส่วนแบ่ง ดอกผล
 S05,after_award,33+39,ACT58 P50 P69 TOR69 CIT65,ทุพพลภาพทับซ้อนบำนาญและสิทธิค้างรับ,test_after_award.AfterAward.test_s05_disability,วันเกิดทุพพลภาพ มติ ช่วงคุ้มครอง และยอดหักเกิน
 S06,after_award,33+39,ACT58 P50 P69 LIFE57 J50H J67PDF,ตรวจมีชีวิต อายุความ การยื่นและการจ่ายตกค้าง,test_after_award.AfterAward.test_s06_life test_after_award.AfterAward.test_s06_october test_after_award.AfterAward.test_s06_two_clocks,วันรับหนังสือ ขยายเวลา คำสั่งระงับหรือจ่ายค้าง
-V01,voluntary,40,H40,รุ่นรายปี 2537 และทางเลือกบำนาญ 2556–58,none,บัญชีโอน คืนเงิน และที่มารายงวด
+V01,voluntary,40,H40 M40D37 M40D54 M40D56 M40D58 NSF58 SAT59 REF40A REF40B REF4069,รุ่นรายปี 2537 และทางเลือกบำนาญ 2556–58,test_coverage_rules.Nine.test_v01_history test_coverage_rules.Nine.test_v01_transfer test_coverage_rules.Nine.test_v01_deadline,ผลเลือกโอนหรือคืนและตัวประกอบบำนาญรายคน
 V02,voluntary,40,M40D61 G40,ทางเลือก 1/2/3 คงที่ โบนัส 179/180,test_s40_constant_plan_components,วันอายุครบ 60 และหลักฐานหยุดส่ง
-V03,voluntary,40,M40D61 RET40,เงินออมเพิ่ม สลับแผน จ่ายล่วงหน้า ผลตอบแทน,none,บัญชีออมและวิธีแยกแผน
-V04,voluntary,40,M40D61 M40D68,เสียชีวิตและการแบ่งแก่ผู้มีสิทธิข้าม 1 ม.ค. 2569,none,ผู้รับประโยชน์และวันเปลี่ยนกฎ
+V03,voluntary,40,M40D61 RET40 CIT69 M40D64A M40D64B M40D65 RET4066 RET4067 RET4068,เงินออมเพิ่ม สลับแผน จ่ายล่วงหน้า ผลตอบแทน,test_coverage_rules.Nine.test_v03_switch test_coverage_rules.Nine.test_v03_calendar test_coverage_rules.Nine.test_v03_payments test_coverage_rules.Nine.test_v03_full_year test_coverage_rules.Nine.test_v03_bonus,ยอดล่วงหน้าคร่อมแผน เดือนที่นับเงินเพิ่ม และเศษปี
+V04,voluntary,40,M40D61 M40D68 CIT69,เสียชีวิตและการแบ่งแก่ผู้มีสิทธิข้าม 1 ม.ค. 2569,test_coverage_rules.Nine.test_v04_priority test_coverage_rules.Nine.test_v04_fallback,หนังสือสองก้อน ผู้รับซ้ำฐานะและการปัดรายคน

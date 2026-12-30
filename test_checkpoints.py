@@ -297,14 +297,15 @@ class OldAge(unittest.TestCase):
             self.assertTrue(all(row.values()))
             self.assertTrue(set(row["source_ids"].split()) <= sources)
             for probe in row["probe"].split():
-                if probe.startswith(("test_ledger.", "test_after_award.")):
+                if probe.startswith(("test_ledger.", "test_after_award.", "test_coverage_rules.")):
                     import importlib
 
                     module, cls, test = probe.split(".")
                     self.assertTrue(callable(getattr(getattr(importlib.import_module(module), cls), test)))
                 elif probe.startswith("test_"):
                     self.assertTrue(callable(getattr(self, probe)))
-                elif probe != "none":
+                else:
+                    self.assertNotEqual(probe, "none", row["rule_id"])
                     linked.add(probe)
         self.assertEqual(linked, ids)
         with (ROOT / "old_age/gazette.csv").open() as f:

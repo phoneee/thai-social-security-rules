@@ -1,0 +1,13 @@
+source_id,pdf_page,printed_page,report,benefit,role,description
+ACC59,28,18,SPDLR02015,lump_sum,office,จ่าย ณ สำนักงาน แยกจากโอนผ่านธนาคาร
+ACC59,31,21,SPDLR02005,lump_sum,summary,สรุปรายวันเข้าบัญชีได้
+ACC59,31,21,SPDLR02006,lump_sum,detail,รายงานจ่ายประจำวันเข้าบัญชีได้ ต้องตามใบคำนวณและผลธนาคารต่อ
+ACC59,36,26,SPDLR02007,lump_sum,summary,สรุปรายวันเข้าบัญชีไม่ได้
+ACC59,36,26,SPDLR02008,lump_sum,detail,รายงานจ่ายประจำวันเข้าบัญชีไม่ได้
+ACC59,230,150,SPDR01003,pension,order,เทียบรายงานคำสั่งกับหน้าจอ Web
+ACC59,230,150,SPDR02001,pension,approval,แยกสถานะอนุมัติกับส่งกลับงานประโยชน์ทดแทน
+ACC59,32,22,SPDR02008,pension,order,รายงานคำสั่งจ่ายโอนผ่านธนาคาร
+ACC59,32,22,SPDR02009,pension,payment,รายงานการจ่ายผ่านธนาคาร
+ACC59,36,26,SPDR02010,pension,summary,สรุปโอนเข้าบัญชีไม่ได้
+ACC59,36,26,SPDR02011,pension,summary,สรุปโอนเข้าบัญชีไม่ได้ตามข้อความคู่มือ ให้ขอตัวรายงานก่อนแยกระดับ
+GSBREP,129,8-12,ResultFundTransfer,bank,summary,สรุปประจำวัน จำนวนสำเร็จและไม่สำเร็จ ยอดรวมและค่าธรรมเนียม

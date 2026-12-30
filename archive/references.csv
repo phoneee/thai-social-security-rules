@@ -2,6 +2,7 @@ id,source_url,sha256_of_research_copy,available_in_public_tree
 A64,https://ratchakitcha.soc.go.th/documents/17157320.pdf,7deda75dbc16ab584e1bb82a7b8b15574b45ccc4512f667321e264790cb8e1c6,1
 AC6907,https://www.sso.go.th/wpr/Upload/sso/2026-10-088680.pdf,f5a0f8b0e63c07ec1ff842b4edee67c1e0c3441363dace3feddfcd40721da3a2,0
 AC6908,https://www.sso.go.th/wpr/Upload/sso/2026-10-082073.pdf,13b40d41b043a2ff3cc633d3bdbf05fba2cb876231694acf2557699c683a7be4,0
+ACC59,https://cdn1.get-qr.com/files/673aefcdad74222d5d9945f3/1731915826489-9925d895ef7de114e61f0fb30997cc3b.pdf,989c31d70cc7d15ae540d0ada0f8f450e87e60d8fb8a6575c77b09aad55e8ed6,0
 ACT58,https://www.senate.go.th/assets/portals/141/fileups/311/files/%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%9A%E0%B8%B1%E0%B8%8D%E0%B8%8D%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1%20%E0%B8%9E.%E0%B8%A8.%202533.pdf,117babb4caa46d542f5da893b3f2e30dee8320e267ba11fcc6f122543adaa319,1
 AP50,https://ratchakitcha.soc.go.th/documents/225018.pdf,50896da357da09ece6e00c777dace350b7e9caaa2bccbf0ecabaf781faadeed1,1
 AUD64,https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/dfb1cfa9e819ff3b91583757daa5146e.pdf,802854b5c7a1fec720e665a322afe54f872c2482c1aa24317827405b3311515d,0
@@ -56,10 +57,12 @@ F68,https://ratchakitcha.soc.go.th/documents/100784.pdf,6013bc18b1d99a6ff8d67cb0
 FPO,https://www.fpo.go.th/eresearch/getattachment/2dee6891-6e37-4828-bc46-2cc1313ba910/12994.aspx,9acbb01d1c8fa945206e288136ed07d6942749b4106bdfb0affa81cbcb0c1933,0
 FR33,https://s3-dga-info-production.s3.ap-southeast-7.amazonaws.com/storage/media/102360/%E0%B8%AA%E0%B8%9B%E0%B8%AA.1-23-2.pdf,5379fe8e83fd18f600ba8970d7db317eedff4bd7c6c344605a9f402ac3483b51,0
 FR39,https://s3-dga-info-production.s3.ap-southeast-7.amazonaws.com/storage/media/102361/%E0%B8%AA%E0%B8%9B%E0%B8%AA.1-23-3.pdf,75bf0e0ca5130cfcc810ec1baaa280edc11e2e0b4efeee5aa0f4456fcd371c8e,0
+FS62,https://edoc.parliament.go.th/getfile.aspx?download=1&file=2.22+95+%E0%B8%81%E0%B8%AD%E0%B8%87%E0%B8%97%E0%B8%B8%E0%B8%99%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1+%28%E0%B9%80%E0%B8%A5%E0%B8%82%E0%B8%B2+%E0%B8%84%E0%B8%A3%E0%B8%A1%29.pdf&id=735924,a1401ccdfa24a29bf0e9a8b657c94383d0acbea0d87da2d78b36b758b650f04b,0
 G33,https://ratchakitcha.soc.go.th/documents/1602688.pdf,c5d76a3d01083cc0bd044382e5d67552ffd74de6f77c5d474bb0a408621329a1,1
 G37,https://ratchakitcha.soc.go.th/documents/1646981.pdf,61117ea5715e52b64ec8649bec74a47e67feeebb03e19f0188bd36cbcebae843,1
 G58,https://ratchakitcha.soc.go.th/documents/2043886.pdf,efd0eea47b3bd458f8f8256b28d1d777691eda6079b3fe5c33cc9cdfa7063607,0
 GB38,https://ratchakitcha.soc.go.th/documents/1658076.pdf,dc9ef28e339b1631116e6daa50a0dd94c65d409130c2b71a08a3e1c12eed045e,1
+GSBREP,https://www.gsb.or.th/media/2021/09/%25E0%25B8%2584%25E0%25B8%25B9%25E0%25B9%2588%25E0%25B8%25A1%25E0%25B8%25B7%25E0%25B8%25AD%25E0%25B8%2581%25E0%25B8%25B2%25E0%25B8%25A3%25E0%25B9%2580%25E0%25B8%2582%25E0%25B9%2589%25E0%25B8%25B2%25E0%25B9%2583%25E0%25B8%258A%25E0%25B9%2589%25E0%25B8%2587%25E0%25B8%25B2%25E0%25B8%2599%25E0%25B8%25A3%25E0%25B8%25B0%25E0%25B8%259A%25E0%25B8%259A-GSB-Corporate-Internet-Banking-%25E0%25B8%25A5%25E0%25B8%25B9%25E0%25B8%2581%25E0%25B8%2584%25E0%25B9%2589%25E0%25B8%25B2.pdf,effc75d6b274696d069d127d046760923bcc60bea6bf577a442055cbcba4e48c,0
 J59B,https://www.law7s.com/deka/9484-2559,389b4e245aac27a06c19db606b2ffb0e4625e75306769cd5e3c9e75fc6817155,0
 J64PDF,https://boonarayapon.com/assets/blog/supreme-court-3307-3616-lesson-2569/deka-3616-2564.pdf,15ff6bc5239d59ec7ff74e0d5ef0041df82c5b6bdb422b30df458b152146d99c,0
 J67PDF,https://boonarayapon.com/assets/blog/supreme-court-3307-3616-lesson-2569/deka-3307-2567.pdf,251fc86c5b7dea8561da61255efaa884121a0b9c339004b12b3447719a0ec38b,0

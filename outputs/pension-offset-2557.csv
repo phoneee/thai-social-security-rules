@@ -1,0 +1,5 @@
+award,recovery,route,offset,net_benefit,remaining_debt
+3000,0,central,0,3000,0
+3000,700,office,700,2300,0
+3000,3000,office,3000,0,0
+3000,3700,office,3000,0,700

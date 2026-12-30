@@ -9,6 +9,10 @@ from old_age import first_pension, lump_sum_extra, pension_credits
 from rules import BASES, SOURCES, explain
 
 ROOT = Path(__file__).resolve().parent
+# เอกสารฝ่าย สปส. และยอดรวมธนาคารไม่ยืนยันการเข้าบัญชีรายคนโดยลำพัง
+with (ROOT/'data/bank-reports.csv').open(encoding='utf8') as _file:
+    SUPPORTING_REPORTS = frozenset(row['report'].upper() for row in csv.DictReader(_file))
+
 COUNTS = (178, 179, 180, 181, 191, 192, 193, 203, 204, 240)
 # แต่ละกรณีแยกผลตรวจของ สปส. ออกจากกลไกสมมติสามทางและข้อเสนอ
 CASES = [
@@ -72,14 +76,14 @@ CASES = [
          proof='เทียบช่วงจ้างทุกราย แบบแจ้งออก ฉบับแก้ไข เดือนที่ทำงานจริง และวันรับเงิน',
          guard='ฝ่ายทะเบียนพักเฉพาะข้อขัดแย้ง ถ้าผิดคนให้แก้ที่มา ถ้าทำงานจริงให้แก้วันสิ้นสภาพและตรวจวันเริ่มสิทธิใหม่',
          edge='แบบยื่นหลังออกอาจเป็นค่าจ้างของงวดก่อนออก ต้องแยกวันส่งออกจากเดือนทำงาน'),
-    dict(id='A7', related='PRD69', stage='การกระทบยอด',
+    dict(id='A7', related='ACC59:230', stage='การกระทบยอด',
          discriminate='ถ้าสองระบบรับข้อมูลครบพร้อมกัน ให้เทียบฐานก่อนรวมและก่อนตัดเพดาน ถ้าอ่านคนละรอบให้เทียบใหม่ ณ จุดตัดเดียวกัน',
          name='ฐานค่าจ้างไม่ครบ', month='2025-06', fault=6000,
          audit=['AUD68:36'], core=[10, 19, 21, 28],
          finding='ไม่ได้ตรวจให้ฐาน Sapiens กับเว็บบำนาญตรงกัน พบการใช้ฐานไม่ครบ',
          event='มิ.ย. 2568 มีนายจ้างจริงสองราย รายละ 6,000 บาท เว็บเห็นเพียงรายเดียว',
          paths=['แบบอีกสาขาหรืออีกรายเข้าช้ากว่ารอบเชื่อมข้อมูล', 'ใช้คนและเดือนเป็นกุญแจเขียนทับนายจ้างเดิม หรือคัดซ้ำด้วยยอด', 'ตรวจเพียงจำนวนเดือนซึ่งเท่ากันทั้งสองระบบ'],
-         proof='กระทบยอดคน งวด นายจ้าง สาขาและรุ่นแบบ ณ เวลาเดียวกัน เทียบจำนวนรายการและฐานรายงวด',
+         proof='เทียบฐานสองระบบกับรุ่นที่อนุมัติ ตามรายงานคำสั่งและผลอนุมัติหรือส่งกลับ เช่น SPDR01003 และ SPDR02001 ในระบบเดิม',
          guard='ระบบเชื่อมข้อมูลรวมทุกรายที่ยืนยันก่อนเทียบเพดาน ให้ผู้วินิจฉัยเห็นรายการที่ขาดและรับรองหลังแก้',
          edge='แม้ยอดชนเพดานจนบำนาญเท่ากัน ต้องตรวจความครบถ้วนของหลักฐานสองฝั่ง'),
 ]
@@ -340,6 +344,60 @@ def _ref(record, field):
     return value.strip() if isinstance(value, str) else ''
 
 
+def pension_offset_2557(award, recovery):
+    """ทวนบำนาญตาม ว37/2557 ก่อนค่าธรรมเนียม เฉพาะยอด W ที่ตรวจแล้ว"""
+    award, recovery = _satang(award), _satang(recovery)
+    if award <= 0 or recovery < 0:
+        raise ValueError('ต้องมียอดสิทธิบวกและหนี้ที่ยืนยันแล้วไม่ติดลบ')
+    offset = min(award, recovery)
+    return dict(route='office' if recovery else 'central', offset=offset,
+                net_benefit=award-offset, remaining_debt=recovery-offset)
+
+
+def gsb_batch_2558(sent, credited, failed, *, returned_to_fund=None):
+    """กระทบหนึ่งชุดส่งออมสิน ต.ค. 2558 ข้อ 9–12 ใช้รหัสแทนผู้รับและบัญชี
+
+    แต่ละแถวคือ (เลขรายการ, ผู้รับ, บัญชี, ยอดตามรายการส่ง) หลังจับคู่หลักฐาน
+    failed ระบุจำนวนที่โอนไม่ได้ ไม่ใช่จำนวนเงินเข้าบัญชีผู้รับ
+    """
+    def index(rows):
+        result = {}
+        for payment, payee, account, amount in rows:
+            if not all(isinstance(v, str) and v.strip() for v in (payment, payee, account)):
+                raise ValueError('ขาดรหัสรายการ ผู้รับ หรือบัญชี')
+            payment, value = payment.strip(), _satang(amount)
+            if payment in result or value <= 0:
+                raise ValueError('ตรวจรายการซ้ำและยอดส่งก่อนรวมชุด')
+            result[payment] = (payee.strip(), account.strip(), value)
+        return result
+
+    orders, ok, bad = map(index, (sent, credited, failed))
+    if not orders:
+        raise ValueError('ไม่มีรายการส่งให้ตรวจ')
+    if ok.keys() & bad.keys():
+        raise ValueError('เลขเดียวกันปรากฏทั้งผลสำเร็จและไม่สำเร็จ')
+    results = ok | bad
+    mismatch = {k for k in orders.keys() & results.keys() if orders[k] != results[k]}
+    missing, extra = orders.keys() - results.keys(), results.keys() - orders.keys()
+    returned = None if returned_to_fund is None else _satang(returned_to_fund)
+    if returned is not None and returned < 0:
+        raise ValueError('ยอดคืนกองทุนต้องไม่ติดลบ')
+    summary = dict(missing=sorted(missing), extra=sorted(extra), mismatch=sorted(mismatch),
+                   credited=None, failed=None, admin_fee=None, return_gap=None)
+    if missing or extra or mismatch:
+        return summary
+    failed_amount = sum((v for _, _, v in bad.values()), D(0))
+    summary.update(credited=sum((v for _, _, v in ok.values()), D(0)), failed=failed_amount,
+                   admin_fee=D(4) * len(ok),
+                   return_gap=None if returned is None else failed_amount-returned)
+    return summary
+
+
+def _item_evidence(record):
+    return (record.get('report_level', 'transaction') == 'transaction' and
+            _ref(record, 'report_code').upper() not in SUPPORTING_REPORTS)
+
+
 def reconcile_order(order, bank_reports):
     """ตรวจคำสั่งจ่ายครั้งเดียวเต็มจำนวน ณ จุดตัดเดียวกัน ใช้รหัสแทนตัวบุคคล"""
     if order.get('approved') is not True:
@@ -358,6 +416,11 @@ def reconcile_order(order, bank_reports):
     for b in reports:
         if any(_ref(b, k) != _ref(order, k) for k in keys):
             return 'check_reference'
+        if not _item_evidence(b):
+            return 'check_reference'
+        if 'account_ref' in b or 'account_ref' in order:
+            if not _ref(b, 'account_ref') or _ref(b, 'account_ref') != _ref(order, 'account_ref'):
+                return 'check_reference'
         if b.get('benefit', order['benefit']) != order['benefit']:
             return 'check_reference'
         if b.get('transfer') in (None, '') or _satang(b['transfer']) != _satang(order['ordered']):
@@ -420,6 +483,8 @@ def paid_methods(records):
         if ref:
             seen.add(ref)
     for r in records:
+        if not _item_evidence(r):
+            continue
         if r.get('kind') != 'paid' or not r.get('entitlement') or r.get('annual_source_id'):
             continue
         if r.get('section') not in (33, 39) or r.get('illustration_rate_id'):
@@ -436,6 +501,11 @@ def paid_methods(records):
         if r.get('reported_paid') not in (None, '') and _satang(r['reported_paid']) != transfer:
             continue
         if fee or adjustment or principal <= 0 or min(accrued, observed) < 0:
+            continue
+        # ดอกผลจ่ายคืนทั้งก้อนไม่ใช่ดอกผลงวดท้าย (ACC59 หน้า 21)
+        if r.get('return_scope', 'interval') != 'interval':
+            continue
+        if r.get('return_total') not in (None, '') and _satang(r['return_total']) != accrued + observed:
             continue
         if principal + accrued + observed != transfer:
             continue
@@ -464,14 +534,26 @@ def generate():
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]
     ids += ['B68', 'EX47', 'FR33', 'FR39', 'RS33', 'RS39', 'OS201', 'RG39']
     ids += ['PAY55', 'PAY58', 'PAY61', 'CIT65', 'RJ58', 'RJ52', 'J59B']
+    ids += ['ACC59', 'GSBREP', 'FS62']
+    offsets = [dict(award=3000, recovery=w, **pension_offset_2557(3000, w))
+               for w in (0, 700, 3000, 3700)]
+    batch = [('A', 'p1', 'a1', 3000), ('B', 'p2', 'a2', 2000), ('C', 'p3', 'a3', 1500)]
+    bank = gsb_batch_2558(batch, batch[:2], batch[2:], returned_to_fund=1500)
     refunds = list(refund_10188())
     totals = {key: str(sum(row[key] for row in refunds))
               for key in ('requested', 'initial_order', 'additional_judgment')}
     mixed = list(month_examples())
-    data = dict(refund=totals, mixed=mixed, cases=CASES, counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
+    def display_money(row):
+        return {k: str(v) if isinstance(v, D) else v for k, v in row.items()}
+    data = dict(offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
+                counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})
     template = (ROOT/'docs/payment-trace-template.html').read_text()
     out = ROOT/'outputs'
+    with (out/'pension-offset-2557.csv').open('w', encoding='utf8', newline='') as file:
+        writer = csv.DictWriter(file, fieldnames=offsets[0], lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(offsets)
     with (out/'refund-10188.csv').open('w', encoding='utf8', newline='') as file:
         writer = csv.DictWriter(file, fieldnames=refunds[0], lineterminator='\n')
         writer.writeheader()

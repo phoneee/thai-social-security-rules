@@ -8,6 +8,7 @@ from payment_trace import CASES, COUNTS, ROOT, ledger, ledger_differences, paid_
 from payment_trace import maintenance_followup, order_alerts
 from payment_trace import check_sources, display_example, review_month, source_ledger
 from payment_trace import linked_paid_methods, reconcile_order, refund_10188
+from payment_trace import gsb_batch_2558, pension_offset_2557
 from old_age import first_pension, lump_sum
 from rules import SOURCES
 
@@ -111,6 +112,36 @@ class PaymentTrace(unittest.TestCase):
                                                benefit='lump_sum', section=section))
             sheets.append(s | key | dict(kind='calculation'))
         return sheets, orders, bank
+
+    def test_internal_reports_are_not_individual_bank_confirmations(self):
+        sheets, orders, bank = self.linked_examples()
+        with (ROOT/'data/bank-reports.csv').open(encoding='utf8') as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), len({r['report'] for r in rows}))
+        for r in rows:
+            self.assertIn(r['source_id'], SOURCES)
+            self.assertIsNone(paid_methods([self.samples()[0] | dict(report_code=r['report'])]))
+            b = bank[0] | dict(report_code=r['report'])
+            self.assertIsNone(linked_paid_methods(sheets, orders, [b]))
+        self.assertIsNone(linked_paid_methods(sheets, orders, [bank[0] | dict(report_level='summary')]))
+
+    def test_changed_account_requires_matching_bank_result(self):
+        sheets, orders, bank = self.linked_examples()
+        order = orders[0] | dict(account_ref='new')
+        for account in ('old', None, ''):
+            b = bank[0] | dict(account_ref=account)
+            self.assertEqual(reconcile_order(order, [b]), 'check_reference')
+            self.assertIsNone(linked_paid_methods(sheets, [order], [b]))
+        b = bank[0] | dict(account_ref='new')
+        self.assertEqual(reconcile_order(order, [b]), 'matched')
+
+    def test_total_return_cannot_stand_in_for_final_interval(self):
+        sheets, orders, bank = self.linked_examples()
+        sheet = sheets[0] | dict(principal=5500, accrued=50, return_total='81.57', return_scope='interval')
+        self.assertTrue(linked_paid_methods([sheet], orders, bank))
+        for change in [dict(return_total='81.58'), dict(return_scope='aggregate'),
+                       dict(return_scope=None), dict(observed_return=None)]:
+            self.assertIsNone(linked_paid_methods([sheet | change], orders, bank))
 
     def test_bank_result_must_match_the_same_payment_and_payee(self):
         sheets, orders, bank = self.linked_examples()
@@ -418,3 +449,56 @@ class MonthReview(unittest.TestCase):
                 review_month('2025-12', employers, m39=status)
         with self.assertRaises(ValueError):
             review_month('2025-13', [], m39='pending')
+
+
+class HistoricalBankFlow(unittest.TestCase):
+    a = ('tx1', 'p1', 'ac1', '3000.50')
+    b = ('tx2', 'p2', 'ac2', '1250.25')
+
+    def test_gsb_monthly_fee_is_a_separate_expense(self):
+        r = gsb_batch_2558([self.a, self.b], [self.a], [self.b], returned_to_fund='1250.25')
+        self.assertEqual((r['credited'], r['failed'], r['admin_fee'], r['return_gap']),
+                         (D('3000.50'), D('1250.25'), 4, 0))
+        r = gsb_batch_2558([self.a, self.b], [self.b, self.a], [])
+        self.assertEqual((r['credited'], r['failed'], r['admin_fee']), (D('4250.75'), 0, 8))
+
+    def test_failed_payment_is_distinct_from_money_returned(self):
+        for returned, gap in [(None, None), (0, D('1250.25')), ('1250.24', D('.01')),
+                              ('1250.26', D('-.01'))]:
+            r = gsb_batch_2558([self.b], [], [self.b], returned_to_fund=returned)
+            self.assertEqual((r['credited'], r['admin_fee'], r['return_gap']), (0, 0, gap))
+
+    def test_same_amount_with_wrong_recipient_or_account(self):
+        for bad in [('tx2', 'p1', 'ac2', '1250.25'), ('tx2', 'p2', 'ac1', '1250.25'),
+                    ('tx2', 'p2', 'ac2', '1250.24')]:
+            r = gsb_batch_2558([self.a, self.b], [self.a], [bad])
+            self.assertEqual(r['mismatch'], ['tx2'])
+            self.assertIsNone(r['admin_fee'])
+            self.assertIsNone(r['credited'])
+
+    def test_missing_and_extra_reports_do_not_cancel(self):
+        r = gsb_batch_2558([self.a], [], [('unknown', *self.a[1:])])
+        self.assertEqual((r['missing'], r['extra']), (['tx1'], ['unknown']))
+        self.assertIsNone(r['failed'])
+        self.assertIsNone(r['return_gap'])
+
+    def test_ambiguous_and_invalid_batches(self):
+        for ok, failed in [([self.a], [self.a]), ([self.a]*2, []),
+                           ([], [('', *self.a[1:])]), ([(*self.a[:3], -1)], [])]:
+            with self.assertRaises(ValueError):
+                gsb_batch_2558([self.a], ok, failed)
+        with self.assertRaises(ValueError):
+            gsb_batch_2558([self.a], [self.a], [], returned_to_fund=-1)
+
+    def test_offset_and_payment_are_separate_in_2557(self):
+        for w, net, debt in [(0, 3000, 0), ('2999.99', D('.01'), 0),
+                             (3000, 0, 0), ('3000.01', 0, D('.01'))]:
+            row = pension_offset_2557(3000, w)
+            self.assertEqual(row['route'], 'office' if w else 'central')
+            self.assertEqual(row['net_benefit'], net)
+            self.assertEqual(row['remaining_debt'], debt)
+            self.assertEqual(row['offset'] + net, 3000)
+            self.assertEqual(row['offset'] + debt, D(w))
+        for bad in [None, -1, '1.005']:
+            with self.assertRaises(ValueError):
+                pension_offset_2557(3000, bad)

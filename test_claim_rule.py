@@ -107,3 +107,39 @@ class ClaimRule(unittest.TestCase):
             paid = dict(A='33.34', B='33.34', C='33.33')
             self.assertEqual(c.check_split_order(shares, paid, ordered=None, verified=False), 'await_order')
             self.assertEqual(c.check_split_order(shares, paid, ordered=ordered, verified=True), 'payee_mismatch')
+
+    def test_b03_parent(self):
+        for index, mismatch in [(1, dict(transaction_ref='t1')), (4, dict(parent_ref='old'))]:
+            rows, vouchers = evidence()
+            rows[index][0].update(mismatch)
+            self.assertEqual(review(rows, vouchers)['status'], 'incomplete_payment')
+        rows, vouchers = evidence()
+        rows[1][0].update(transaction_ref='t0', parent_ref='batch')
+        self.assertTrue(review(rows, vouchers)['voucher_matched'])
+
+    def test_v03_calendar(self):
+        rows = [(c.shift(date(2012, 1, 1), i), 2 if i < 75 else 3) for i in range(180)]
+        result = c.bonus40_bounds(rows, at=c.AS_OF, final_plan=3, complete=True)
+        self.assertEqual(result['pre_decree'], 74)
+        self.assertEqual(result['plan3_calendar_limit'], 106)
+        self.assertEqual(result['plan3_only'], 105)
+        self.assertIsNone(result['bonus'])
+
+    def test_b06_canada(self):
+        result = c.agreement_evidence('CA')
+        self.assertIsNone(result['agreement_verified'])
+        self.assertEqual({r['source_id'] for r in result['evidence']}, {'CA23', 'CAWEB'})
+        for ref in ('CA23', 'CAWEB'):
+            with self.assertRaises(ValueError):
+                special(180, agreement_ref=ref)
+
+    def test_v04_duplicate_child(self):
+        shares = c.shares40(c.AS_OF, '100.01', fund='grant', named=None, family=list('ABC'),
+                            fallback=[[]] * 4, verified=True)
+        order = dict(A='33.34', B='33.33', C='33.34')
+        rows = [dict(payee_ref=k, amount=v, payment_ref='pay'+k, transaction_ref=k,
+                     parent_ref='batch', settled=True, full_payment=True) for k, v in order.items()]
+        self.assertEqual(c.review_split40(shares, order, rows, verified=True), 'matches_order')
+        for child, expected in [('A', 'review_history'), ('batch', 'check_reference'), (None, 'check_reference')]:
+            rows[2]['transaction_ref'] = child
+            self.assertEqual(c.review_split40(shares, order, rows, verified=True), expected)

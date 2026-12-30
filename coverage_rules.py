@@ -286,7 +286,9 @@ def bonus40_bounds(posted, *, at, final_plan, complete):
     scenarios = {k: 10000 if n >= 180 else 0 for k, n in
                  [('plan3', low), ('plans23', funded), ('all', high)]}
     return dict(by_plan=counts, plan3_only=low, old_age_months=funded, all_months=high,
-                scenarios=scenarios, bonus=bonus)
+                scenarios=scenarios, bonus=bonus,
+                pre_decree=sum(m < M40.replace(day=1) for m in seen),
+                plan3_calendar_limit=12 * (at.year - M40.year) + at.month - M40.month + 1)
 
 
 def review_plan3_grant(principal, accrued, posted, *, at, final_plan, age60, continuing, complete):
@@ -462,6 +464,16 @@ def review_split40(shares, ordered, transfers, *, verified):
         return 'await_order'
     if set(ordered) != set(shares) or check_paid_shares(shares, ordered) not in ('exact', 'remainder_review'):
         return 'review_order'
+    transfers = list(transfers)
+    if any('transaction_ref' in row for row in transfers):
+        children = set()
+        for row in transfers:
+            child = row.get('transaction_ref')
+            if not isinstance(child, str) or not child.strip() or child.strip() == str(row.get('parent_ref', '')).strip():
+                return 'check_reference'
+            if child.strip() in children:
+                return 'review_history'
+            children.add(child.strip())
     paid, refs = {}, set()
     for row in transfers:
         person = row.get('payee_ref')

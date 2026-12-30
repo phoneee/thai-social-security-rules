@@ -600,6 +600,14 @@ def _full_vouchers(orders, vouchers, bank, reports, sheets):
         return False
     by_order = {_ref(o, 'order_ref'): _ref(o, 'voucher_ref') for o in orders}
     by_payment = {_ref(b, 'payment_ref'): _ref(b, 'transaction_ref') for b in bank}
+    by_child = {_ref(b, 'transaction_ref'): b for b in bank}
+    children = {_ref(b, 'order_ref'): _ref(b, 'transaction_ref') for b in bank}
+    for row in orders + vouchers + reports + sheets:
+        child = children.get(_ref(row, 'order_ref'))
+        if not child or _ref(row, 'transaction_ref') not in ('', child):
+            return False
+        if 'parent_ref' in row and _ref(row, 'parent_ref') != _ref(by_child[child], 'parent_ref'):
+            return False
     for row in bank + reports + sheets:
         if ('voucher_ref' in row and _ref(row, 'voucher_ref') != by_order.get(_ref(row, 'order_ref'))):
             return False
@@ -936,7 +944,7 @@ def generate():
     meetings = read_rows('ma68-meetings.csv')
     receipts = read_rows('paid-old-age.csv')
     examples = [display_example(m) for m in ('2022-05', '2022-06', '2022-07')]
-    ids += ['RC65B', 'RC68', 'REQ40J', 'Q40G', 'BEL', 'SSOAE', 'BEWEB']
+    ids += ['CA23', 'RC65B', 'RC68', 'REQ40J', 'Q40G', 'BEL', 'SSOAE', 'BEWEB']
     ids += ['IT69H1', 'PRD69', 'WATCH69', 'PBS6912', 'R65M', 'LS65B']
     ids += ['AC6907', 'AC6908', 'B6828', 'MAEXP67', 'PROC68']
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]

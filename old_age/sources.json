@@ -880,5 +880,19 @@
     "title": "Belgique, Coming2Belgium, Agreements",
     "note": "หัวข้อคู่ประเทศ ตรวจ 31 ธ.ค. 2569 ไม่พบไทยในรายการที่เผยแพร่ เป็นแหล่งเว็บ ไม่มีวันมีผลเฉพาะไทย",
     "url": "https://www.socialsecurity.be/CMS/en/coming_to_belgium/FODSZ_Convention"
+  },
+  {
+    "id": "CA23",
+    "kind": "official_guide",
+    "title": "Canada Pension Plan annual report 2022–2023",
+    "note": "PDF 22–23 ตาราง 4 ณ 31 มี.ค. 2566 แยกการยกเว้นส่งสมทบจากสิทธิบำนาญ",
+    "url": "https://www.canada.ca/content/dam/esdc-edsc/documents/programs/pensions/reports/annual-2023/2022-2023-CPP-Annual-Report-EN.pdf"
+  },
+  {
+    "id": "CAWEB",
+    "kind": "official_guide",
+    "title": "Canada · Social security agreements",
+    "note": "รายชื่อประเทศคู่ความตกลงบนเว็บไซต์รัฐบาลแคนาดา ตรวจ 31 ธ.ค. 2569",
+    "url": "https://www.canada.ca/en/services/benefits/publicpensions/international/agreements.html"
   }
 ]

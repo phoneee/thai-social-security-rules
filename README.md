@@ -1,6 +1,6 @@
 # Thailand Social Security Rules as Code
 
-[วันยื่นและการตรวจใบสำคัญรายคน](docs/claim-rule.md) · [แผนภาพหน้า 31–32](outputs/payment-trace.pdf#page=31) · [9 กรณีทดสอบ](test_claim_rule.py)
+[วันยื่นและการตรวจใบสำคัญรายคน](docs/claim-rule.md) · [แผนภาพหน้า 31–32](outputs/payment-trace.pdf#page=31) · [13 กรณีทดสอบ](test_claim_rule.py)
 
 [จากหนังสือแจ้งถึงยอดสุทธิรายคน](docs/offset-evidence.md) · [แผนภาพหน้า 29–30](outputs/payment-trace.pdf#page=29) · [11 กรณีทดสอบ](test_offset_evidence.py)
 
@@ -8,7 +8,7 @@
 
 [ตรวจยอดค้างจ่ายและผลต่างหนึ่งสตางค์](docs/receipt-review.md) · [แผนภาพหน้า 25–26](outputs/payment-trace.pdf#page=25) · [คลัง Markdown](archive/markdown/README.md) · แยกยอดค้างจ่ายออกจากผลโอนจริง ตรวจผู้รับแยกรายคน
 
-[ผลตรวจสี่ประเด็น](docs/four-evidence.md) · [แผนภาพหน้า 23–24](outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 13 ประเทศ](data/foreign-agreements.csv) · ตรวจ UAT กับผลจ่าย แยกการนับ 180 เดือน ม.40 และตรวจผู้รับเศษสตางค์
+[ผลตรวจสี่ประเด็น](docs/four-evidence.md) · [แผนภาพหน้า 23–24](outputs/payment-trace.pdf#page=23) · [ทะเบียนหลักฐาน 14 ประเทศ](data/foreign-agreements.csv) · ตรวจ UAT กับผลจ่าย แยกการนับ 180 เดือน ม.40 และตรวจผู้รับเศษสตางค์
 
 ฐานวิจัย ม.33 ณ 30 ธันวาคม 2569 สำหรับตรวจย้อนจากงวดไปที่กฎหมาย ไม่ใช่ผลรับรองของ สปส. หรือระบบวินิจฉัยสิทธิ
 

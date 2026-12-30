@@ -1,5 +1,7 @@
 # สี่ประเด็นที่เปลี่ยนยอดจ่ายหรือผู้รับเงิน
 
+[จาก SPDLR01024 ถึงผลธนาคาร](outstanding-transfer.md) · [แผนภาพหน้า 27–28](../outputs/payment-trace.pdf#page=27) · [9 กรณีทดสอบ](../test_transfer_trace.py)
+
 [ตรวจยอดค้างจ่ายและผลต่างหนึ่งสตางค์](receipt-review.md) · [แผนภาพหน้า 25–26](../outputs/payment-trace.pdf#page=25) · [คลัง Markdown](../archive/markdown/README.md) · เอกสารหน้านี้บันทึกรอบแรก ทะเบียนรอบถัดไปมี 35 แถว
 
 ตรวจเอกสารสาธารณะ 31 ธ.ค. 2569 · [แผนภาพหน้า 23–24](../outputs/payment-trace.pdf#page=23) · [ผลตรวจรอบก่อน](five-checks.md) · [ทดสอบ](../test_evidence_review.py) · [ทะเบียนประเทศ](../data/foreign-agreements.csv)

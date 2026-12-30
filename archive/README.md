@@ -150,3 +150,9 @@ J50H และ J57H เป็น PDF ที่พิมพ์จากส่ว�
 - ILOAFML · `b0d83bee8f4617a72197266fd2198b2a3919e2c8aa49f2ed0015e68ddef4e661`
 - DCI26 · `19302fa5c4040cd18a00fb97975c74ac8b8d235a61218db25fb03ad007f98a1d`
 - PHSSS · `92767ee00c2ebae3cfbd7f91ba9aefa9b920014918a71f8ab584c4d24cc2cfa5`
+
+## เงินค้างจ่ายและการรับแจ้ง 31 ธ.ค. 2569
+
+[ศูนย์ข้อมูลข่าวสาร สปส. อุบลราชธานี](https://infocenter.oic.go.th/สำนักงานประกันสังคมจังหวัดอุบลราชธานี/topic.php?gid=89957&mid=1017&p=1) หมวดแนวปฏิบัติ หน้า 1 มี [OFF67](markdown/OFF67.md) และ [CHILD67](markdown/CHILD67.md) หน้า 2 มี [FLOW67](https://drive.google.com/file/d/1gTW-tSVt_YI1Zlv_MsMbTzqhlS1h0q3F/view) และหน้า 3 มี [AR66](markdown/AR66.md) ตรวจตัวเลขกับภาพและเก็บต้นฉบับตามลิงก์ผู้เผยแพร่ [IN69](https://www.labour.gov.in/static/uploads/2026/06/4b7ec0e8206aa4860576d6f75b432e97.pdf#page=149) เป็นข้อมูลประกอบฝั่งอินเดีย
+
+[คลัง Markdown](markdown/README.md) เพิ่ม OCR และบันทึกหน้าสำคัญของหนังสือสามชุด แฟ้มวิจัยในเครื่องมีสำเนา FLOW67, IN69, AUD64 และ AUD68 เพิ่มด้วย ฉบับสาธารณะให้ตรวจผังจาก OFF67 หน้า 6 และเปิดรายงานจากผู้เผยแพร่ [ขอบเขตการคำนวณและหลักฐานที่ยังขาด](../docs/outstanding-transfer.md)

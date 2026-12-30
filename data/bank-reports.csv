@@ -14,3 +14,7 @@ GSBREP,129,8-12,ResultFundTransfer,bank,summary,สรุปประจำว�
 ACC59,150,70,B649548B,lump_sum,outstanding,รายงานค้างจ่ายสะสมประจำปีในระบบเดิม ตามบันทึก 9 ก.พ. 2559
 ACC59,154,74,SPDLR01024,lump_sum,outstanding,รายงานค้างจ่ายสะสมประจำปีระบบ Web แยกเงินบำเหน็จกับดอกผล ตัวอย่างหน้า PDF 154–155
 ACC59,156,76,SPDR01025,pension,outstanding,รายงานค้างจ่ายบำนาญสะสมประจำปีระบบ Web
+AR66,3,1,BN649510,benefits,recovery,รายงานเงินรอเรียกคืนคงเหลือ VDR
+AR66,3,1,B649548M,benefits,outstanding,รายงานค้างจ่ายสะสมประจำเดือน VDR
+ACC59,43,33,BNR0001,benefits,accounting,ข้อ 2.19 รายงานสถานะ O ประกอบการลงบัญชีตามคู่มือเดิม
+OFF67,6,,BNR00001,benefits,accounting,เอกสาร 1 รายงานแนบโอนเป็นรายได้ผูกพันตามแผนผังปี 2567

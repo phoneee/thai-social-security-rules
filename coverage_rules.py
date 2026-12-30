@@ -289,6 +289,17 @@ def bonus40_bounds(posted, *, at, final_plan, complete):
                 scenarios=scenarios, bonus=bonus)
 
 
+def review_plan3_grant(principal, accrued, posted, *, at, final_plan, age60, continuing, complete):
+    """ม.20 ตรวจยอดก่อนปัดจากงวดที่เคลียร์แล้ว เมื่อยังไม่มีผลชี้ขาดการนับเดือน"""
+    flags(age60, continuing)
+    require(age60 and not continuing and money(principal) > 0)
+    bounds = bonus40_bounds(posted, at=at, final_plan=final_plan, complete=complete)
+    base = money(principal) + money(accrued)
+    bonus = bounds['bonus']
+    return dict(before_bonus=base, bonus=bonus, total=None if bonus is None else base + bonus,
+                scenarios={k: base + v for k, v in bounds['scenarios'].items()})
+
+
 def advance40(paid, installments, *, event, reason, verified):
     """V03/V04 หนึ่งใบเสร็จเดิมงวดต่อเนื่อง (ส่วนผู้ประกันตน, ส่วนรัฐ) ที่ยังไม่เคยคืน
     ใช้หลังตรวจยอดจริงและตัดรายการซ้ำแล้ว คืนผลคัดแยกก่อนอนุมัติ ไม่มีการย้ายยอดเอง
@@ -455,6 +466,8 @@ def match_bonus40_rulings(cases):
         refs.add(ref.strip())
         require(case.get('verified') is True and case.get('scope') == 'article20_bonus'
                 and case.get('prior_right') is False)
+        # ห้ามนำยอดหลังหักหรือยอดโอนรวมมาสวมเป็นผลวินิจฉัยส่วนเพิ่ม
+        require(case.get('basis', 'awarded_bonus') == 'awarded_bonus')
         observed = satang_amount(case.get('bonus'))
         require(observed in (0, 10000))
         bounds = bonus40_bounds(case['posted'], at=case['at'], final_plan=case['final_plan'],

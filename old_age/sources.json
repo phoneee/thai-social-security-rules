@@ -747,5 +747,40 @@
     "title": "Philippines Social Security System, Bilateral Agreements",
     "note": "สำเนาตารางเฉพาะประเทศและวันมีผล เก็บ 31 ธ.ค. 2569 ไม่พบไทยใน 16 รายการ",
     "url": "https://www.sss.gov.ph/bilateral-agreements"
+  },
+  {
+    "id": "AR66",
+    "kind": "circular",
+    "title": "สปส. รง 0629/ว622 และ ว623 ลงวันที่ 19 ม.ค. 2566 กรณีผู้มีสิทธิไม่มารับเงิน",
+    "note": "PDF 3–5 ตัวอย่างหักเงินหลายคำสั่งและแจ้งให้รับเงิน อ่านประกอบ OFF67",
+    "url": "https://drive.google.com/file/d/13efqm69Kzil3MYwrrqmc03LZiKEiTn9G/view"
+  },
+  {
+    "id": "OFF67",
+    "kind": "circular",
+    "title": "สปส. รง 0629/ว13148 และ ว13149 ลงวันที่ 31 ต.ค. 2567 การหักเงินเกินสิทธิกับเงินค้างจ่ายและการโอนเป็นรายได้ผูกพัน",
+    "note": "PDF 3–6 ข้อ 1–2 สถานะ W แบบเดิม/ใหม่ การรับแจ้งและตรวจสถานะ O ภาคแนบรวมแนวปฏิบัติปี 2566",
+    "url": "https://drive.google.com/file/d/1embc5N3HI9CRB04n1hPaXTlBnNuSkzzl/view"
+  },
+  {
+    "id": "FLOW67",
+    "kind": "circular",
+    "title": "สปส. ขั้นตอนการหักเงินกันและโอนเป็นรายได้ผูกพัน เอกสารหมายเลข 1",
+    "note": "แผนผังหน้าเดียว ดู OFF67 หน้า 6 ด้วย",
+    "url": "https://drive.google.com/file/d/1gTW-tSVt_YI1Zlv_MsMbTzqhlS1h0q3F/view"
+  },
+  {
+    "id": "CHILD67",
+    "kind": "circular",
+    "title": "สปส. สำนักสิทธิประโยชน์ 15 ก.ค. 2567 การวินิจฉัยคำว่าบุตร",
+    "note": "PDF 1–4 แนวปฏิบัติขณะนั้นเกี่ยวกับ ม.73 และ ม.77 จัตวา ไม่กำหนดผู้รับเศษตาม พ.ร.ฎ. ม.40",
+    "url": "https://drive.google.com/file/d/1rf0660L-U8bbr0z28s-WuLB-vacweJ2m/view"
+  },
+  {
+    "id": "IN69",
+    "kind": "official_guide",
+    "title": "Ministry of Labour & Employment, India, Annual Report 2025–26",
+    "note": "PDF 148–149 หน้าเล่ม 144–145 ระบุไทยอยู่ระหว่างเจรจาความตกลงประกันสังคม",
+    "url": "https://www.labour.gov.in/static/uploads/2026/06/4b7ec0e8206aa4860576d6f75b432e97.pdf"
   }
 ]

@@ -478,6 +478,79 @@ def reconcile_lump_report(order, sso_reports, bank_reports):
     return reconcile_order(order, bank_reports)
 
 
+def trace_outstanding(snapshot, order, sso_reports, bank_reports):
+    """B03 ตรวจเฉพาะการจ่ายเต็มครั้งเดียวหลัง SPDLR01024 ที่สอบทานประวัติแล้ว"""
+    if _ref(snapshot, 'report_code').upper() != 'SPDLR01024':
+        return 'check_report'
+    for key in ('order_ref', 'payee_ref', 'insured_ref'):
+        if not _ref(snapshot, key) or _ref(snapshot, key) != _ref(order, key):
+            return 'check_reference'
+    if snapshot.get('section', order.get('section')) != order.get('section'):
+        return 'check_benefit'
+    if any(snapshot.get(k) in (None, '') for k in ('principal', 'total_return', 'total')):
+        return 'check_amount'
+    principal, interest, total = (_satang(snapshot[k]) for k in ('principal', 'total_return', 'total'))
+    if principal <= 0 or interest < 0 or principal + interest != total:
+        return 'check_amount'
+    # ผู้ตรวจยืนยันลำดับเวลา รุ่นคำสั่ง และไม่มีหักหนี้/โอนกลับ/จ่ายซ้ำ
+    if snapshot.get('history_verified') is not True or snapshot.get('disposition') != 'full_payment':
+        return 'review_history'
+    if order.get('ordered') in (None, '') or _satang(order['ordered']) != total:
+        return 'check_amount'
+    bank_reports = list(bank_reports)
+    if sum(_ref(row, 'order_ref') == _ref(order, 'order_ref') for row in bank_reports) > 1:
+        return 'review_history'
+    return reconcile_lump_report(order, sso_reports, bank_reports)
+
+
+def pending_offset(orders, recovery, *, claim, same_person, marked_w, demand_ar,
+                   consent=False, consent_request_ar=False, revised_order=False,
+                   cross_office, coordinated=False):
+    """OFF67 ข้อ 1 ตรวจยอดรวมคำสั่งของบุคคลเดียวหลังตรวจขอบเขตและเอกสาร ไม่สั่งหัก"""
+    filed = date.fromisoformat(claim)
+    refs = set()
+    total = D(0)
+    for ref, amount in orders:
+        value = _satang(amount)
+        if not isinstance(ref, str) or not ref.strip() or ref.strip() in refs or value <= 0:
+            raise ValueError('ตรวจคำสั่งค้างจ่ายและยอดซ้ำ')
+        refs.add(ref.strip())
+        total += value
+    debt = _satang(recovery)
+    if not refs or debt <= 0:
+        raise ValueError('ต้องมีทั้งเงินเกินสิทธิและเงินค้างจ่าย')
+    if same_person is not True or marked_w is not True or demand_ar is not True:
+        return dict(status='review_recovery')
+    if filed < date(2022, 6, 13):
+        if consent_request_ar is not True or consent is not True:
+            return dict(status='await_consent')
+    elif revised_order is not True and consent is not True:
+        return dict(status='await_document')
+    if cross_office is not False and (cross_office is not True or coordinated is not True):
+        return dict(status='coordinate_offices')
+    offset = min(total, debt)
+    return dict(status='notify_balance' if total > debt else 'collect_debt' if debt > total else 'balanced',
+                offset=offset, outstanding=total-offset, debt=debt-offset)
+
+
+def collection_review(*, transferred_to_fund, legally_notified, received, checked_on, period_verified=False):
+    """OFF67 ข้อ 2 สอบทานเฉพาะกรณียังไม่รับเงิน ไม่ตีความ AR หายว่าไม่เคยแจ้ง"""
+    from after_award import section56
+    if type(transferred_to_fund) is not bool or type(legally_notified) is not bool:
+        return 'investigate_notice'
+    if not legally_notified:
+        if received is not None:
+            return 'investigate_notice'
+        return 'review_repayment' if transferred_to_fund else 'serve_notice'
+    clock = section56(stage='collect', start=received, checked_on=checked_on)['status']
+    if clock != 'review_fund':
+        return 'review_early_transfer' if transferred_to_fund and clock == 'within_window' else clock
+    # ใช้วันครบกำหนดเบื้องต้นอย่างเดียวชี้ขาดไม่ได้ เช่น กรณีวันหยุด
+    if transferred_to_fund and period_verified is not True:
+        return 'verify_period'
+    return 'refusal_appealable' if transferred_to_fund else 'review_fund'
+
+
 def linked_paid_methods(calculations, orders, bank_reports, *, sso_reports=None, require_all=False):
     """เทียบเฉพาะใบคำนวณที่เชื่อมกับคำสั่งและผลธนาคารแบบหนึ่งต่อหนึ่งได้"""
     def unique(rows, key):
@@ -512,8 +585,20 @@ def linked_paid_methods(calculations, orders, bank_reports, *, sso_reports=None,
         if 'account_ref' in sheet and (not _ref(sheet, 'account_ref') or
                                        _ref(sheet, 'account_ref') != _ref(order, 'account_ref')):
             continue
-        status = (reconcile_order(order, reports) if details is None
-                  else reconcile_lump_report(order, details, reports))
+        if 'outstanding_snapshot' in order:
+            if details is None or not isinstance(order['outstanding_snapshot'], dict):
+                continue
+            snap = order['outstanding_snapshot']
+            status = trace_outstanding(snap, order, details, reports)
+            if status == 'matched':
+                if (sheet.get('return_scope') != 'interval'
+                        or any(sheet.get(k) in (None, '') for k in ('principal', 'accrued', 'observed_return'))
+                        or _satang(sheet['principal']) != _satang(snap['principal'])
+                        or _satang(sheet['accrued']) + _satang(sheet['observed_return']) != _satang(snap['total_return'])):
+                    continue
+        else:
+            status = (reconcile_order(order, reports) if details is None
+                      else reconcile_lump_report(order, details, reports))
         if status != 'matched':
             continue
         if sheet.get('transfer') not in (None, '') and _satang(sheet['transfer']) != _satang(order['ordered']):
@@ -720,6 +805,7 @@ def generate():
     ids += ['ACC59', 'GSBREP', 'FS62', 'P65', 'P69', 'J67PDF', 'LIFE57']
     ids += ['ALIEN60', 'M40Q63', 'M40D58', 'NSF58', 'SAT59', 'M40D61', 'M40D68', 'RET4068']
     ids += ['G58', 'RET2024', 'RET2026', 'MFA67', 'UND40A', 'ADV40A', 'OVER40C']
+    ids += ['AR66', 'OFF67', 'FLOW67', 'IN69', 'AUD68']
     ids += ['ILOAFML', 'PHSSS', 'DCI26']
     ids += ['JPSTAT', 'KR69', 'DOEMOU', 'OC40', 'RET2023']
     offsets = [dict(award=3000, recovery=w, **pension_offset_2557(3000, w))
@@ -732,7 +818,13 @@ def generate():
     mixed = list(month_examples())
     def display_money(row):
         return {k: str(v) if isinstance(v, D) else v for k, v in row.items()}
-    data = dict(**after_examples(), nine=nine_examples(), five=five_examples(), four=four_examples(), receipt=receipt_example(),
+    pending = []
+    for values, debt in [([500, 300, 200], 1000), ([500, 300, 200], 1200), ([500, 400, 300], 1000)]:
+        result = pending_offset([(str(i), v) for i, v in enumerate(values)], debt,
+                                claim='2022-06-13', same_person=True, marked_w=True,
+                                demand_ar=True, revised_order=True, cross_office=False)
+        pending.append(dict(orders=' + '.join(map(str, values)), recovery=debt, **display_money(result)))
+    data = dict(pending=pending, **after_examples(), nine=nine_examples(), five=five_examples(), four=four_examples(), receipt=receipt_example(),
                 offsets=list(map(display_money, offsets)), bank=display_money(bank), refund=totals, mixed=mixed, cases=CASES,
                 counts=COUNTS, matrix=matrix, meetings=meetings, receipts=receipts, examples=examples,
                 urls={i: SOURCES[i]['url'] for i in ids})

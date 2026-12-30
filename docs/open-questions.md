@@ -1,6 +1,6 @@
 # สิ่งที่ยังต้องพิสูจน์ในการคำนวณชราภาพ
 
-[วันยื่นและการตรวจใบสำคัญรายคน](claim-rule.md) · [แผนภาพหน้า 31–32](../outputs/payment-trace.pdf#page=31) · [17 กรณีทดสอบ](../test_claim_rule.py)
+[วันยื่นและการตรวจใบสำคัญรายคน](claim-rule.md) · [แผนภาพหน้า 31–32](../outputs/payment-trace.pdf#page=31) · [21 กรณีทดสอบ](../test_claim_rule.py)
 
 [จากหนังสือแจ้งถึงยอดสุทธิรายคน](offset-evidence.md) · [แผนภาพหน้า 29–30](../outputs/payment-trace.pdf#page=29) · [11 กรณีทดสอบ](../test_offset_evidence.py)
 

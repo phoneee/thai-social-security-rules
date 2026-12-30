@@ -460,13 +460,17 @@ def legacy40_order_check(paid_on, components, *, ordered, voucher, decimal_only,
                 payable=receipt, adjustment=entry)
 
 
-def review_split40(shares, ordered, transfers, *, verified):
+def review_split40(shares, ordered, transfers, *, verified, payment_refs=None):
     """ตรวจผลจ่ายสุทธิรายคนกรณีจ่ายเต็มครั้งเดียว ไม่ใช้ลำดับในแบบคำขอจัดเงินเศษ"""
     if verified is not True or ordered is None:
         return 'await_order'
     if set(ordered) != set(shares) or check_paid_shares(shares, ordered) not in ('exact', 'remainder_review'):
         return 'review_order'
     transfers = list(transfers)
+    if payment_refs is not None:
+        if set(payment_refs) != set(shares) or any(
+                row.get('payment_ref') != payment_refs.get(row.get('payee_ref')) for row in transfers):
+            return 'check_reference'
     if any('transaction_ref' in row or 'parent_ref' in row for row in transfers):
         children = set()
         for row in transfers:
@@ -509,6 +513,22 @@ def verify_plan_postings(posted, *, initial, requests, at):
     return next(p for start, p in reversed(history) if start <= at)
 
 
+def review_march40(*, paid_on, plan, initial, requests, new_member, verified):
+    """ตรวจงวด มี.ค. 2561 จากหลักฐานวันจ่ายจริง ไม่ใช้วันลงบัญชีแทน"""
+    flags(new_member, verified)
+    if not verified or paid_on is None:
+        return 'verify_receipt'
+    require(type(plan) is int and plan in (1, 2, 3))
+    if paid_on < M40:
+        return 'review_article26' if plan != 3 else 'review_old_plan'
+    if paid_on >= date(2018, 4, 1):
+        return 'review_period'
+    history = plan_changes(initial, requests)
+    if plan != history[0][1] or (not new_member and initial == 3):
+        return 'review_plan'
+    return 'matched'
+
+
 def match_bonus40_rulings(cases):
     """เทียบเฉพาะผลวินิจฉัยส่วนเพิ่ม ม.20 ที่แยกยอดแล้ว ไม่อนุมัติจากเสียงส่วนใหญ่"""
     possible = None
@@ -524,6 +544,14 @@ def match_bonus40_rulings(cases):
         observed = satang_amount(case.get('bonus'))
         require(observed in (0, 10000))
         posted = list(case['posted'])
+        if 'march_receipt' in case:
+            require('plan_register' in case)
+            reg = case['plan_register']
+            if case['march_receipt']['new_member']:
+                require(all(m >= M40.replace(day=1) for m, _ in posted))
+            march = [plan for month, plan in posted if month == M40.replace(day=1)]
+            require(len(march) == 1 and review_march40(plan=march[0], initial=reg['initial'],
+                    requests=reg['requests'], **case['march_receipt']) == 'matched')
         if 'plan_register' in case:
             # ตรวจเฉพาะกฎหมายปัจจุบัน ไม่ทับงวดเดิมที่ผ่านการตรวจมาตรา 26
             current = [(m, p) for m, p in posted if m >= M40.replace(day=1)]

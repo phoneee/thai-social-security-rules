@@ -1923,5 +1923,19 @@
     "title": "SSA · Status of Totalization Agreements",
     "note": "วันลงนามและวันมีผลแยกตามตราสาร ตรวจ 31 ธ.ค. 2569",
     "url": "https://www.ssa.gov/international/status.html"
+  },
+  {
+    "id": "FIN61",
+    "kind": "report",
+    "title": "รายงานผู้สอบบัญชีและรายงานการเงินกองทุนประกันสังคม ปี 2561",
+    "note": "PDF 16 หน้าเล่ม 14 ข้อ 3.3 ระบุ 28 มี.ค. 2561 ทางเลือก 3 รวม 450 บาท ผู้ประกันตน 300 บาท รัฐบาล 150 บาท ออมเพิ่มไม่เกิน 1,000 บาท",
+    "url": "https://edoc.parliament.go.th/getfile.aspx?download=1&file=2.4+%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%87%E0%B8%9A%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B1%E0%B8%99%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1+61.pdf&id=722900"
+  },
+  {
+    "id": "REG40H",
+    "kind": "official_guide",
+    "title": "สปส. การสมัครและขึ้นทะเบียนผู้ประกันตน ม.40 วันที่ 29 ก.ย. 2563 สำเนาเทศบาลเมืองอ่างทอง",
+    "note": "PDF 2 ข้อ 6.2 เปลี่ยนทางเลือกปีละครั้ง มีผลเดือนถัดไป ข้อ 5 แยกการชำระงวดปัจจุบันกับล่วงหน้า",
+    "url": "https://www.angthongcity.go.th/fileupload/7830997779.pdf"
   }
 ]

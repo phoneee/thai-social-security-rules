@@ -822,6 +822,7 @@ def review_returns(uat, sheets, orders, bank, reports, *, section, release, vouc
     cases = []
     seen = set()
     for row in uat:
+        require(row.get('environment', 'uat') == 'uat')
         key = (_ref(row, 'result_ref'), _ref(row, 'probe'))
         require(all(key) and key not in seen and row.get('kind') == 'uat' and row.get('accepted') is True)
         # ผลสาธิตเพื่อให้คะแนนตาม TOR69 หน้า 25 อยู่คนละขั้นกับการตรวจรับบำเหน็จ
@@ -838,6 +839,9 @@ def review_returns(uat, sheets, orders, bank, reports, *, section, release, vouc
     settled = common = None
     voucher_path = vouchers is not None or any('voucher_ref' in row for row in orders + bank + reports + sheets)
     vouchers = [] if vouchers is None else list(vouchers)
+    if any(row.get('environment', 'production') != 'production'
+           for row in orders + vouchers + reports + sheets + bank):
+        return dict(uat=simulated, paid=None, common=None, voucher_matched=False, status='incomplete_payment')
     if voucher_path or any('transaction_ref' in row or 'parent_ref' in row
                            for row in orders + bank + reports + sheets):
         if not _bank_children(orders, vouchers, bank, reports, sheets):
@@ -952,7 +956,7 @@ def generate():
     meetings = read_rows('ma68-meetings.csv')
     receipts = read_rows('paid-old-age.csv')
     examples = [display_example(m) for m in ('2022-05', '2022-06', '2022-07')]
-    ids += ['US16', 'CA23', 'RC65B', 'RC68', 'REQ40J', 'Q40G', 'BEL', 'SSOAE', 'BEWEB']
+    ids += ['FIN61', 'REG40H', 'US16', 'CA23', 'RC65B', 'RC68', 'REQ40J', 'Q40G', 'BEL', 'SSOAE', 'BEWEB']
     ids += ['IT69H1', 'PRD69', 'WATCH69', 'PBS6912', 'R65M', 'LS65B']
     ids += ['AC6907', 'AC6908', 'B6828', 'MAEXP67', 'PROC68']
     ids += [r['source_id'] for r in meetings + receipts if r['source_id']]

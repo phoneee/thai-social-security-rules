@@ -183,3 +183,51 @@ class ClaimRule(unittest.TestCase):
         rows = [dict(payee_ref=k, amount=v, payment_ref=k, parent_ref='batch',
                      settled=True, full_payment=True) for k, v in order.items()]
         self.assertEqual(c.review_split40(shares, order, rows, verified=True), 'check_reference')
+
+    def test_v03_march_receipt(self):
+        def check(day, plan, initial=2, new=False):
+            return c.review_march40(paid_on=date(2018, 3, day), plan=plan, initial=initial,
+                                    requests=[] if new or initial == 3 else [(date(2018, 3, 31), 3)],
+                                    new_member=new, verified=True)
+        self.assertEqual(check(27, 2), 'review_article26')
+        self.assertEqual(check(27, 3), 'review_old_plan')
+        self.assertEqual(check(28, 3, 3, True), 'matched')
+        self.assertEqual(check(31, 3, 3), 'review_plan')
+        self.assertEqual(check(31, 3), 'review_plan')
+        self.assertEqual(check(31, 2), 'matched')
+        result = c.savings40(2, [(date(2018, 3, 31), 3)],
+                             [(date(2018, 3, 31), [0]), (date(2018, 4, 1), [0])], date(2018, 4, 1))
+        self.assertEqual(result['principal'], 200)
+
+    def test_v03_receipt_ruling(self):
+        from test_source_checks import ruling
+        case = ruling(2, 10000)
+        case['plan_register'] = dict(initial=2, requests=[(date(2018, 3, 31), 3)], complete=True)
+        case['march_receipt'] = dict(paid_on=date(2018, 3, 31), new_member=False, verified=True)
+        self.assertEqual(c.match_bonus40_rulings([case]), {'plans23', 'all'})
+        case['march_receipt']['new_member'] = True
+        with self.assertRaises(ValueError):
+            c.match_bonus40_rulings([case])
+        case['march_receipt']['new_member'] = False
+        case['march_receipt']['paid_on'] = date(2018, 3, 27)
+        with self.assertRaises(ValueError):
+            c.match_bonus40_rulings([case])
+
+    def test_b03_environment(self):
+        for section in (33, 39):
+            rows, vouchers = evidence(section)
+            rows[3][0]['environment'] = 'uat'
+            self.assertIsNone(review(rows, vouchers, section)['paid'])
+            rows[0][0]['environment'] = 'production'
+            with self.assertRaises(ValueError):
+                review(rows, vouchers, section)
+
+    def test_v04_payment_map(self):
+        shares = c.shares40(c.AS_OF, '100.01', fund='grant', named=None, family=list('ABC'),
+                            fallback=[[]] * 4, verified=True)
+        order = dict(A='33.34', B='33.33', C='33.34')
+        rows = [dict(payee_ref=k, amount=v, payment_ref=k, transaction_ref='id'+k,
+                     settled=True, full_payment=True) for k, v in order.items()]
+        refs = dict(A='C', B='B', C='A')
+        self.assertEqual(c.review_split40(shares, order, rows, verified=True, payment_refs=refs),
+                         'check_reference')

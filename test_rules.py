@@ -7,7 +7,7 @@ class TestRules(unittest.TestCase):
         rows = [monthly(m) for m in MONTHS]
         self.assertEqual(len(set(MONTHS)), 432)
         self.assertEqual(sum(bool(r['employee_pct']) for r in rows), 429)
-        self.assertEqual(sum(bool(r['gap']) for r in rows), 72)
+        self.assertEqual(sum(bool(r['gap']) for r in rows), 66)
         self.assertEqual(len(set(REGIONS[0]['provinces'])), 55)
 
     def test_research_refs(self):
@@ -110,7 +110,19 @@ class TestRules(unittest.TestCase):
         for p in ('employee','employer'):
             self.assertEqual(r[p]['payable'],150)
             self.assertEqual(r[p]['allocation_raw']['child_old'],D('7.50'))
-        self.assertIsNone(explain('2020-04',20000,'general')['employee']['allocation_raw'])
+        # AR63 PDF 38–40 และอัตรารวมตาม C63A/C63B ที่ฐาน 15,000 บาท
+        for m, party, parts in [('2020-04','employee',('15','120','15')),
+                                ('2020-04','employer',('75','450','75')),
+                                ('2020-10','employee',('75','75','150')),
+                                ('2020-10','employer',('75','75','150'))]:
+            r = explain(m,20000,'general')[party]
+            self.assertEqual(tuple(r['allocation_raw'].values()), tuple(map(D,parts)))
+            self.assertEqual(sum(r['allocation_raw'].values()), r['raw'])
+        for m, government in [('2020-03',('1.5','1','0.25')), ('2020-11',('0.5','1','1.25'))]:
+            row = monthly(m)
+            self.assertEqual(row['evidence'],'reported_split')
+            self.assertIn('AR63',row['source_ids'].split())
+            self.assertEqual(tuple(row[g+'_government_pct'] for g in ('four','child_old','unemployment')), government)
         self.assertEqual(explain('2020-04',20000,'general')['employer']['payable'],600)
 
     def test_relief(self):
@@ -126,7 +138,14 @@ class TestRules(unittest.TestCase):
                     self.assertIn(rule['source'], r['schedule'])
                     for p in ('employer', 'employee'):
                         self.assertEqual(r[p]['payable'], 525 if m >= '2026-01' else 450)
-                        self.assertIsNone(r[p]['allocation_raw'])
+                        parts = r[p]['allocation_raw']
+                        if rule['source'] == 'D60':
+                            self.assertIsNone(parts)
+                            continue
+                        # มติบอร์ด 13/2567, 18/2567 และ 27/2568 ให้สองกรณีต่างกันแม้ฝ่ายละ 3% เท่ากัน
+                        expected = D('2.90') if rule['source'] == 'D69' else D('1.45')
+                        self.assertEqual(parts['child_old'], r['base']*expected/100)
+                        self.assertEqual(sum(parts.values()), r[p]['raw'])
         self.assertEqual(len(seen), 12*3 + 55*6 + 3*6 + 9*6)
         for m, province in [('2016-12','ระนอง'), ('2017-04','ระนอง'),
                             ('2024-10','ปัตตานี'), ('2025-05','ปัตตานี'),
@@ -135,6 +154,15 @@ class TestRules(unittest.TestCase):
                 explain(m, 20000, province)
         self.assertEqual(explain('2026-01', 20000, 'general')['employee']['payable'], 875)
         self.assertEqual(explain('2026-01', 1000, 'สงขลา')['employee']['payable'], 50)
+
+    def test_relief_sources(self):
+        self.assertIn('ของ D60', monthly('2017-02')['gap'])
+        for m, refs in [('2024-10',{'BR1367'}), ('2024-12',{'BR1367','BR1867'}), ('2026-05',{'BR2768'})]:
+            row = monthly(m)
+            self.assertLessEqual(refs, set(row['source_ids'].split()))
+            self.assertNotIn('การจัดสรร', row['gap'])
+        # ผู้ที่ไม่เข้าเงื่อนไขพื้นที่ยังใช้อัตราทั่วไป
+        self.assertEqual(explain('2024-12',15000,'general')['employee']['allocation_raw']['child_old'], 450)
 
     def test_filing(self):
         self.assertEqual(monthly('1998-12')['form_refs'], 'F38')

@@ -5,6 +5,19 @@
     "source": "D67",
     "employee_pct": "3",
     "employer_pct": "3",
+    "split_source": "BR1367",
+    "split": {
+      "employer": {
+        "four": "1.5",
+        "child_old": "1.45",
+        "unemployment": "0.05"
+      },
+      "employee": {
+        "four": "1.5",
+        "child_old": "1.45",
+        "unemployment": "0.05"
+      }
+    },
     "provinces": [
       "กระบี่",
       "กาญจนบุรี",
@@ -69,6 +82,24 @@
     "source": "D69",
     "employee_pct": "3",
     "employer_pct": "3",
+    "split_source": "BR2768",
+    "split": {
+      "employer": {
+        "four": "0.05",
+        "child_old": "2.90",
+        "unemployment": "0.05"
+      },
+      "employee": {
+        "four": "0.05",
+        "child_old": "2.90",
+        "unemployment": "0.05"
+      },
+      "government": {
+        "four": "0.05",
+        "child_old": "2.45",
+        "unemployment": "0.25"
+      }
+    },
     "provinces": [
       "ตรัง",
       "นครศรีธรรมราช",
@@ -108,6 +139,19 @@
     "source": "D68S",
     "employee_pct": "3",
     "employer_pct": "3",
+    "split_source": "BR1867",
+    "split": {
+      "employer": {
+        "four": "1.5",
+        "child_old": "1.45",
+        "unemployment": "0.05"
+      },
+      "employee": {
+        "four": "1.5",
+        "child_old": "1.45",
+        "unemployment": "0.05"
+      }
+    },
     "provinces": [
       "นราธิวาส",
       "ปัตตานี",

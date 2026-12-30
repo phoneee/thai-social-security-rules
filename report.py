@@ -32,7 +32,7 @@ let links=r.source_ids.split(' ').map(id=>{let s=src[id];return '<p><a target="_
 let forms=r.form_refs?'<p>แบบที่มีผลในเดือนนี้ '+r.form_refs+' · ตรวจวันยื่นจริงและวันเปลี่ยนแบบ</p>':''
 let filing=r.filing_refs?'<p>ประกาศขยายเวลาเฉพาะเงื่อนไข '+r.filing_refs+' · ตรวจพื้นที่และช่องทางก่อนใช้</p>':''
 let relief=regions.filter(x=>r.regional_review.split(' ').includes(x.source)).map(x=>
-  '<section><b>'+x.source+' · เฉพาะทะเบียนทั้งสองฝ่ายในพื้นที่</b><p>ลูกจ้าง '+x.employee_pct+'% และนายจ้าง '+x.employer_pct+'% ที่เพดานฝ่ายละ '+(r.cap_thb*x.employee_pct/100)+' บาท</p>'+x.provinces.join(' · ')+'</section>').join('')
+  '<section><b>'+x.source+' · เฉพาะทะเบียนทั้งสองฝ่ายในพื้นที่</b><p>ลูกจ้าง '+x.employee_pct+'% และนายจ้าง '+x.employer_pct+'% ที่เพดานฝ่ายละ '+(r.cap_thb*x.employee_pct/100)+' บาท</p>'+(x.split?'<p>ฝ่ายละ สี่กรณีแรก '+x.split.employee.four+'% · สงเคราะห์บุตรและชราภาพ '+x.split.employee.child_old+'% · ว่างงาน '+x.split.employee.unemployment+'% ('+x.split_source+')</p>':'<p>ยังไม่พบอัตรารายกรณี</p>')+x.provinces.join(' · ')+'</section>').join('')
 document.getElementById('view').innerHTML=(r.gap?'<aside>ตรวจเพิ่ม　'+r.gap+'</aside>':'')+
 relief+'<section><b>อัตราทั่วไป · ฐานค่าจ้าง '+(r.daily_cap_thb?'สูงสุด 500 บาทต่อวัน · เงินเดือนหาร 30 · เต็มงวดสูงสุด 15,000 บาท':(r.min_thb||'—')+' ถึง '+(r.cap_thb||'—')+' บาท')+'</b><article><table><tr><th>อัตรา (%)</th><th>ลูกจ้าง</th><th>นายจ้าง</th><th>รัฐบาล</th></tr>'+
 line('สี่กรณีแรก','four_')+line('สงเคราะห์บุตรและชราภาพ','child_old_')+line('ว่างงาน','unemployment_')+line('รวม','')+

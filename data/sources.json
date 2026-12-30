@@ -100,8 +100,8 @@
   {
     "id": "SSO63",
     "kind": "report",
-    "title": "งบกองทุน สปส. หมายเหตุ 23",
-    "note": "มาตรการโควิด",
+    "title": "งบกองทุน สปส. ปี 2562 หมายเหตุ 24",
+    "note": "เหตุการณ์ภายหลังวันที่ในรายงาน มาตรการโควิดมีเฉพาะอัตรารวม",
     "url": "https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/9299a2141e34466955d6aecca4be6051.pdf#page=43"
   },
   {
@@ -1223,5 +1223,54 @@
     "title": "กระทรวงแรงงาน เยี่ยมผู้ประกันตนทุพพลภาพ อ.ท่ายาง จ.เพชรบุรี 22 มี.ค. 2565",
     "note": "ม.39 ยอดบำเหน็จรวมดอกผล 59,003.52 บาท แยกจากเงินทดแทนการขาดรายได้",
     "url": "https://www.mol.go.th/news/ผู้ทุพพลภาพ-ปลื้ม-รมว-เฮ้ง-ส่ง-ที่ปรึกษา-เยี่ยมถึงบ้าน"
+  },
+  {
+    "id": "AR63",
+    "kind": "report",
+    "title": "รายงานประจำปี 2563 สปส. แผนภูมิ 6–8",
+    "note": "PDF 38–40 หน้าพิมพ์ 36–38 หมายเหตุแยกอัตราหลังลดหย่อนโควิดของ 4 กรณี 2 กรณี และว่างงาน เป็นคำชี้แจง สปส. ไม่ใช่ตัวบท",
+    "url": "https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/b5ccdc72a0f03b95b8e3ac1df3f80025.pdf#page=38"
+  },
+  {
+    "id": "BR1367",
+    "kind": "board_resolution",
+    "title": "มติคณะกรรมการประกันสังคม ครั้งที่ 13/2567",
+    "note": "PDF 2 ข้อ 2 แยกอัตราลดหย่อน ต.ค. 2567–มี.ค. 2568 ฝ่ายละ 1.5/1.45/0.05 ไม่ระบุส่วนรัฐบาล",
+    "url": "https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/0f9555cd1a7dc97c1f619b6c603d4400.pdf#page=2"
+  },
+  {
+    "id": "BR1867",
+    "kind": "board_resolution",
+    "title": "มติคณะกรรมการประกันสังคม ครั้งที่ 18/2567",
+    "note": "PDF 5 ข้อ 1.2 เห็นชอบในหลักการ พ.ย. 2567–เม.ย. 2568 สามจังหวัด ฝ่ายละ 1.5/1.45/0.05",
+    "url": "https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/b39a0220bf7304e4cded902903625b32.pdf#page=5"
+  },
+  {
+    "id": "BR2768",
+    "kind": "board_resolution",
+    "title": "มติคณะกรรมการประกันสังคม ครั้งที่ 27/2568",
+    "note": "PDF 2 เรื่องที่ 7 ธ.ค. 2568–พ.ค. 2569 เก้าจังหวัด นายจ้างและผู้ประกันตนฝ่ายละ 0.05/2.90/0.05 รัฐบาล 0.05/2.45/0.25",
+    "url": "https://www.sso.go.th/wpr/Upload/sso/2026-01-078483.pdf#page=2"
+  },
+  {
+    "id": "CARECALC",
+    "kind": "calculator",
+    "title": "เครื่องคำนวณบำนาญสูตร CARE ลงชื่อทีมคณิตศาสตร์ประกันภัย สปส.",
+    "note": "มีค่า RE รายเดือน ธ.ค. 2541–ต.ค. 2569 จากข้อมูลระบบ สปส. ค่าหลังจากนั้นเป็นประมาณการ หน้าเว็บระบุให้ยึดประกาศทางการ ไม่ได้อยู่บนโดเมนราชการ",
+    "url": "https://care-pension-thailand.care-sso.chatgpt.site/"
+  },
+  {
+    "id": "CAREEX68",
+    "kind": "training",
+    "title": "ตัวอย่างการคำนวณบำนาญสูตร CARE 5 กรณี",
+    "note": "PDF 2 หน้า สร้าง 30 ก.ย. 2568 เนื้อหาไม่ระบุผู้จัดทำ ใช้วันเริ่มกฎตามร่างเดิม",
+    "url": "https://www.hfocus.org/sites/default/files/files_upload/tawxyangkarkhanwnbanaysuutr-care.pdf"
+  },
+  {
+    "id": "M40MAN",
+    "kind": "official_manual",
+    "title": "คู่มือเจ้าหน้าที่ สปส. อนุมัติประโยชน์ทดแทนชราภาพ ม.40",
+    "note": "PDF 10 ตารางผลตอบแทนรายปี 2554–2565 รวม 3,750.46 บาท ใช้กับ ม.40 เท่านั้น",
+    "url": "https://www.sso.go.th/wpr/assets/upload/files_storage/sso_th/2212f7331a2e9f154487d63518049548.pdf#page=10"
   }
 ]
